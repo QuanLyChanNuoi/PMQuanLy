@@ -13,7 +13,7 @@ const PM_HUB_CONFIG = {
       id: "tong-dan",
       title: "Quản lý tổng đàn & Báo cáo tháng",
       pageUrl: "./tongdan.html",
-      gasExecUrl: "https://script.google.com/macros/s/AKfycbwaPQK3h_kN05ROj4wNCJyBjJLjHKfh9ZWOa_Uh1Ec_QA2ySzJVRG5zM3xYRn1kyt/exec",
+      gasExecUrl: "https://script.google.com/macros/s/AKfycbwaPQK3h_kN05ROj4wNCJyBjJLjNjHKfh9ZWOa_Uh1Ec_QA2ySzJVRG5zM3xYRn1kyt/exec",
       bundleCacheKey: "QLCN_TONGDAN_BUNDLE_V1"
     },
     TINH_DVVN: {

@@ -187,11 +187,11 @@
             </div>
           </div>
 
-          <!-- DASHBOARD PHÂN BỐ 9 TRẠM KHU VỰC (KV1..KV9) -->
-          <div id="portalDashboardArea" class="pt-2 border-top">
+          <!-- ==================== DASHBOARD 1: ĐIỀU TRA HÀNG QUÝ ==================== -->
+          <div id="portalDashboardArea" class="pt-3 border-top">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <div>
-                <h6 class="fw-bold text-primary m-0">📊 DASHBOARD PHÂN BỐ SỐ LƯỢNG PHIẾU THỰC HIỆN THEO TRẠM KHU VỰC (KV1 – KV9)</h6>
+                <h6 class="fw-bold text-primary m-0">📊 1. DASHBOARD ĐIỀU TRA CHĂN NUÔI HÀNG QUÝ THEO TRẠM KHU VỰC (KV1 – KV9)</h6>
                 <div class="small text-muted" id="dashUpdatedTime">Đang đồng bộ dữ liệu thời gian thực từ Google Sheets...</div>
               </div>
               <div class="d-flex align-items-center gap-1 flex-wrap">
@@ -200,10 +200,10 @@
                   <option value="2026" selected>Năm 2026</option>
                   <option value="2027">Năm 2027</option>
                   <option value="2028">Năm 2028</option>
-                  <option value="2028">Năm 2029</option>
-                  <option value="2028">Năm 2030</option>
-                  <option value="2028">Năm 2031</option>
-                  <option value="2028">Năm 2032</option>
+                  <option value="2029">Năm 2029</option>
+                  <option value="2030">Năm 2030</option>
+                  <option value="2031">Năm 2031</option>
+                  <option value="2032">Năm 2032</option>
                 </select>
                 <select id="dashFilterQuarter" class="form-select form-select-sm w-auto fw-bold" onchange="loadHubDashboard()">
                   <option value="ALL" selected>Cả năm (4 Quý)</option>
@@ -255,7 +255,7 @@
               </div>
             </div>
 
-            <div class="table-responsive">
+            <div class="table-responsive mb-4">
               <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13.5px;">
                 <thead class="table-light text-center">
                   <tr>
@@ -275,6 +275,106 @@
               </table>
             </div>
           </div>
+
+          <!-- ==================== DASHBOARD 2: QUẢN LÝ TỔNG ĐÀN ==================== -->
+          <div id="portalTongDanDashboardArea" class="pt-3 border-top">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <div>
+                <h6 class="fw-bold text-success m-0">📈 2. DASHBOARD QUẢN LÝ TỔNG ĐÀN &amp; THỐNG KÊ CHĂN NUÔI (09 TRẠM KHU VỰC)</h6>
+                <div class="small text-muted">
+                  <span id="tdPeriodLabel">Đang đồng bộ kỳ báo cáo từ 05 tệp thống kê...</span> • <span id="tdUpdatedTime"></span>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-1 flex-wrap">
+                <select id="tdFilterStation" class="form-select form-select-sm w-auto fw-bold text-success" onchange="loadHubTongDanDashboard()">
+                  <option value="ALL" selected>Toàn TP.HCM (9 Trạm KV)</option>
+                  <option value="KV1">KV1 - Khu vực 1</option>
+                  <option value="KV2">KV2 - Khu vực 2</option>
+                  <option value="KV3">KV3 - Khu vực 3</option>
+                  <option value="KV4">KV4 - Khu vực 4</option>
+                  <option value="KV5">KV5 - Khu vực 5</option>
+                  <option value="KV6">KV6 - Khu vực 6</option>
+                  <option value="KV7">KV7 - Khu vực 7</option>
+                  <option value="KV8">KV8 - Khu vực 8</option>
+                  <option value="KV9">KV9 - Khu vực 9</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="loadHubTongDanDashboard()">🔄 Làm mới</button>
+                <a href="./tongdan.html" class="btn btn-sm btn-success fw-bold">Chi tiết Tổng đàn →</a>
+              </div>
+            </div>
+
+            <div id="tdErrorAlert" class="alert alert-warning d-none small py-2 px-3 mb-2"></div>
+
+            <!-- 6 Thẻ KPI Tổng đàn -->
+            <div class="row g-2 mb-3">
+              <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3 bg-primary-subtle border border-primary-subtle h-100">
+                  <div class="small fw-bold text-primary">🐖 TỔNG ĐÀN HEO (CON)</div>
+                  <div class="fs-4 fw-bold text-primary my-1" id="tdValHeo">0</div>
+                  <div class="small text-muted" id="tdSubHeo">Đang tải...</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3 bg-warning-subtle border border-warning-subtle h-100">
+                  <div class="small fw-bold text-dark">🐂 TỔNG ĐÀN TRÂU, BÒ (CON)</div>
+                  <div class="fs-4 fw-bold text-dark my-1" id="tdValTrauBo">0</div>
+                  <div class="small text-muted" id="tdSubTrauBo">Đang tải...</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle h-100">
+                  <div class="small fw-bold text-success">🐓 TỔNG ĐÀN GIA CẦM (CON)</div>
+                  <div class="fs-4 fw-bold text-success my-1" id="tdValGiaCam">0</div>
+                  <div class="small text-muted" id="tdSubGiaCam">Đang tải...</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-2 px-3 rounded-3 bg-light border h-100">
+                  <div class="small fw-bold text-secondary">🐐 ĐÀN DÊ, CỪU (CON)</div>
+                  <div class="fs-5 fw-bold" id="tdValDeCuu">0</div>
+                  <div class="small text-muted" id="tdSubDeCuu">Đang tải...</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-2 px-3 rounded-3 bg-light border h-100">
+                  <div class="small fw-bold text-secondary">🐕 ĐÀN CHÓ, MÈO (CON)</div>
+                  <div class="fs-5 fw-bold" id="tdValChoMeo">0</div>
+                  <div class="small text-muted" id="tdSubChoMeo">Đang tải...</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-2 px-3 rounded-3 bg-light border h-100">
+                  <div class="small fw-bold text-secondary">🕊️ NHÀ NUÔI CHIM YẾN</div>
+                  <div class="fs-5 fw-bold" id="tdValChimYen">0</div>
+                  <div class="small text-muted" id="tdSubChimYen">Đang tải...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bảng phân bổ tổng đàn theo 9 Trạm Khu vực -->
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
+                <thead class="table-success text-center">
+                  <tr>
+                    <th style="width:70px;">Trạm</th>
+                    <th style="width:65px;">Cơ sở</th>
+                    <th>Đơn vị Trạm Chăn nuôi và Thú y Khu vực</th>
+                    <th>Heo (Hộ CN)</th>
+                    <th>Heo (XNCN/DN)</th>
+                    <th>Tổng đàn Heo</th>
+                    <th>Trâu, Bò</th>
+                    <th>Dê, Cừu</th>
+                    <th>Gia cầm</th>
+                    <th>Tiến độ</th>
+                  </tr>
+                </thead>
+                <tbody id="tdStationTableBody">
+                  <tr><td colspan="10" class="text-center text-muted py-3">Đang tổng hợp số liệu tổng đàn từ 9 Trạm Khu vực...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -313,6 +413,12 @@
 <script src="./js/api-bridge.js"></script>
 <script>
   const HUB_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
+  const HUB_TD_CACHE_KEY = "QLCN_HUB_TONGDAN_CACHE_V1";
+
+  function fmtViIntHub(n) {
+    if (n === null || n === undefined || isNaN(n)) return "0";
+    return Number(n).toLocaleString("vi-VN");
+  }
 
   function setHubLoading(show, msg) {
     const ov = document.getElementById("loadingOverlay");
@@ -344,19 +450,20 @@
     location.reload();
   }
 
+  // --- 1. RENDER DASHBOARD ĐIỀU TRA HÀNG QUÝ ---
   function renderHubDashboard(res) {
     const tbody = document.getElementById("dashboardTableBody");
     if (!res || !res.success) {
-      if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">Không tải được dữ liệu Dashboard.</td></tr>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">Không tải được dữ liệu Dashboard điều tra.</td></tr>';
       return;
     }
     const s = res.summary || {};
-    document.getElementById("kpiTotalAll").innerText = s.totalAll || 0;
-    document.getElementById("kpiTotalHeo").innerText = s.totalHeo || 0;
-    document.getElementById("kpiTotalGiaCam").innerText = s.totalGiaCam || 0;
-    document.getElementById("kpiTotalTrauBo").innerText = s.totalTrauBo || 0;
-    document.getElementById("kpiTotalConfirmed").innerText = s.totalConfirmed || 0;
-    document.getElementById("kpiTotalPending").innerText = s.totalPending || 0;
+    document.getElementById("kpiTotalAll").innerText = fmtViIntHub(s.totalAll || 0);
+    document.getElementById("kpiTotalHeo").innerText = fmtViIntHub(s.totalHeo || 0);
+    document.getElementById("kpiTotalGiaCam").innerText = fmtViIntHub(s.totalGiaCam || 0);
+    document.getElementById("kpiTotalTrauBo").innerText = fmtViIntHub(s.totalTrauBo || 0);
+    document.getElementById("kpiTotalConfirmed").innerText = fmtViIntHub(s.totalConfirmed || 0);
+    document.getElementById("kpiTotalPending").innerText = fmtViIntHub(s.totalPending || 0);
 
     const lblTime = document.getElementById("dashUpdatedTime");
     if (lblTime) lblTime.innerText = "Cập nhật lúc: " + (res.updatedAt || "");
@@ -372,13 +479,13 @@
         return '<tr>' +
           '<td class="text-center fw-bold text-primary">' + st.stationCode + '</td>' +
           '<td class="fw-semibold">' + st.stationName + '</td>' +
-          '<td class="text-center">' + (st.heo || 0) + '</td>' +
-          '<td class="text-center">' + (st.giaCam || 0) + '</td>' +
-          '<td class="text-center">' + (st.trauBo || 0) + '</td>' +
-          '<td class="text-center fw-bold fs-6 text-primary bg-light">' + (st.total || 0) + '</td>' +
+          '<td class="text-center">' + fmtViIntHub(st.heo || 0) + '</td>' +
+          '<td class="text-center">' + fmtViIntHub(st.giaCam || 0) + '</td>' +
+          '<td class="text-center">' + fmtViIntHub(st.trauBo || 0) + '</td>' +
+          '<td class="text-center fw-bold fs-6 text-primary bg-light">' + fmtViIntHub(st.total || 0) + '</td>' +
           '<td class="text-center">' +
-            '<span class="badge bg-success-subtle text-success border border-success-subtle">' + (st.confirmed || 0) + ' duyệt</span>' +
-            (st.pending > 0 ? '<span class="badge bg-warning text-dark ms-1">' + st.pending + ' chờ</span>' : '') +
+            '<span class="badge bg-success-subtle text-success border border-success-subtle">' + fmtViIntHub(st.confirmed || 0) + ' duyệt</span>' +
+            (st.pending > 0 ? '<span class="badge bg-warning text-dark ms-1">' + fmtViIntHub(st.pending) + ' chờ</span>' : '') +
           '</td>' +
           '<td>' +
             '<div class="d-flex align-items-center gap-2">' +
@@ -412,6 +519,126 @@
       .getStationDashboardStats(yearVal, quarterVal);
   }
 
+  // --- 2. RENDER DASHBOARD QUẢN LÝ TỔNG ĐÀN ---
+  function renderHubTongDanDashboard(b) {
+    if (!b) return;
+    const lblPeriod = document.getElementById("tdPeriodLabel");
+    const lblSync = document.getElementById("tdUpdatedTime");
+    if (lblPeriod) lblPeriod.innerText = b.periodLabel || "Báo cáo thống kê tổng đàn định kỳ";
+    if (lblSync) lblSync.innerText = "Cập nhật: " + (b.updatedAt || "");
+
+    const errBox = document.getElementById("tdErrorAlert");
+    if (errBox) {
+      if (b.errors && b.errors.length > 0) {
+        errBox.innerHTML = "⚠️ <b>Lưu ý dữ liệu Tổng đàn:</b> " + b.errors.join(" | ");
+        errBox.classList.remove("d-none");
+      } else {
+        errBox.classList.add("d-none");
+      }
+    }
+
+    if (b.herdSummary) {
+      const h = b.herdSummary;
+      document.getElementById("tdValHeo").innerText = fmtViIntHub(h.heo.total);
+      document.getElementById("tdSubHeo").innerText = fmtViIntHub(h.heo.farms) + " cơ sở | Thịt: " + fmtViIntHub(h.heo.heoThit) + " • Nái SS: " + fmtViIntHub(h.heo.naiSinhSan);
+
+      document.getElementById("tdValTrauBo").innerText = fmtViIntHub(h.trauBo.total);
+      document.getElementById("tdSubTrauBo").innerText = fmtViIntHub(h.trauBo.farms) + " cơ sở | Trâu: " + fmtViIntHub(h.trauBo.trau) + " • Bò: " + fmtViIntHub(h.trauBo.boTotal) + " (Bò sữa cái: " + fmtViIntHub(h.trauBo.boSuaCai) + ")";
+
+      document.getElementById("tdValGiaCam").innerText = fmtViIntHub(h.giaCam.total);
+      document.getElementById("tdSubGiaCam").innerText = fmtViIntHub(h.giaCam.farms) + " cơ sở | Gà: " + fmtViIntHub(h.giaCam.ga) + " • Vịt: " + fmtViIntHub(h.giaCam.vit);
+
+      document.getElementById("tdValDeCuu").innerText = fmtViIntHub(h.deCuu.total);
+      document.getElementById("tdSubDeCuu").innerText = fmtViIntHub(h.deCuu.farms) + " cơ sở | Dê: " + fmtViIntHub(h.deCuu.de) + " • Cừu: " + fmtViIntHub(h.deCuu.cuu);
+
+      document.getElementById("tdValChoMeo").innerText = fmtViIntHub(h.choMeo.total);
+      document.getElementById("tdSubChoMeo").innerText = fmtViIntHub(h.choMeo.farms) + " hộ | Chó: " + fmtViIntHub(h.choMeo.cho) + " • Mèo: " + fmtViIntHub(h.choMeo.meo);
+
+      document.getElementById("tdValChimYen").innerText = fmtViIntHub(h.chimYen.houses) + " nhà";
+      document.getElementById("tdSubChimYen").innerText = fmtViIntHub(h.chimYen.owners) + " chủ nhà yến • Sản lượng: " + fmtViIntHub(h.chimYen.yieldKg) + " kg";
+    }
+
+    const tbody = document.getElementById("tdStationTableBody");
+    if (tbody) {
+      if (!b.stationBreakdown || b.stationBreakdown.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-3">Chưa có dữ liệu tổng đàn theo trạm.</td></tr>';
+      } else {
+        tbody.innerHTML = b.stationBreakdown.map(function(st) {
+          const isDone = String(st.progress || "").toLowerCase().indexOf("xong") !== -1;
+          const badge = isDone
+            ? '<span class="badge bg-success">✅ Xong</span>'
+            : '<span class="badge bg-warning text-dark">⏳ ' + (st.progress || "Đang cập nhật") + '</span>';
+          return '<tr>' +
+            '<td class="text-center fw-bold text-primary">' + st.stationCode + '</td>' +
+            '<td class="text-center"><span class="badge bg-secondary-subtle text-dark border">' + st.cs + '</span></td>' +
+            '<td class="fw-semibold">' + st.stationName + '</td>' +
+            '<td class="text-end">' + fmtViIntHub(st.heoHo) + '</td>' +
+            '<td class="text-end">' + fmtViIntHub(st.heoDn) + '</td>' +
+            '<td class="text-end fw-bold text-primary">' + fmtViIntHub(st.heoTotal) + '</td>' +
+            '<td class="text-end">' + fmtViIntHub(st.trauBoTotal) + '</td>' +
+            '<td class="text-end">' + fmtViIntHub(st.deCuuTotal) + '</td>' +
+            '<td class="text-end">' + fmtViIntHub(st.giaCamTotal) + '</td>' +
+            '<td class="text-center">' + badge + '</td>' +
+            '</tr>';
+        }).join("");
+      }
+    }
+  }
+
+  function loadHubTongDanDashboard() {
+    const stEl = document.getElementById("tdFilterStation");
+    const stVal = stEl ? stEl.value : "ALL";
+    const tdExecUrl = (typeof PM_HUB_CONFIG !== "undefined" && PM_HUB_CONFIG.apps && PM_HUB_CONFIG.apps.TONG_DAN)
+      ? PM_HUB_CONFIG.apps.TONG_DAN.gasExecUrl
+      : "";
+
+    if (!tdExecUrl || tdExecUrl.indexOf("DAN_LINK_") !== -1) {
+      const errBox = document.getElementById("tdErrorAlert");
+      if (errBox) {
+        errBox.innerHTML = "⚠️ Chưa cấu hình đường dẫn Web App Quản lý tổng đàn trong <code>js/config.js</code>.";
+        errBox.classList.remove("d-none");
+      }
+      return;
+    }
+
+    if (stVal === "ALL") {
+      try {
+        const cached = localStorage.getItem(HUB_TD_CACHE_KEY);
+        if (cached) renderHubTongDanDashboard(JSON.parse(cached));
+      } catch (e) {}
+    }
+
+    fetch(tdExecUrl, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ fn: "getConsolidatedPortalBundle", args: [stVal] })
+    })
+      .then(function(res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function(payload) {
+        if (payload && payload.__apiError) {
+          throw new Error(payload.message || "Lỗi API Tổng đàn");
+        }
+        const data = payload && payload.data ? payload.data : payload;
+        if (data && data.success) {
+          if (stVal === "ALL") {
+            try { localStorage.setItem(HUB_TD_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+          }
+          renderHubTongDanDashboard(data);
+        }
+      })
+      .catch(function(err) {
+        const errBox = document.getElementById("tdErrorAlert");
+        if (errBox) {
+          errBox.innerHTML = "⚠️ Không tải được số liệu Tổng đàn (" + err.message + "). Kiểm tra Web App 2 đã triển khai phiên bản mới với quyền <b>Bất kỳ ai (Anyone)</b> chưa.";
+          errBox.classList.remove("d-none");
+        }
+      });
+  }
+
   window.addEventListener("DOMContentLoaded", function() {
     const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
     const now = new Date();
@@ -435,10 +662,16 @@
         if (document.getElementById("hubSidebarUserText")) {
           document.getElementById("hubSidebarUserText").innerText = "🏢 " + (u.stationCode || "") + " - " + (u.fullName || u.username);
         }
+        const stCode = String(u.stationCode || "").toUpperCase();
+        const tdSel = document.getElementById("tdFilterStation");
+        if (tdSel && stCode && stCode !== "ALL" && stCode !== "QLCN") {
+          tdSel.value = stCode;
+        }
       }
     } catch (e) {}
 
     loadHubDashboard();
+    loadHubTongDanDashboard();
   });
 </script>
 </body>

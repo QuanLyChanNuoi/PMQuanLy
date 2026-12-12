@@ -1,1 +1,1372 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Phần mềm Điều tra và Cập nhật tình hình chăn nuôi | Chi cục Chăn nuôi và Thú y TP.HCM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <link rel="icon" type="image/x-icon" href="https://chicuccntyhcm.gov.vn/favicon.ico">
+  <link rel="shortcut icon" href="https://chicuccntyhcm.gov.vn/favicon.ico">
+  <link rel="apple-touch-icon" href="https://chicuccntyhcm.gov.vn/favicon.ico">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
 
+<!-- MÀN HÌNH LOADING -->
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
+  <div id="loadingText" class="mt-3 fw-bold text-primary">Đang xử lý dữ liệu &amp; khởi tạo PDF...</div>
+</div>
+
+<!-- THANH TIỆN ÍCH TRÊN CÙNG -->
+<div class="gov-topbar">
+  <div class="main-container py-0 d-flex justify-content-between align-items-center flex-wrap gap-1">
+    <span id="govCurrentDate">Cổng thông tin điều tra thống kê chuyên ngành Chăn nuôi &amp; Thú y</span>
+    <div class="d-flex align-items-center gap-3">
+      <a href="./index.html">🏠 Trang chủ Hệ thống</a>
+      <a href="https://chicuccntyhcm.gov.vn" target="_blank" rel="noopener">🌐 Cổng TTĐT chicuccntyhcm.gov.vn</a>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER CHÍNH THỨC CHI CỤC CHĂN NUÔI VÀ THÚ Y TP.HCM -->
+<header class="app-header">
+  <div class="main-container py-0 d-flex justify-content-between align-items-center gap-2">
+    <div class="gov-brand-wrap">
+      <a href="./index.html" class="gov-logo-circle text-decoration-none" title="Về Trang chủ Hệ thống">
+        <img src="https://chicuccntyhcm.gov.vn/favicon.ico" alt="Logo CCCNTY"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <svg style="display:none; width:28px; height:28px;" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="30" fill="#005baa"/>
+          <path d="M18 36c6-12 22-12 28 0" stroke="#ffd700" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="32" cy="24" r="6" fill="#ffd700"/>
+          <text x="32" y="51" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">QLCN</text>
+        </svg>
+      </a>
+      <div>
+        <div class="gov-parent-org">CHI CỤC CHĂN NUÔI VÀ THÚ Y THÀNH PHỐ HỒ CHÍ MINH</div>
+        <div class="gov-main-org">PHÒNG QUẢN LÝ CHĂN NUÔI</div>
+        <div id="headerSub" class="gov-sub-portal">Phần mềm Điều tra &amp; Cập nhật tình hình chăn nuôi</div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+      <a href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>
+      <div id="userBadgeArea" class="d-none text-end">
+        <span id="badgeStation" class="badge bg-light text-dark d-block d-sm-inline mb-1 mb-sm-0">KV1</span>
+        <button type="button" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" onclick="openPasswordModal()" title="Đổi mật khẩu">🔑 Đổi MK</button>
+        <button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="logout()">Thoát</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- KHUNG BỌC NGANG CHỨA THANH TAB DỌC BÊN TRÁI + TOÀN BỘ NỘI DUNG CHÍNH BÊN PHẢI -->
+<div class="portal-page-shell">
+  <aside class="portal-left-sidebar" aria-label="Phân hệ nghiệp vụ">
+    <div class="portal-sidebar-card">
+      <div class="portal-sidebar-title">🗂️ DANH MỤC CÔNG CỤ</div>
+      <nav class="portal-nav-list">
+        <!-- Tab 0: Trang chủ chung -->
+        <a href="./index.html" class="portal-nav-item">
+          <span class="portal-nav-icon">🏠</span>
+          <div class="portal-nav-text">
+            Trang chủ Cổng điều hành
+            <span class="portal-nav-sub">Màn hình chọn phân hệ tập trung</span>
+          </div>
+        </a>
+
+        <!-- Tab 1: Điều tra hàng quý (Phân hệ hiện tại) -->
+        <a href="javascript:void(0)" id="navTabDieuTra" class="portal-nav-item active" onclick="returnToDieuTraTab(this)">
+          <span class="portal-nav-icon">📋</span>
+          <div class="portal-nav-text">
+            Điều tra hàng quý
+            <span class="portal-nav-sub">Nhập phiếu 01, 02, 03 &amp; OCR</span>
+          </div>
+        </a>
+
+        <!-- Tab 2: Quản lý tổng đàn (trang tongdan.html trên GitHub Pages) -->
+        <a id="linkWebAppTongDan"
+           href="./tongdan.html"
+           class="portal-nav-item">
+          <span class="portal-nav-icon">📊</span>
+          <div class="portal-nav-text">
+            Quản lý tổng đàn
+            <span class="portal-nav-sub">Thống kê tổng đàn 9 trạm CNTY</span>
+          </div>
+        </a>
+
+        <!-- Tab 3: Tính Đơn Vị Vật Nuôi -->
+        <a href="javascript:void(0)" id="navTabTinhDvvn" class="portal-nav-item" onclick="openExternalDvvnTab(this)">
+          <span class="portal-nav-icon">🧮</span>
+          <div class="portal-nav-text">
+            Tính Đơn Vị Vật Nuôi
+            <span class="portal-nav-sub">Phân hệ TinhDVVN (GitHub)</span>
+          </div>
+        </a>
+      </nav>
+
+      <!-- NÚT ĐĂNG NHẬP & ĐĂNG KÝ TÀI KHOẢN (MỞ BIỂU MẪU Ở CỘT 2) -->
+      <div id="sidebarAuthActionsBox" class="mt-3 p-2 rounded-3 bg-primary-subtle border border-primary">
+        <div class="small fw-bold text-primary mb-2">🔐 Tài khoản Trạm / Phòng:</div>
+        <div class="d-grid gap-2">
+          <button type="button" id="btnSideOpenLogin" class="btn btn-sm btn-primary fw-bold" onclick="openStaffAuthFromSidebar('login')">
+            🔑 Đăng nhập
+          </button>
+          <button type="button" id="btnSideOpenRegister" class="btn btn-sm btn-outline-primary bg-white fw-bold" onclick="openStaffAuthFromSidebar('register')">
+            📝 Đăng ký mới
+          </button>
+        </div>
+      </div>
+
+      <!-- HIỂN THỊ TRẠNG THÁI ĐÃ ĐĂNG NHẬP -->
+      <div id="sidebarUserStatusBox" class="d-none mt-3 p-2 rounded-3 bg-success-subtle border border-success">
+        <div class="small fw-bold text-success mb-2" id="sidebarBadgeStation">🏢 Đã đăng nhập</div>
+        <div class="d-flex gap-1">
+          <button type="button" class="btn btn-sm btn-outline-primary flex-fill py-0 fw-bold" onclick="openPasswordModal()">🔑 Đổi MK</button>
+          <button type="button" class="btn btn-sm btn-outline-danger flex-fill py-0 fw-bold" onclick="logout()">Thoát</button>
+        </div>
+      </div>
+
+      <div class="portal-sidebar-note mt-2">
+        🔗 Dùng chung tài khoản 9 Trạm KV &amp; Phòng QLCN.
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-container">
+    <!-- ================= PHÂN HỆ NHÚNG: TÍNH ĐƠN VỊ VẬT NUÔI ================= -->
+    <div id="paneTinhDvvn" class="d-none">
+      <div class="card card-section border-primary shadow-sm">
+        <div class="card-header bg-primary-subtle text-primary d-flex justify-content-between align-items-center flex-wrap gap-2 py-2">
+          <div class="fw-bold">
+            🧮 PHÂN HỆ TÍNH ĐƠN VỊ VẬT NUÔI (ĐVN) — <span class="text-muted fw-normal small">quanlychannuoi.github.io/TinhDVVN</span>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="reloadDvvnFrame()">🔄 Tải lại</button>
+            <a href="https://quanlychannuoi.github.io/TinhDVVN/" target="_blank" rel="noopener" class="btn btn-sm btn-primary fw-bold">
+              ↗ Mở cửa sổ riêng
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-dark fw-bold" onclick="returnToDieuTraTab(document.getElementById('navTabDieuTra'))">
+              ← Quay lại Điều tra
+            </button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="ratio ratio-16x9 bg-white" style="min-height: 700px;">
+            <iframe id="iframeTinhDvvn"
+              src="about:blank"
+              title="Tính Đơn Vị Vật Nuôi"
+              loading="lazy"
+              allow="clipboard-read; clipboard-write"
+              style="width: 100%; height: 100%; border: 0;"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= KHỐI CHÍNH CỦA PHÂN HỆ ĐIỀU TRA HÀNG QUÝ ================= -->
+    <div id="dieuTraMainWrapper">
+      <!-- ================= THANH MENU QUẢN TRỊ & THỐNG KÊ ================= -->
+      <div id="globalAdminMenu" class="d-none mb-3">
+        <div class="card card-section border-primary shadow-sm mb-0">
+          <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2 bg-primary-subtle rounded-3">
+            <div class="fw-bold text-primary">⚙️ BẢNG ĐIỀU KHIỂN QUẢN TRỊ &amp; THỐNG KÊ</div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-primary fw-bold shadow-sm" onclick="alert('Chức năng Quản lý Cơ sở đang phát triển...')">
+                🏢 Quản lý Cơ sở
+              </button>
+              <button type="button" id="btnToggleAdminAccountManager" class="btn btn-sm btn-warning text-dark fw-bold shadow-sm admin-only-menu d-none" onclick="toggleAdminAccountManagerPanel()">
+                👥 Tài khoản &amp; Phân quyền
+              </button>
+              <button type="button" class="btn btn-sm btn-success fw-bold shadow-sm" onclick="scrollToAdminReportSection()">
+                📊 Báo cáo Thống kê
+              </button>
+              <button type="button" id="btnToggleAdminChiCucTools" class="btn btn-sm btn-danger fw-bold shadow-sm admin-only-menu d-none" onclick="toggleAdminChiCucToolsPanel()">
+                ⚙️ Công cụ Chi cục
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KHUNG QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN 05 CẤP + TÙY CHỌN TỪNG TÀI KHOẢN (CHỈ ADMIN) -->
+        <div id="adminAccountManagerPanel" class="card card-section border-warning shadow-sm d-none mt-2 mb-0">
+          <div class="card-header bg-warning text-dark fw-bold d-flex justify-content-between align-items-center py-2">
+            <span>👥 QUẢN LÝ TÀI KHOẢN &amp; PHÂN QUYỀN 05 CẤP (ADMIN CAO NHẤT)</span>
+            <button type="button" class="btn btn-sm btn-dark fw-bold py-0 px-2" onclick="toggleAdminAccountManagerPanel(false)">✕ Đóng</button>
+          </div>
+          <div class="card-body p-3 bg-light">
+            <!-- Form tạo tài khoản mới -->
+            <div class="p-3 bg-white border border-warning rounded-3 mb-3">
+              <h6 class="fw-bold text-primary mb-2">➕ Tạo tài khoản mới &amp; Gán chức danh phân quyền</h6>
+              <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-2">
+                  <label class="form-label small fw-bold mb-1">Tên đăng nhập (*)</label>
+                  <input type="text" id="admNewUsername" class="form-control form-control-sm" placeholder="VD: qlcn_lan">
+                </div>
+                <div class="col-12 col-md-2">
+                  <label class="form-label small fw-bold mb-1">Mật khẩu (*)</label>
+                  <input type="password" id="admNewPassword" class="form-control form-control-sm" placeholder="Ít nhất 4 ký tự">
+                </div>
+                <div class="col-12 col-md-3">
+                  <label class="form-label small fw-bold mb-1">Họ và tên cán bộ (*)</label>
+                  <input type="text" id="admNewFullName" class="form-control form-control-sm" placeholder="VD: Nguyễn Thị Lan">
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label small fw-bold mb-1">Đơn vị / Trạm KV</label>
+                  <select id="admNewStation" class="form-select form-select-sm fw-bold">
+                    <option value="ALL">ALL - Toàn Chi cục</option>
+                    <option value="QLCN">QLCN - Phòng Quản lý chăn nuôi</option>
+                    <option value="KV1" selected>KV1 - Khu vực 1</option>
+                    <option value="KV2">KV2 - Khu vực 2</option>
+                    <option value="KV3">KV3 - Khu vực 3</option>
+                    <option value="KV4">KV4 - Khu vực 4</option>
+                    <option value="KV5">KV5 - Khu vực 5</option>
+                    <option value="KV6">KV6 - Khu vực 6</option>
+                    <option value="KV7">KV7 - Khu vực 7</option>
+                    <option value="KV8">KV8 - Khu vực 8</option>
+                    <option value="KV9">KV9 - Khu vực 9</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label small fw-bold mb-1">Nhóm chức danh / Phân quyền</label>
+                  <select id="admNewRole" class="form-select form-select-sm fw-bold text-primary" onchange="onAdmNewRoleChange(this.value)">
+                    <option value="Quản trị viên">1. Admin cao nhất (Toàn quyền hệ thống)</option>
+                    <option value="Phòng Quản lý chăn nuôi">2. Phòng QLCN (Quyền lãnh đạo 9 Trạm)</option>
+                    <option value="Lãnh đạo trạm Khu vực">3. Lãnh đạo trạm Khu vực (Toàn quyền Trạm)</option>
+                    <option value="Chuyên viên trạm Khu vực" selected>4. Chuyên viên trạm KV (Duyệt mới &amp; duyệt sửa)</option>
+                    <option value="Nhân viên thú y">5. Nhân viên thú y Trạm (Điều tra, sửa xin duyệt)</option>
+                  </select>
+                </div>
+                <div class="col-12 text-end mt-2">
+                  <button type="button" class="btn btn-sm btn-primary fw-bold px-3 shadow-sm" onclick="handleAdminCreateAccount()">
+                    ✅ Tạo tài khoản &amp; Cấp quyền
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Danh sách tài khoản hiện có & điều chỉnh quyền chi tiết -->
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+              <span class="fw-bold small text-dark">📋 Danh sách tài khoản hiện hành (Sheet <code>Tai_Khoan</code>) — Bấm <b>🎛️ Chi tiết</b> để tùy chỉnh quyền riêng cho từng tài khoản:</span>
+              <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 fw-bold" onclick="loadAdminAccountsTable()">🔄 Tải lại danh sách</button>
+            </div>
+            <div class="table-responsive bg-white rounded border">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 12.8px;">
+                <thead class="table-warning text-center">
+                  <tr>
+                    <th style="width:120px;">Tài khoản</th>
+                    <th>Họ và tên cán bộ</th>
+                    <th style="width:155px;">Đơn vị / Trạm KV</th>
+                    <th style="width:225px;">Chức danh phân quyền</th>
+                    <th style="width:95px;">Tùy chọn</th>
+                    <th style="width:140px;">Trạng thái</th>
+                    <th style="width:85px;">Lưu</th>
+                  </tr>
+                </thead>
+                <tbody id="adminAccountsTableBody">
+                  <tr><td colspan="7" class="text-center text-muted py-3">Bấm nút "👥 Tài khoản &amp; Phân quyền" để tải danh sách.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- KHUNG CÔNG CỤ CHI CỤC XỔ XUỐNG NGAY DƯỚI BẢNG ĐIỀU KHIỂN (CHỈ ADMIN) -->
+        <div id="adminChiCucToolsPanel" class="card card-section border-danger shadow-sm d-none mt-2 mb-0">
+          <div class="card-header bg-danger text-white fw-bold d-flex justify-content-between align-items-center py-2">
+            <span>⚙️ CÔNG CỤ CHI CỤC — TỔNG HỢP EXCEL 9 TRẠM &amp; OCR PDF NẶNG TỪ GOOGLE DRIVE</span>
+            <button type="button" class="btn btn-sm btn-light text-danger fw-bold py-0 px-2" onclick="toggleAdminChiCucToolsPanel(false)">✕ Đóng</button>
+          </div>
+          <div class="card-body p-3 bg-danger-subtle">
+            <div class="small text-dark mb-2">
+              💡 Dán <b>Link chia sẻ hoặc ID</b> thư mục/tệp trên Google Drive rồi bấm chạy (bỏ trống ô nhập nếu dùng ID thư mục mặc định trong <code>Code.gs</code>).
+            </div>
+
+            <div class="row g-3">
+              <!-- Cột 1: Import Excel 9 Trạm từ Drive -->
+              <div class="col-12 col-md-6">
+                <div class="p-3 bg-white border border-success rounded-3 h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <h6 class="fw-bold text-success mb-2">📥 1. Import Excel các Trạm từ Drive</h6>
+                    <label class="form-label small fw-semibold mb-1">Link hoặc ID thư mục Drive chứa file Excel Trạm:</label>
+                    <input type="text" id="txtAdminDriveExcelFolder" class="form-control form-control-sm mb-2"
+                      placeholder="Dán link thư mục Drive (bỏ trống = dùng mặc định)">
+                    <div class="small text-muted mb-3">
+                      Tự đọc đủ 3 sheet (<i>Heo, Gia cầm, Trâu Bò Dê Cừu</i>), tự nhận diện Trạm <code>KV1–KV9</code>, lọc dòng rác và chống nạp trùng phiếu.
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-success btn-sm w-100 fw-bold py-2 shadow-sm" onclick="handleAdminDriveExcelImport()">
+                    📥 Chạy Import Excel từ Drive
+                  </button>
+                </div>
+              </div>
+
+              <!-- Cột 2: Chạy OCR PDF nặng bằng Gemini Files API -->
+              <div class="col-12 col-md-6">
+                <div class="p-3 bg-white border border-primary rounded-3 h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <h6 class="fw-bold text-primary mb-2">📄 2. Chạy OCR PDF nặng (Gemini Files API)</h6>
+                    <label class="form-label small fw-semibold mb-1">Link/ID thư mục Drive hoặc 01 tệp PDF (&le; 48 MB):</label>
+                    <input type="text" id="txtAdminDrivePdfTarget" class="form-control form-control-sm mb-2"
+                      placeholder="Dán link thư mục hoặc link file PDF trên Drive...">
+                    <div class="row g-2 mb-3">
+                      <div class="col-6">
+                        <label class="form-label small mb-1">Biểu mẫu:</label>
+                        <select id="selAdminDrivePdfSheet" class="form-select form-select-sm">
+                          <option value="AUTO" selected>Tự nhận theo tên file</option>
+                          <option value="Heo">01 - Heo</option>
+                          <option value="Gia cầm">02 - Gia cầm</option>
+                          <option value="Trâu Bò Dê Cừu">03 - Trâu Bò</option>
+                        </select>
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label small mb-1">Mã Trạm:</label>
+                        <select id="selAdminDrivePdfStation" class="form-select form-select-sm">
+                          <option value="AUTO" selected>Tự nhận (KV1–KV9)</option>
+                          <option value="KV1">KV1</option><option value="KV2">KV2</option>
+                          <option value="KV3">KV3</option><option value="KV4">KV4</option>
+                          <option value="KV5">KV5</option><option value="KV6">KV6</option>
+                          <option value="KV7">KV7</option><option value="KV8">KV8</option>
+                          <option value="KV9">KV9</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm w-100 fw-bold py-2 shadow-sm" onclick="handleAdminDrivePdfOcr()">
+                    📄 Chạy OCR PDF nặng từ Drive
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="adminChiCucToolsLogBox" class="d-none mt-3 p-2 bg-white border rounded small" style="white-space: pre-line;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 1. GIAO DIỆN TRANG CHỦ & DASHBOARD 9 TRẠM ================= -->
+      <div id="authScreen">
+        <div class="card card-section">
+          <div class="card-header text-center py-3">TRANG PHẦN MỀM ĐIỀU TRA THỐNG KÊ CHĂN NUÔI HÀNG QUÝ</div>
+          <div class="card-body p-3 p-md-4">
+
+            <!-- THANH QUAY LẠI MÀN HÌNH NHẬP PHIẾU (HIỆN KHI ĐANG ĐĂNG NHẬP VÀ MỞ LẠI DASHBOARD) -->
+            <div id="dashBackToSurveyBar" class="d-none alert alert-primary py-2 px-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <span class="small fw-bold">📌 Bạn đang xem Dashboard tiến độ 9 Trạm ở chế độ đã đăng nhập.</span>
+              <button type="button" class="btn btn-sm btn-primary fw-bold shadow-sm" onclick="returnFromDashboardToWork()">
+                ← Quay lại màn hình Nhập phiếu &amp; Duyệt hồ sơ
+              </button>
+            </div>
+
+            <!-- 2 CỔNG TÁC NGHIỆP TRANG CHỦ -->
+            <div id="dualPortalCardsRow" class="row g-3 mb-3 align-items-start">
+
+              <!-- ==================== CỘT 1: CƠ SỞ CHĂN NUÔI ==================== -->
+              <div class="col-12 col-md-6">
+                <div id="cardNavFacility" class="border rounded-3 p-3 shadow-sm bg-white" style="cursor:pointer; transition:all 0.2s; border-width:2px !important;" onclick="switchAuthPortal('facility')">
+                  <div class="d-flex align-items-center justify-content-between mb-1">
+                    <span class="badge bg-success">Mục 1</span>
+                    <span class="fs-4">🏡</span>
+                  </div>
+                  <div class="fw-bold text-success" style="font-size:15.5px;">1. Dành cho Cơ sở tự kê khai</div>
+                  <div class="small text-muted mt-1">Chủ cơ sở đăng nhập đồng bộ Gmail hoặc SĐT để tự điền phiếu điều tra và ký tên gửi về Trạm.</div>
+                </div>
+
+                <div id="portalFacilityArea" class="d-none mt-3 p-3 border border-success rounded-3 bg-white shadow-sm">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold text-success m-0">🏡 KHAI BÁO CƠ SỞ CHĂN NUÔI MỚI</h6>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="switchAuthPortal('none')">Thu gọn ✕</button>
+                  </div>
+
+                  <!-- ĐĂNG NHẬP NHANH BẰNG GMAIL -->
+                  <div class="mb-3">
+                    <label class="form-label fw-bold text-danger small mb-2">⚡ Đăng nhập nhanh bằng Gmail:</label>
+
+                    <div id="autoDetectedGmailBox" class="d-none mb-2">
+                      <button type="button" id="btnOneTapGmailSync" class="btn btn-outline-danger w-100 fw-bold py-2 d-flex align-items-center justify-content-center gap-2 shadow-sm" onclick="triggerAutoDetectedGmail()">
+                        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                        <span id="lblAutoDetectedGmail">Tiếp tục với Gmail trên máy</span>
+                      </button>
+                    </div>
+
+                    <div id="googleGsiButtonContainer" class="d-flex justify-content-center mb-2"></div>
+
+                    <div class="input-group shadow-sm">
+                      <span class="input-group-text bg-white border-danger">
+                        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                      </span>
+                      <input type="email" id="txtQuickSyncGmail" name="email" autocomplete="username email" inputmode="email"
+                        class="form-control border-danger fw-semibold text-danger" placeholder="Chạm để chọn Gmail..."
+                        onkeydown="if(event.key==='Enter') handleQuickGmailSync()">
+                      <button type="button" class="btn btn-danger fw-bold px-3" onclick="handleQuickGmailSync()">Đăng nhập</button>
+                    </div>
+                  </div>
+
+                  <div class="d-flex align-items-center mb-3">
+                    <hr class="flex-grow-1 m-0"><span class="mx-2 small text-muted">Hoặc</span><hr class="flex-grow-1 m-0">
+                  </div>
+
+                  <!-- Tabs Đăng nhập/Đăng ký Cơ sở bằng SĐT -->
+                  <ul class="nav nav-pills nav-fill mb-3 bg-light rounded p-1" id="facAuthTabs">
+                    <li class="nav-item"><button type="button" class="nav-link active fw-bold py-1" style="font-size:13px;" onclick="switchFacilityAuthTab('login')">Đăng nhập SĐT-Gmail/Mật khẩu</button></li>
+                    <li class="nav-item"><button type="button" class="nav-link fw-bold py-1" style="font-size:13px;" onclick="switchFacilityAuthTab('register')">Đăng ký Cơ sở mới</button></li>
+                  </ul>
+
+                  <!-- Đăng nhập Cơ sở -->
+                  <div id="facLoginBox">
+                    <div class="mb-2">
+                      <label class="form-label">SĐT hoặc Gmail (*)</label>
+                      <input type="text" id="facLoginId" autocomplete="username" class="form-control" placeholder="VD: 0909xxxxxx">
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Mật khẩu (*)</label>
+                      <input type="password" id="facLoginPass" autocomplete="current-password" class="form-control" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter') handleFacilityLogin()">
+                    </div>
+                    <button type="button" class="btn btn-success w-100 fw-bold py-2" onclick="handleFacilityLogin()">ĐĂNG NHẬP KÊ KHAI</button>
+                  </div>
+
+                  <!-- Đăng ký Cơ sở mới -->
+                  <div id="facRegisterBox" class="d-none">
+                    <div id="facSyncNoticeBanner" class="alert alert-info py-2 px-3 small d-none mb-2">
+                      ✨ <b>Gmail đã được đồng bộ!</b> Vui lòng điền bổ sung một lần duy nhất dưới đây để Phần mềm phân về Trạm KV:
+                    </div>
+                    <div class="row g-2">
+                      <div class="col-12"><label class="form-label mb-1">1. Họ tên Chủ cơ sở (*)</label><input type="text" id="facRegOwner" class="form-control" placeholder="VD: Nguyễn Văn B"></div>
+                      <div class="col-12"><label class="form-label mb-1">2. Tên đơn vị / Trang trại</label><input type="text" id="facRegFacilityName" class="form-control" placeholder="Bỏ trống nếu lấy theo Họ tên"></div>
+                      <div class="col-12 col-sm-6"><label class="form-label mb-1">3. SĐT (*)</label><input type="tel" id="facRegPhone" class="form-control" placeholder="VD: 0918xxxxxx"></div>
+                      <div class="col-12 col-sm-6"><label class="form-label mb-1">4. Gmail (*)</label><input type="email" id="facRegEmail" class="form-control fw-bold text-primary" placeholder="ten@gmail.com"></div>
+                      <div class="col-12">
+                        <label class="form-label text-primary mb-1">5. Chọn Xã/Phường (*)</label>
+                        <select id="facRegWard" class="form-select fw-bold" onchange="onFacilityWardChange()"><option value="">-- Chọn nơi đặt cơ sở --</option></select>
+                        <div id="facAutoStationPreview" class="small fw-bold text-success mt-1"></div>
+                      </div>
+                      <div class="col-12"><label class="form-label mb-1">6. Địa chỉ chi tiết (Ấp/Đường) (*)</label><input type="text" id="facRegHamlet" class="form-control" placeholder="Số 45, Ấp Phú Lợi..."></div>
+                      <div class="col-12 col-sm-6">
+                        <label class="form-label mb-1">7. Loại hình</label>
+                        <select id="facRegType" class="form-select"><option value="Hộ/Cá nhân">Hộ/Cá nhân</option><option value="Doanh nghiệp">Doanh nghiệp</option><option value="HTX">HTX</option></select>
+                      </div>
+                      <div class="col-12 col-sm-6"><label class="form-label mb-1">8. Mật khẩu (*)</label><input type="password" id="facRegPass" class="form-control" value="123456"></div>
+                    </div>
+                    <button type="button" class="btn btn-success w-100 fw-bold py-2 mt-3" onclick="handleFacilityRegister()">✅ LƯU THÔNG TIN CƠ SỞ</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ==================== CỘT 2: TRẠM CNTY ==================== -->
+              <div class="col-12 col-md-6">
+                <div id="cardNavStaff" class="border rounded-3 p-3 shadow-sm bg-white" style="cursor:pointer; transition:all 0.2s; border-width:2px !important;" onclick="switchAuthPortal('staff')">
+                  <div class="d-flex align-items-center justify-content-between mb-1">
+                    <span class="badge bg-primary">Mục 2</span>
+                    <span class="fs-4">🏢</span>
+                  </div>
+                  <div class="fw-bold text-primary" style="font-size:15.5px;">2. Dành cho Trạm CNTY và Nhân viên Thú y</div>
+                  <div class="small text-muted mt-1">Đăng nhập cán bộ 9 Trạm KV &amp; Phòng QLCN, đăng ký cán bộ mới, điều tra trực tiếp và ký xác nhận phiếu.</div>
+                </div>
+
+                <div id="portalStaffArea" class="d-none mt-3 p-3 border border-primary rounded-3 bg-white shadow-sm">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold text-primary m-0">🏢 CÁN BỘ TRẠM CNTY &amp; PHÒNG QLCN</h6>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="switchAuthPortal('none')">Thu gọn ✕</button>
+                  </div>
+
+                  <ul class="nav nav-pills nav-fill mb-3 bg-light rounded p-1" id="authTabs">
+                    <li class="nav-item"><button type="button" id="tabBtnStaffLogin" class="nav-link active fw-bold py-1" onclick="switchAuthTab('login')">Đăng nhập</button></li>
+                    <li class="nav-item"><button type="button" id="tabBtnStaffRegister" class="nav-link fw-bold py-1" onclick="switchAuthTab('register')">Đăng ký mới</button></li>
+                  </ul>
+
+                  <!-- Đăng nhập Cán bộ -->
+                  <div id="loginBox">
+                    <div class="mb-2">
+                      <label class="form-label mb-1">Tài khoản (SĐT/Mã trạm kv1..kv9)</label>
+                      <input type="text" id="loginUser" class="form-control" placeholder="VD: kv1">
+                    </div>
+                    <div class="mb-3">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label mb-0">Mật khẩu</label>
+                        <a href="javascript:void(0)" class="small fw-bold text-decoration-none text-danger" onclick="openForgotModal()">❓ Quên mật khẩu?</a>
+                      </div>
+                      <input type="password" id="loginPass" class="form-control" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter') handleLogin()">
+                    </div>
+                    <button type="button" class="btn btn-primary w-100 fw-bold py-2" onclick="handleLogin()">ĐĂNG NHẬP VÀO HỆ THỐNG</button>
+                    <div class="alert alert-warning py-2 px-3 mt-3 mb-0 small text-center border-warning">
+                      <div>Mặc định 9 trạm: <b>kv1</b> đến <b>kv9</b> | MK: <b>123456</b></div>
+                    </div>
+                  </div>
+
+                  <!-- Đăng ký Cán bộ -->
+                  <div id="registerBox" class="d-none">
+                    <div class="mb-2">
+                      <label class="form-label mb-1">Số điện thoại / Mã đăng nhập (*)</label>
+                      <input type="text" id="regUser" class="form-control" placeholder="VD: 0909123456">
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label mb-1">Mật khẩu (*)</label>
+                      <input type="password" id="regPass" class="form-control" placeholder="Tạo mật khẩu">
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label mb-1">Họ và tên cán bộ (*)</label>
+                      <input type="text" id="regName" class="form-control" placeholder="VD: Nguyễn Văn A">
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label mb-1">Thuộc Đơn vị / Trạm (*)</label>
+                      <select id="regStation" class="form-select">
+                        <option value="QLCN">QLCN - Phòng Quản lý chăn nuôi</option>
+                        <option value="KV1" selected>KV1 - Trạm CNTY Khu vực 1</option>
+                        <option value="KV2">KV2 - Trạm CNTY Khu vực 2</option>
+                        <option value="KV3">KV3 - Trạm CNTY Khu vực 3</option>
+                        <option value="KV4">KV4 - Trạm CNTY Khu vực 4</option>
+                        <option value="KV5">KV5 - Trạm CNTY Khu vực 5</option>
+                        <option value="KV6">KV6 - Trạm CNTY Khu vực 6</option>
+                        <option value="KV7">KV7 - Trạm CNTY Khu vực 7</option>
+                        <option value="KV8">KV8 - Trạm CNTY Khu vực 8</option>
+                        <option value="KV9">KV9 - Trạm CNTY Khu vực 9</option>
+                      </select>
+                    </div>
+                    <button type="button" class="btn btn-success w-100 fw-bold py-2" onclick="handleRegister()">ĐĂNG KÝ NGAY</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ==================== NỘI DUNG 3: DASHBOARD PHÂN BỐ 9 TRẠM KHU VỰC (KV1..KV9) ==================== -->
+            <div id="portalDashboardArea" class="pt-2 border-top">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                  <h6 class="fw-bold text-primary m-0">📊 DASHBOARD PHÂN BỐ SỐ LƯỢNG PHIẾU THỰC HIỆN THEO TRẠM KHU VỰC (KV1 – KV9)</h6>
+                  <div class="small text-muted" id="dashUpdatedTime">Đang đồng bộ dữ liệu thời gian thực từ Google Sheets...</div>
+                </div>
+                <div class="d-flex align-items-center gap-1 flex-wrap">
+                  <select id="dashFilterYear" class="form-select form-select-sm w-auto fw-bold" onchange="loadDashboardStats()">
+                    <option value="ALL">Tất cả năm</option>
+                    <option value="2026" selected>Năm 2026</option>
+                    <option value="2027">Năm 2027</option>
+                    <option value="2028">Năm 2028</option>
+                  </select>
+                  <select id="dashFilterQuarter" class="form-select form-select-sm w-auto fw-bold" onchange="loadDashboardStats()">
+                    <option value="ALL" selected>Cả năm (4 Quý)</option>
+                    <option value="1">Quý 1 (01/01)</option>
+                    <option value="2">Quý 2 (01/04)</option>
+                    <option value="3">Quý 3 (01/07)</option>
+                    <option value="4">Quý 4 (01/10)</option>
+                  </select>
+                  <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="loadDashboardStats()">🔄 Làm mới</button>
+                </div>
+              </div>
+
+              <!-- Thẻ KPI Tổng hợp toàn Chi cục -->
+              <div class="row g-2 mb-3">
+                <div class="col-6 col-md-2">
+                  <div class="p-2 rounded-3 bg-primary text-white text-center shadow-sm h-100">
+                    <div class="small opacity-75">TỔNG SỐ PHIẾU</div>
+                    <div class="fs-4 fw-bold" id="kpiTotalAll">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-2">
+                  <div class="p-2 rounded-3 bg-primary-subtle text-primary border border-primary-subtle text-center h-100">
+                    <div class="small fw-semibold">🐖 Phiếu Heo</div>
+                    <div class="fs-5 fw-bold" id="kpiTotalHeo">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-2">
+                  <div class="p-2 rounded-3 bg-success-subtle text-success border border-success-subtle text-center h-100">
+                    <div class="small fw-semibold">🐓 Gia cầm</div>
+                    <div class="fs-5 fw-bold" id="kpiTotalGiaCam">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-2">
+                  <div class="p-2 rounded-3 bg-warning-subtle text-dark border border-warning-subtle text-center h-100">
+                    <div class="small fw-semibold">🐂 Trâu Bò Dê</div>
+                    <div class="fs-5 fw-bold" id="kpiTotalTrauBo">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-2">
+                  <div class="p-2 rounded-3 bg-light text-success border text-center h-100">
+                    <div class="small fw-semibold">✅ Đã xác nhận</div>
+                    <div class="fs-5 fw-bold" id="kpiTotalConfirmed">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-2">
+                  <div class="p-2 rounded-3 bg-light text-danger border text-center h-100">
+                    <div class="small fw-semibold">⏳ Chờ xác nhận</div>
+                    <div class="fs-5 fw-bold" id="kpiTotalPending">0</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bảng phân bố chi tiết 9 Trạm KV -->
+              <div class="table-responsive">
+                <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13.5px;">
+                  <thead class="table-light text-center">
+                    <tr>
+                      <th style="width:90px;">Mã Trạm</th>
+                      <th>Đơn vị Trạm Chăn nuôi và Thú y Khu vực</th>
+                      <th style="width:75px;">01-Heo</th>
+                      <th style="width:85px;">02-Gia cầm</th>
+                      <th style="width:85px;">03-Trâu bò</th>
+                      <th style="width:85px;">Tổng cộng</th>
+                      <th style="width:110px;">Trạng thái duyệt</th>
+                      <th style="width:22%;">Tỷ trọng phân bố</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboardTableBody">
+                    <tr><td colspan="8" class="text-center text-muted py-3">Đang tải dữ liệu phân bố của 9 Trạm Khu vực...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 2. MÀN HÌNH CHỌN MẪU PHIẾU & TRA CỨU ================= -->
+      <div id="homeScreen" class="d-none">
+        <div class="card card-section">
+          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>THÔNG TIN KỲ ĐIỀU TRA &amp; CHỌN BIỂU MẪU</span>
+            <button type="button" class="btn btn-sm btn-outline-primary fw-bold py-0 px-2" onclick="openDashboardView(document.getElementById('navTabDashboard'))">
+              📈 Xem Dashboard 9 Trạm
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="row g-2 mb-3">
+              <div class="col-6 col-md-3">
+                <label class="form-label">Trạm Khu vực</label>
+                <select id="selStation" class="form-select fw-bold text-primary">
+                  <option value="KV1">KV1</option><option value="KV2">KV2</option><option value="KV3">KV3</option>
+                  <option value="KV4">KV4</option><option value="KV5">KV5</option><option value="KV6">KV6</option>
+                  <option value="KV7">KV7</option><option value="KV8">KV8</option><option value="KV9">KV9</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label">Năm điều tra</label>
+                <select id="selYear" class="form-select">
+                  <option value="2026" selected>2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label">Quý</label>
+                <select id="selQuarter" class="form-select" onchange="syncSurveyPoint()">
+                  <option value="1">Quý 1</option><option value="2">Quý 2</option><option value="3">Quý 3</option><option value="4" selected>Quý 4</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label">Thời điểm điều tra</label>
+                <select id="selPoint" class="form-select">
+                  <option value="01/01">01/01</option><option value="01/04">01/04</option><option value="01/07">01/07</option><option value="01/10" selected>01/10</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="form-label mb-2">Chọn mẫu phiếu để bắt đầu điều tra từ đầu đến cuối:</label>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <button type="button" class="btn btn-outline-primary w-100 p-3 text-start h-100 shadow-sm" onclick="startSurvey('Heo')">
+                  <div class="badge bg-primary mb-1">Mẫu: 01-Heo</div>
+                  <div class="fw-bold fs-6">1. PHIẾU ĐIỀU TRA HEO</div>
+                  <div class="small text-muted mt-1">Tổng đàn nái, đực, thịt, con theo mẹ; 8 giống heo; biến động &amp; dịch vụ (178 cột)</div>
+                </button>
+              </div>
+              <div class="col-md-4">
+                <button type="button" class="btn btn-outline-success w-100 p-3 text-start h-100 shadow-sm" onclick="startSurvey('Gia cầm')">
+                  <div class="badge bg-success mb-1">Mẫu: 02-GiaCầm</div>
+                  <div class="fw-bold fs-6">2. PHIẾU GIA CẦM</div>
+                  <div class="small text-muted mt-1">Bồ câu, Gà màu/trắng, Vịt, Ngan, Ngỗng, Cút, Đà điểu, Vịt trời; sản lượng trứng/thịt (388 cột)</div>
+                </button>
+              </div>
+              <div class="col-md-4">
+                <button type="button" class="btn btn-outline-warning text-dark w-100 p-3 text-start h-100 shadow-sm" onclick="startSurvey('Trâu Bò Dê Cừu')">
+                  <div class="badge bg-warning text-dark mb-1">Mẫu: 03-TrauBo</div>
+                  <div class="fw-bold fs-6">3. TRÂU, BÒ, DÊ, CỪU &amp; KHÁC</div>
+                  <div class="small text-muted mt-1">Trâu, Bò sữa/thịt, Dê, Cừu, Ngựa, Thỏ, Yến, Ong, Dế... &amp; khai thác sữa tươi (394 cột)</div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= MỤC 3: XUẤT BÁO CÁO TỔNG HỢP (CHỈ ADMIN THẤY) ================= -->
+        <div id="adminReportCard" class="card card-section border-success shadow-sm d-none mb-3">
+          <div class="card-header bg-success-subtle text-success fw-bold d-flex justify-content-between align-items-center">
+            <span>📊 MỤC 3: TRÍCH XUẤT BÁO CÁO &amp; THỐNG KÊ (DÀNH CHO QUẢN TRỊ VIÊN)</span>
+          </div>
+          <div class="card-body p-3">
+            <div class="alert alert-success py-2 px-3 small mb-3">
+              💡 <b>Xuất chuẩn mẫu Excel (.xlsx):</b> Tệp tải về giữ nguyên <b>05 dòng tiêu đề mẫu</b> và <b>đúng thứ tự toàn bộ cột (A → cuối)</b> của biểu mẫu (gộp cả dữ liệu cũ đã Archive). Cột nào <b>bỏ tích chọn sẽ chỉ bị ẩn đi trong Excel</b> (có thể Unhide lại khi cần), không làm lệch cấu trúc cột.
+            </div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label text-success fw-bold">1. Chọn mẫu phiếu:</label>
+                <select id="exportSheetSelect" class="form-select border-success fw-bold text-success" onchange="updateExportColumns()">
+                  <option value="Heo">Mẫu: 01-Heo</option>
+                  <option value="Gia cầm">Mẫu: 02-GiaCầm</option>
+                  <option value="Trâu Bò Dê Cừu">Mẫu: 03-TrauBo</option>
+                </select>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label text-success fw-bold">2. Chọn cột hiển thị (đúng thứ tự mẫu — bỏ tích để ẩn cột khi xuất):</label>
+                <div id="exportColumnsContainer" class="p-2 border border-success-subtle rounded bg-light" style="max-height: 210px; overflow-y: auto;"></div>
+                <div class="mt-2 d-flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="selectAllExportCols(true)">☑ Hiện tất cả cột</button>
+                  <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="selectStandardTemplateCols()">📋 Chỉ hiện cột mẫu chuẩn (ẩn 6 cột hệ thống)</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="selectAllExportCols(false)">☐ Bỏ chọn tất cả</button>
+                </div>
+              </div>
+            </div>
+            <hr class="text-success my-3">
+            <button type="button" class="btn btn-success btn-lg w-100 fw-bold shadow" onclick="handleExportReport()">
+              📥 TẢI BÁO CÁO EXCEL ĐÚNG MẪU (.XLSX)
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= KHU VỰC TẢI SCAN & NHẬP EXCEL HÀNG LOẠT ================= -->
+        <div id="scanUploadCard" class="d-none">
+          <!-- THẺ 1: TẢI LÊN PHIẾU ĐIỀU TRA BẢN GIẤY (SCAN/ẢNH/PDF) -->
+          <div class="card card-section border-info shadow-sm mb-3">
+            <div class="card-header bg-info-subtle text-info-emphasis fw-bold">
+              📸 TẢI LÊN PHIẾU ĐIỀU TRA BẢN GIẤY (SCAN/ẢNH) TỪ CƠ SỞ
+            </div>
+            <div class="card-body p-3">
+              <div class="alert alert-info py-2 px-3 small mb-3">
+                💡 Chụp nhiều ảnh liên tiếp (phiếu nhiều trang) hoặc chọn tệp PDF nhẹ (<b>&lt; 15 MB</b>, tối đa ~5 phiếu/tệp). Phần mềm tự ghép PDF và bóc tách dữ liệu. Tệp PDF nặng (<b>15–48 MB</b>) vui lòng đưa vào thư mục Drive và chạy qua menu <b>⚙️ Công cụ Chi cục</b> trên Google Sheets.
+              </div>
+
+              <div class="row g-3 align-items-start">
+                <div class="col-12 col-md-4">
+                  <div class="mb-2" id="scanStationBox" style="display: none;">
+                    <label class="form-label fw-bold text-danger">Trạm dự phòng (Chỉ Admin)</label>
+                    <select id="scanStationCode" class="form-select border-danger">
+                      <option value="AUTO" selected>Tự nhận diện Trạm trên phiếu</option>
+                      <option value="KV1">KV1</option><option value="KV2">KV2</option>
+                      <option value="KV3">KV3</option><option value="KV4">KV4</option>
+                      <option value="KV5">KV5</option><option value="KV6">KV6</option>
+                      <option value="KV7">KV7</option><option value="KV8">KV8</option>
+                      <option value="KV9">KV9</option>
+                    </select>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label fw-bold">1. Mẫu phiếu</label>
+                    <select id="scanSheetType" class="form-select border-info">
+                      <option value="Heo">01 - Heo</option>
+                      <option value="Gia cầm">02 - Gia Cầm</option>
+                      <option value="Trâu Bò Dê Cừu">03 - Trâu Bò</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-8">
+                  <label class="form-label fw-bold">2. Thu thập bản Scan (Có thể gộp nhiều ảnh)</label>
+
+                  <div id="capturedImagesContainer" class="d-flex flex-wrap gap-2 mb-2 p-2 border rounded bg-light" style="min-height: 80px;">
+                    <div class="text-muted small w-100 text-center py-2" id="emptyCaptureNotice">Chưa có ảnh/file nào được thêm.</div>
+                  </div>
+
+                  <div class="d-flex gap-2 flex-wrap mb-3">
+                    <label class="btn btn-outline-primary fw-bold flex-grow-1 d-flex justify-content-center align-items-center gap-1 m-0" style="cursor: pointer;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                      <span>Chụp thêm trang mới</span>
+                      <input type="file" id="cameraInput" accept="image/*" capture="environment" class="d-none" onchange="addFileToQueue(this)">
+                    </label>
+
+                    <label class="btn btn-outline-secondary fw-bold flex-grow-1 d-flex justify-content-center align-items-center gap-1 m-0" style="cursor: pointer;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                      <span>Tải File từ máy</span>
+                      <input type="file" id="fileInput" accept="image/*, application/pdf" multiple class="d-none" onchange="addFileToQueue(this)">
+                    </label>
+                  </div>
+
+                  <button type="button" id="btnProcessScan" class="btn btn-info w-100 fw-bold py-2 shadow-sm" onclick="handleProcessScanQueue()" disabled>
+                    ⬆️ GỬI VÀ TẠO PHIẾU CHỜ DUYỆT (0 TRANG)
+                  </button>
+                  <div id="scanUploadStatus" class="mt-2 small fw-bold text-success text-center"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- THẺ 2: NHẬP LIỆU HÀNG LOẠT BẰNG EXCEL -->
+          <div class="card card-section shadow-sm border-success mb-3">
+            <div class="card-header bg-success text-white fw-bold d-flex justify-content-between align-items-center flex-wrap gap-1 py-2">
+              <span>📊 NHẬP LIỆU HÀNG LOẠT BẰNG EXCEL (TỰ NHẬN TRẠM KV1–KV9)</span>
+              <span class="badge bg-light text-success">Đọc chuẩn 3 Sheet • Tự lọc dòng trống</span>
+            </div>
+            <div class="card-body p-3 bg-success-subtle">
+              <div class="small text-success-emphasis mb-2">
+                💡 <b>Cơ chế tự động:</b> Khi tải tệp Excel của Trạm nộp về (<code>KV1.xlsx</code>, <code>KV2.xlsx</code>, <code>KV7.xlsx</code>...), hệ thống tự nhận diện <b>Mã Trạm</b> từ cột <code>Mã trạm</code> / ô <code>B2</code> / tên tệp, tự đọc tiêu đề dòng 5 và gộp đúng vào từng sheet (<b>Heo</b>, <b>Gia cầm</b>, <b>Trâu Bò Dê Cừu</b>). Có thể chọn cùng lúc nhiều tệp Excel.
+              </div>
+
+              <div class="row g-2 align-items-end mb-2">
+                <div class="col-12 col-md-7">
+                  <label class="form-label small fw-bold mb-1">1. Chế độ đọc biểu mẫu Excel:</label>
+                  <select id="bulkExcelSheetType" class="form-select form-select-sm fw-bold border-success">
+                    <option value="AUTO" selected>⚡ Tự động đọc đủ 3 biểu mẫu trong file (Heo, Gia cầm, Trâu Bò Dê Cừu)</option>
+                    <option value="Heo">🐷 Chỉ đọc Biểu mẫu 01 - Đàn Heo</option>
+                    <option value="Gia cầm">🐔 Chỉ đọc Biểu mẫu 02 - Đàn Gia cầm</option>
+                    <option value="Trâu Bò Dê Cừu">🐄 Chỉ đọc Biểu mẫu 03 - Trâu, Bò, Dê, Cừu</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-5">
+                  <label class="form-label small fw-bold mb-1">2. Tải danh sách cơ sở kỳ trước (nếu cần):</label>
+                  <button type="button" class="btn btn-sm btn-outline-success w-100 fw-bold bg-white" onclick="downloadStationExcelTemplate()">
+                    📥 Tải File Excel Mẫu Của Trạm (.xlsx)
+                  </button>
+                </div>
+              </div>
+
+              <div class="row g-2 align-items-center">
+                <div class="col-12 col-md-8">
+                  <label class="form-label small fw-bold mb-1">3. Chọn tệp Excel Trạm nộp về (chọn được nhiều tệp cùng lúc):</label>
+                  <input type="file" id="bulkExcelFileInput" class="form-control form-control-sm border-success bg-white" accept=".xlsx,.xls,.csv" multiple onchange="previewSelectedExcelFiles(this)">
+                </div>
+                <div class="col-12 col-md-4 d-flex align-items-end">
+                  <button type="button" id="btnBulkExcelUpload" class="btn btn-success btn-sm w-100 fw-bold py-2 mt-md-4 shadow-sm" onclick="handleBulkExcelUpload()">
+                    🚀 Nhập Hàng Loạt
+                  </button>
+                </div>
+              </div>
+
+              <div id="bulkExcelPreviewBox" class="d-none mt-2 p-2 bg-white border border-success-subtle rounded small"></div>
+              <div id="bulkExcelStatus" class="mt-2 small fw-bold text-success"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BẢNG XÁC NHẬN PHIẾU CHỜ DUYỆT & PHIẾU NVTY XIN PHÊ DUYỆT CHỈNH SỬA -->
+        <div id="officerPendingCard" class="card card-section border-warning shadow-sm d-none">
+          <div class="card-header bg-warning-subtle text-dark d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <span>📋 PHIẾU CHỜ DUYỆT &amp; YÊU CẦU CHỈNH SỬA (NVTY)</span>
+              <span id="pendingCountBadge" class="badge bg-danger ms-1">0 phiếu chờ</span>
+            </div>
+            <div class="d-flex align-items-center flex-wrap gap-1">
+              <button type="button" class="btn btn-sm btn-outline-primary fw-bold py-0 px-2" onclick="openSigModal('collector_default')" title="Ký hoặc cập nhật chữ ký mẫu của Cán bộ để dùng duyệt nhanh/đồng loạt">
+                🖊️ Chữ ký mẫu Cán bộ
+              </button>
+              <button type="button" id="btnBatchConfirmSelected" class="btn btn-sm btn-success fw-bold py-0 px-2 shadow-sm" onclick="handleBatchConfirmSelected()">
+                ✅ Xác nhận &amp; Cấp số đồng loạt (<span id="lblSelectedPendingCount">0</span> phiếu)
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-dark py-0 px-2" onclick="loadPendingFacilityList()">🔄 Làm mới</button>
+            </div>
+          </div>
+          <div class="card-body p-2">
+            <div class="small text-muted mb-2 d-flex justify-content-between align-items-center flex-wrap gap-1">
+              <span>💡 <b>Quy tắc phân quyền duyệt:</b> Chuyên viên Trạm, Lãnh đạo Trạm, Phòng QLCN &amp; Admin được duyệt phiếu mới và duyệt yêu cầu chỉnh sửa của Nhân viên thú y.</span>
+              <span id="officerSavedSigStatus" class="badge bg-light text-secondary border"></span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
+                <thead class="table-warning text-center">
+                  <tr>
+                    <th style="width:36px;">
+                      <input type="checkbox" class="form-check-input" id="chkSelectAllPending" onchange="toggleSelectAllPending(this.checked)" title="Chọn / Bỏ chọn tất cả">
+                    </th>
+                    <th>Biểu mẫu</th>
+                    <th>Số phiếu / Trạng thái</th>
+                    <th>Trạm</th>
+                    <th>Tên cơ sở &amp; Địa chỉ (Ấp, Xã/Phường)</th>
+                    <th>Chủ hộ &amp; SĐT</th>
+                    <th>PDF 1 chữ ký</th>
+                    <th style="min-width:195px;">Thao tác xác nhận</th>
+                  </tr>
+                </thead>
+                <tbody id="pendingFacilityTableBody">
+                  <tr><td colspan="8" class="text-center text-muted py-3">Đang kiểm tra phiếu chờ xác nhận...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danh sách phiếu vừa lưu & Link PDF -->
+        <div id="recentHistoryCard" class="card card-section">
+          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>HỒ SƠ PHIẾU ĐÃ LƯU GẦN ĐÂY (CÓ LINK PDF CHỮ KÝ)</span>
+            <select id="historySheetFilter" class="form-select form-select-sm w-auto fw-bold" onchange="onRecentSheetFilterChange()">
+              <option value="Heo">Phiếu Heo</option>
+              <option value="Gia cầm">Phiếu Gia cầm</option>
+              <option value="Trâu Bò Dê Cừu">Phiếu Trâu Bò Dê Cừu</option>
+            </select>
+          </div>
+          <div class="card-body p-2">
+            <div class="row g-2 align-items-center mb-2">
+              <div class="col-12 col-md-8">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-light">🔍</span>
+                  <input type="text" id="txtSearchRecentHistory" class="form-control"
+                    placeholder="Nhập tên cơ sở, chủ hộ, SĐT, mã hộ, mã phiếu hoặc địa chỉ..."
+                    oninput="onRecentSearchInput()"
+                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchRecentRecordsServer(1); }">
+                  <button type="button" class="btn btn-primary fw-bold" onclick="searchRecentRecordsServer(1)" title="Tìm trong toàn bộ dữ liệu (kể cả phiếu cũ &amp; file Archive)">
+                    Tìm toàn bộ
+                  </button>
+                  <button type="button" id="btnClearRecentSearch" class="btn btn-outline-secondary d-none" onclick="clearRecentHistorySearch()" title="Xóa từ khóa tìm kiếm">
+                    ✕
+                  </button>
+                </div>
+              </div>
+              <div class="col-12 col-md-4 text-md-end">
+                <span id="recentSearchStatus" class="small text-muted">Hiển thị tối đa 50 phiếu/trang</span>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
+                <thead class="table-light">
+                  <tr><th>Dòng</th><th>Mã phiếu</th><th>Trạm</th><th>Tên cơ sở</th><th>Người cung cấp</th><th>Trạng thái</th><th>PDF &amp; Chỉnh sửa</th></tr>
+                </thead>
+                <tbody id="recentTableBody">
+                  <tr><td colspan="7" class="text-center text-muted py-3">Đang tải danh sách...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Thanh phân trang 1, 2, 3, 4... (tự động hiện khi > 50 phiếu) -->
+            <div id="recentPaginationArea" class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2 pt-2 border-top d-none"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 3. MÀN HÌNH ĐIỀU TRA TUẦN TỰ 6 BƯỚC ================= -->
+      <div id="surveyScreen" class="d-none">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="backToHome()">← Đổi mẫu phiếu</button>
+            <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="clearDraftAndReset()" title="Xóa nháp đang nhập để làm mới">🗑️ Xóa nháp</button>
+          </div>
+          <div class="d-flex align-items-center flex-wrap gap-1 justify-content-end">
+            <span id="draftStatusBadge" class="badge bg-success-subtle text-success border border-success-subtle d-none" style="font-size:11.5px;">💾 Đã lưu nháp (5p)</span>
+            <span id="surveyMetaTopBadge" class="badge bg-info-subtle text-primary border border-primary-subtle fw-semibold" style="font-size:12px;">📌 KV1 | Q4/2026</span>
+            <span id="currentFormBadge" class="badge bg-primary fs-6">Mẫu: 01-Heo</span>
+          </div>
+        </div>
+
+        <!-- Thanh tiến trình 6 bước tương ứng Mục I -> Mục VI của Phiếu -->
+        <div class="card card-section mb-3">
+          <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+            <div class="text-center" onclick="goToStep(1)"><span id="st1" class="step-badge active">I</span><div class="small fw-semibold step-label-text">Cơ sở</div></div>
+            <div class="text-center" onclick="goToStep(2)"><span id="st2" class="step-badge">II</span><div class="small fw-semibold step-label-text">Tổng đàn</div></div>
+            <div class="text-center" onclick="goToStep(3)"><span id="st3" class="step-badge">III</span><div class="small fw-semibold step-label-text">Biến động</div></div>
+            <div class="text-center" onclick="goToStep(4)"><span id="st4" class="step-badge">IV</span><div class="small fw-semibold step-label-text">SP Phụ</div></div>
+            <div class="text-center" onclick="goToStep(5)"><span id="st5" class="step-badge">V</span><div class="small fw-semibold step-label-text">Dịch vụ</div></div>
+            <div class="text-center" onclick="goToStep(6)"><span id="st6" class="step-badge">VI</span><div class="small fw-semibold step-label-text">Ký &amp; Lưu</div></div>
+          </div>
+        </div>
+
+        <!-- Tìm nhanh cơ sở cũ ở Bước 1 -->
+        <div id="quickSearchBox" class="card card-section border-primary mb-3">
+          <div class="card-body py-2 px-3">
+            <label class="form-label text-primary mb-1">🔍 Tra cứu nhanh cơ sở đã điều tra kỳ trước (tự động điền Mục I):</label>
+            <div class="input-group input-group-sm">
+              <input type="text" id="txtSearchFacility" class="form-control" placeholder="Nhập tên chủ hộ, mã hộ hoặc SĐT...">
+              <button type="button" class="btn btn-primary" onclick="doSearchFacility()">Tìm</button>
+            </div>
+            <div id="searchResultList" class="list-group mt-1"></div>
+          </div>
+        </div>
+
+        <!-- Vùng chứa các trường điều tra động theo đúng thứ tự cột của từng mẫu phiếu -->
+        <div id="dynamicStepsContainer"></div>
+
+        <!-- Bước 6: Khung ký tên cảm ứng của Người cung cấp & Người thu thập -->
+        <div id="step6SignatureArea" class="d-none">
+          <div class="card card-section">
+            <div class="card-header bg-warning-subtle text-dark">XÁC NHẬN &amp; KÝ TÊN TRỰC TIẾP TRÊN MÀN HÌNH ĐIỆN THOẠI</div>
+            <div class="card-body">
+              <div class="row g-3">
+                <!-- Chữ ký 1: Người cung cấp thông tin -->
+                <div class="col-md-6">
+                  <label class="form-label">1. Chữ ký NGƯỜI CUNG CẤP THÔNG TIN (Chủ cơ sở):</label>
+                  <div class="sig-preview-box" onclick="openSigModal('provider')">
+                    <span id="sigProviderPlaceholder" class="text-muted">✍️ Chạm vào đây để Chủ cơ sở ký tên</span>
+                    <img id="sigProviderImg" class="d-none" />
+                  </div>
+                  <div class="small text-center mt-1 fw-bold" id="lblProviderName"></div>
+                </div>
+
+                <!-- Chữ ký 2: Người thu thập thông tin -->
+                <div class="col-md-6">
+                  <label class="form-label">2. Chữ ký NGƯỜI THU THẬP THÔNG TIN (Cán bộ Trạm CNTY):</label>
+                  <div id="collectorSigInteractiveBox">
+                    <div class="sig-preview-box" onclick="openSigModal('collector')">
+                      <span id="sigCollectorPlaceholder" class="text-muted">✍️ Chạm vào đây để Cán bộ điều tra ký tên</span>
+                      <img id="sigCollectorImg" class="d-none" />
+                    </div>
+                    <div class="form-check mt-2">
+                      <input class="form-check-input" type="checkbox" id="chkSaveCollectorSig" checked>
+                      <label class="form-check-label small" for="chkSaveCollectorSig">Lưu chữ ký này làm mặc định cho tài khoản của tôi</label>
+                    </div>
+                  </div>
+                  <div id="collectorSigFacilityNotice" class="d-none border rounded-3 p-3 bg-light text-center text-secondary" style="min-height:110px; display:flex; align-items:center; justify-content:center;">
+                    <div class="small">
+                      ⏳ <b>Phần ký xác nhận của Cán bộ Trạm CNTY Khu vực:</b><br/>
+                      Sau khi cơ sở gửi phiếu, Cán bộ Trạm phụ trách địa bàn sẽ kiểm tra thông tin và ký xác nhận vào bên này.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <hr class="my-3">
+              <button type="button" id="btnMainSubmitSurvey" class="btn btn-success btn-lg w-100 fw-bold py-3 shadow" onclick="submitAll()">
+                ✅ HOÀN TẤT ĐIỀU TRA: LƯU DÒNG EXCEL &amp; XUẤT PHIẾU PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Kết quả sau khi lưu thành công -->
+          <div id="saveSuccessAlert" class="alert alert-success d-none shadow-sm">
+            <h6 class="fw-bold mb-1" id="saveSuccessTitle">Lưu hồ sơ thành công!</h6>
+            <div id="saveSuccessDesc" class="mb-2 small"></div>
+            <div class="d-flex flex-wrap gap-2">
+              <a id="btnOpenPdf" href="#" target="_blank" class="btn btn-sm btn-danger fw-bold">📄 Mở xem / Tải Phiếu PDF đã ký</a>
+              <button type="button" id="btnNextFacilityAfterSave" class="btn btn-sm btn-primary fw-bold" onclick="resetForNextFacility()">+ Điều tra tiếp hộ mới</button>
+              <button type="button" id="btnExitAfterSave" class="btn btn-sm btn-secondary fw-bold d-none" onclick="logout()">🚪 Thoát Phần mềm</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- FOOTER CHÍNH THỨC -->
+<footer class="gov-footer">
+  <div class="main-container py-0">
+    <div class="row g-3 align-items-center">
+      <div class="col-md-8">
+        <div class="gov-footer-title">Trang nhập liệu thống kê điều tra chăn nuôi hàng quý</div>
+        <div class="gov-footer-sub">Phòng Quản lý chăn nuôi</div>
+        <div>📍 <b>Địa chỉ:</b> 151 Lý Thường Kiệt, Phường Minh Phụng (Quận 11 cũ), Thành phố Hồ Chí Minh</div>
+        <div>📍 <b>Liên hệ:</b> Nguyễn Luật Định</div>
+        <div>☎️ <b>Điện thoại:</b> 0932818832</div>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <div class="badge bg-warning text-dark px-3 py-2 fw-bold mb-2" style="font-size:12.5px;">
+          PHẦN MỀM ĐIỀU TRA CHĂN NUÔI
+        </div>
+        <div class="small text-light opacity-75">
+          Phụ lục 1 &amp; Phụ lục 2: Biểu mẫu điều tra Heo (01-Heo), Gia cầm (02-GiaCầm), Trâu Bò Dê Cừu &amp; Vật nuôi khác (03-TrauBo).
+        </div>
+      </div>
+    </div>
+    <div class="gov-footer-bottom d-flex justify-content-between flex-wrap gap-1">
+      <span>© Bản quyền thuộc Phòng Quản lý chăn nuôi.</span>
+      <span>Phát triển phục vụ công tác thống kê, quản lý nhà nước về chăn nuôi và thú y.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- THANH ĐIỀU HƯỚNG CỐ ĐỊNH DƯỚI ĐÁY MÀN HÌNH ĐIỆN THOẠI -->
+<div id="bottomNav" class="bottom-nav d-none">
+  <div class="container d-flex justify-content-between align-items-center" style="max-width: 920px;">
+    <button type="button" id="btnPrevStep" class="btn btn-outline-secondary fw-bold px-3" onclick="changeStep(-1)">← Mục trước</button>
+    <div id="stepIndicatorText" class="fw-bold text-primary small">Mục I / VI</div>
+    <button type="button" id="btnNextStep" class="btn btn-primary fw-bold px-4" onclick="changeStep(1)">Mục tiếp theo →</button>
+  </div>
+</div>
+
+<!-- MODAL KÝ TÊN CẢM ỨNG TOÀN MÀN HÌNH -->
+<div id="sigModal">
+  <div class="sig-canvas-wrap">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span id="sigModalTitle" class="fw-bold text-primary">Ký tên trên màn hình</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="closeSigModal()">Đóng</button>
+    </div>
+    <canvas id="sigCanvas"></canvas>
+    <div class="d-flex justify-content-between mt-2">
+      <button type="button" class="btn btn-warning fw-bold" onclick="clearSigCanvas()">Xóa ký lại</button>
+      <button type="button" class="btn btn-success fw-bold px-4" onclick="confirmSignature()">Xác nhận chữ ký</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ĐỔI MẬT KHẨU -->
+<div id="pwdModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:2100; flex-direction:column; justify-content:center; align-items:center; padding:12px;">
+  <div class="bg-white rounded-3 shadow-lg p-3 p-md-4 w-100" style="max-width:460px;">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+      <h6 class="fw-bold text-primary m-0">🔑 ĐỔI MẬT KHẨU TÀI KHOẢN</h6>
+      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="closePasswordModal()">Đóng</button>
+    </div>
+
+    <div id="adminTargetUserBox" class="mb-3 d-none p-2 rounded-3 bg-warning-subtle border border-warning">
+      <label class="form-label text-dark fw-bold mb-1">👑 Quyền Admin cao nhất – Chọn tài khoản cần đổi/cấp lại mật khẩu:</label>
+      <select id="pwdTargetSelect" class="form-select form-select-sm fw-bold">
+        <option value="">Đang tải danh sách tài khoản...</option>
+      </select>
+      <div class="small text-muted mt-1">Admin có thể đổi mật khẩu cho chính mình hoặc đặt lại mật khẩu cho bất kỳ Trạm KV / Cán bộ nào.</div>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label" id="lblCurrentActorPwd">Mật khẩu hiện tại của bạn (*)</label>
+      <input type="password" id="txtCurrentPwd" class="form-control" placeholder="Nhập mật khẩu đang sử dụng">
+    </div>
+    <div class="mb-2">
+      <label class="form-label">Mật khẩu mới (*)</label>
+      <input type="password" id="txtNewPwd" class="form-control" placeholder="Nhập mật khẩu mới (ít nhất 4 ký tự)">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Nhập lại mật khẩu mới (*)</label>
+      <input type="password" id="txtConfirmNewPwd" class="form-control" placeholder="Xác nhận lại mật khẩu mới">
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-secondary fw-semibold" onclick="closePasswordModal()">Hủy</button>
+      <button type="button" class="btn btn-primary fw-bold px-4" onclick="submitChangePassword()">Lưu mật khẩu mới</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL QUÊN MẬT KHẨU -->
+<div id="forgotPwdModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:2150; flex-direction:column; justify-content:center; align-items:center; padding:12px;">
+  <div class="bg-white rounded-3 shadow-lg p-3 p-md-4 w-100" style="max-width:480px;">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+      <h6 class="fw-bold text-danger m-0">🔄 KHÔI PHỤC MẬT KHẨU ĐĂNG NHẬP</h6>
+      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="closeForgotModal()">Đóng</button>
+    </div>
+
+    <div class="small text-muted mb-2">
+      Nhập chính xác thông tin tài khoản đã đăng ký để đặt lại mật khẩu mới (hoặc liên hệ Quản trị viên Phòng Quản lý chăn nuôi – <b>0932818832</b>):
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">1. Tài khoản cần khôi phục (SĐT hoặc Mã kv1..kv9) (*)</label>
+      <input type="text" id="fgUsername" class="form-control" placeholder="VD: kv1 hoặc 0909123456">
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">2. Thuộc Đơn vị / Trạm Chăn nuôi và Thú y (*)</label>
+      <select id="fgStation" class="form-select">
+        <option value="QLCN">QLCN - Phòng Quản lý chăn nuôi</option>
+        <option value="KV1">KV1 - Trạm Chăn nuôi và Thú y Khu vực 1</option>
+        <option value="KV2">KV2 - Trạm Chăn nuôi và Thú y Khu vực 2</option>
+        <option value="KV3">KV3 - Trạm Chăn nuôi và Thú y Khu vực 3</option>
+        <option value="KV4">KV4 - Trạm Chăn nuôi và Thú y Khu vực 4</option>
+        <option value="KV5">KV5 - Trạm Chăn nuôi và Thú y Khu vực 5</option>
+        <option value="KV6">KV6 - Trạm Chăn nuôi và Thú y Khu vực 6</option>
+        <option value="KV7">KV7 - Trạm Chăn nuôi và Thú y Khu vực 7</option>
+        <option value="KV8">KV8 - Trạm Chăn nuôi và Thú y Khu vực 8</option>
+        <option value="KV9">KV9 - Trạm Chăn nuôi và Thú y Khu vực 9</option>
+      </select>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">3. Họ và tên cán bộ đã đăng ký (*)</label>
+      <input type="text" id="fgFullName" class="form-control" placeholder="VD: Nguyễn Văn A (hoặc: Cán bộ điều tra KV1)">
+    </div>
+
+    <div class="mb-2 p-2 rounded bg-light border">
+      <label class="form-label small text-primary mb-1">👑 Hoặc nhập Mật khẩu Admin (nếu Quản trị viên đang cấp lại giúp):</label>
+      <input type="password" id="fgAdminPwd" class="form-control form-control-sm" placeholder="Bỏ trống nếu bạn tự xác minh bằng Họ tên &amp; Trạm KV ở trên">
+    </div>
+
+    <div class="row g-2 mb-3">
+      <div class="col-6">
+        <label class="form-label">Mật khẩu mới (*)</label>
+        <input type="password" id="fgNewPwd" class="form-control" placeholder="Ít nhất 4 ký tự">
+      </div>
+      <div class="col-6">
+        <label class="form-label">Nhập lại MK mới (*)</label>
+        <input type="password" id="fgConfirmPwd" class="form-control" placeholder="Xác nhận MK mới">
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-secondary fw-semibold" onclick="closeForgotModal()">Hủy</button>
+      <button type="button" class="btn btn-danger fw-bold px-3" onclick="submitForgotPassword()">Đặt lại mật khẩu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ĐIỀU KHIỂN CHUYỂN TAB DANH MỤC CÔNG CỤ, DASHBOARD 9 TRẠM & MỞ ĐĂNG NHẬP / ĐĂNG KÝ Ở CỘT 2 -->
+<script>
+  const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
+
+  function setActiveSidebarNav_(el) {
+    document.querySelectorAll(".portal-left-sidebar .portal-nav-item").forEach(function(item) {
+      item.classList.remove("active");
+    });
+    if (el) el.classList.add("active");
+  }
+
+  function isUserAuthenticated_() {
+    const badgeArea = document.getElementById("userBadgeArea");
+    return badgeArea && !badgeArea.classList.contains("d-none");
+  }
+
+  function openExternalDvvnTab(el) {
+    setActiveSidebarNav_(el);
+
+    const mainWrap = document.getElementById("dieuTraMainWrapper");
+    const dvvnPane = document.getElementById("paneTinhDvvn");
+    const bNav = document.getElementById("bottomNav");
+
+    if (mainWrap) mainWrap.classList.add("d-none");
+    if (bNav) bNav.classList.add("d-none");
+    if (dvvnPane) dvvnPane.classList.remove("d-none");
+
+    const frame = document.getElementById("iframeTinhDvvn");
+    if (frame && (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank")) {
+      frame.setAttribute("src", TINH_DVVN_URL);
+    }
+  }
+
+  function returnToDieuTraTab(el) {
+    setActiveSidebarNav_(el || document.getElementById("navTabDieuTra"));
+
+    const mainWrap = document.getElementById("dieuTraMainWrapper");
+    const dvvnPane = document.getElementById("paneTinhDvvn");
+    const authScreen = document.getElementById("authScreen");
+    const homeScreen = document.getElementById("homeScreen");
+    const surveyScreen = document.getElementById("surveyScreen");
+    const bNav = document.getElementById("bottomNav");
+    const backBtnBar = document.getElementById("dashBackToSurveyBar");
+
+    if (dvvnPane) dvvnPane.classList.add("d-none");
+    if (mainWrap) mainWrap.classList.remove("d-none");
+    if (backBtnBar) backBtnBar.classList.add("d-none");
+
+    if (isUserAuthenticated_()) {
+      if (authScreen) authScreen.classList.add("d-none");
+      if (surveyScreen && !surveyScreen.classList.contains("d-none")) {
+        if (homeScreen) homeScreen.classList.add("d-none");
+        if (bNav) bNav.classList.remove("d-none");
+      } else {
+        if (homeScreen) homeScreen.classList.remove("d-none");
+        if (bNav) bNav.classList.add("d-none");
+      }
+    } else {
+      if (homeScreen) homeScreen.classList.add("d-none");
+      if (surveyScreen) surveyScreen.classList.add("d-none");
+      if (bNav) bNav.classList.add("d-none");
+      if (authScreen) authScreen.classList.remove("d-none");
+    }
+  }
+
+  function openDashboardView(el) {
+    setActiveSidebarNav_(el || document.getElementById("navTabDashboard"));
+
+    const dvvnPane = document.getElementById("paneTinhDvvn");
+    const mainWrap = document.getElementById("dieuTraMainWrapper");
+    const authScreen = document.getElementById("authScreen");
+    const homeScreen = document.getElementById("homeScreen");
+    const surveyScreen = document.getElementById("surveyScreen");
+    const bNav = document.getElementById("bottomNav");
+    const backBtnBar = document.getElementById("dashBackToSurveyBar");
+    const portalCards = document.getElementById("dualPortalCardsRow");
+
+    if (dvvnPane) dvvnPane.classList.add("d-none");
+    if (mainWrap) mainWrap.classList.remove("d-none");
+    if (homeScreen) homeScreen.classList.add("d-none");
+    if (surveyScreen) surveyScreen.classList.add("d-none");
+    if (bNav) bNav.classList.add("d-none");
+    if (authScreen) authScreen.classList.remove("d-none");
+
+    const loggedIn = isUserAuthenticated_();
+    if (backBtnBar) backBtnBar.classList.toggle("d-none", !loggedIn);
+    if (portalCards) portalCards.classList.toggle("d-none", loggedIn);
+
+    if (typeof loadDashboardStats === "function") loadDashboardStats();
+    const dashArea = document.getElementById("portalDashboardArea");
+    if (dashArea) dashArea.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function returnFromDashboardToWork() {
+    returnToDieuTraTab(document.getElementById("navTabDieuTra"));
+  }
+
+  function reloadDvvnFrame() {
+    const frame = document.getElementById("iframeTinhDvvn");
+    if (frame) {
+      frame.setAttribute("src", TINH_DVVN_URL + (TINH_DVVN_URL.indexOf("?") === -1 ? "?t=" : "&t=") + Date.now());
+    }
+  }
+
+  function openStaffAuthFromSidebar(tabMode) {
+    returnToDieuTraTab(document.getElementById("navTabDieuTra"));
+
+    if (typeof switchAuthPortal === "function") {
+      switchAuthPortal("staff");
+    } else {
+      const staffArea = document.getElementById("portalStaffArea");
+      if (staffArea) staffArea.classList.remove("d-none");
+    }
+
+    if (typeof switchAuthTab === "function") {
+      switchAuthTab(tabMode);
+    } else {
+      const loginBox = document.getElementById("loginBox");
+      const regBox = document.getElementById("registerBox");
+      if (loginBox) loginBox.classList.toggle("d-none", tabMode !== "login");
+      if (regBox) regBox.classList.toggle("d-none", tabMode !== "register");
+    }
+
+    const btnLogin = document.getElementById("btnSideOpenLogin");
+    const btnReg = document.getElementById("btnSideOpenRegister");
+    if (btnLogin && btnReg) {
+      if (tabMode === "register") {
+        btnLogin.className = "btn btn-sm btn-outline-primary bg-white fw-bold";
+        btnReg.className = "btn btn-sm btn-primary fw-bold";
+      } else {
+        btnLogin.className = "btn btn-sm btn-primary fw-bold";
+        btnReg.className = "btn btn-sm btn-outline-primary bg-white fw-bold";
+      }
+    }
+
+    const targetBox = document.getElementById("portalStaffArea");
+    if (targetBox) {
+      targetBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      const firstInput = document.getElementById(tabMode === "register" ? "regUser" : "loginUser");
+      if (firstInput) setTimeout(function() { firstInput.focus(); }, 250);
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    const badgeArea = document.getElementById("userBadgeArea");
+    const badgeText = document.getElementById("badgeStation");
+    const sideActions = document.getElementById("sidebarAuthActionsBox");
+    const sideStatus = document.getElementById("sidebarUserStatusBox");
+    const sideBadge = document.getElementById("sidebarBadgeStation");
+    const portalCards = document.getElementById("dualPortalCardsRow");
+    const backBtnBar = document.getElementById("dashBackToSurveyBar");
+
+    function syncSidebarAuthUI() {
+      if (!badgeArea || !sideActions || !sideStatus) return;
+      const isLoggedIn = !badgeArea.classList.contains("d-none");
+      if (isLoggedIn) {
+        sideActions.classList.add("d-none");
+        sideStatus.classList.remove("d-none");
+        if (sideBadge && badgeText) sideBadge.innerText = badgeText.innerText;
+        if (portalCards) portalCards.classList.add("d-none");
+        if (backBtnBar) backBtnBar.classList.remove("d-none");
+      } else {
+        sideActions.classList.remove("d-none");
+        sideStatus.classList.add("d-none");
+        if (portalCards) portalCards.classList.remove("d-none");
+        if (backBtnBar) backBtnBar.classList.add("d-none");
+      }
+    }
+
+    syncSidebarAuthUI();
+    if (badgeArea) {
+      new MutationObserver(syncSidebarAuthUI).observe(badgeArea, { attributes: true, attributeFilter: ["class"] });
+    }
+    if (badgeText) {
+      new MutationObserver(syncSidebarAuthUI).observe(badgeText, { childList: true, characterData: true, subtree: true });
+    }
+  });
+</script>
+
+<!-- CẦU NỐI GITHUB PAGES & CÁC TỆP JAVASCRIPT NGHIỆP VỤ (BỎ THẺ <script> BAO NGOÀI KHI TÁCH RA .JS) -->
+<script>window.ACTIVE_PM_APP = "DIEU_TRA";</script>
+<script src="./js/config.js"></script>
+<script src="./js/api-bridge.js"></script>
+<script src="./js/JS_Auth.js"></script>
+<script src="./js/JS_Signature.js"></script>
+<script src="./js/JS_Survey_Core.js"></script>
+<script src="./js/JS_Survey_Heo_CNC.js"></script>
+<script src="./js/JS_Survey_GiaCam_TrauBo.js"></script>
+<script src="./js/JS_Survey_Logic.js"></script>
+</body>
+</html>

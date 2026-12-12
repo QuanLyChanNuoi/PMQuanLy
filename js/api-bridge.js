@@ -1,5 +1,5 @@
 // CẦU NỐI THAY THẾ google.script.run KHI CHẠY TRÊN GITHUB PAGES + CACHE SIÊU TỐC
-const GAS_WEB_APP_URL = "DAN_LINK_WEB_APP_EXEC_CUA_BAN_VAO_DAY";
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyjXvllZ_8hW2NjE27xtnTvs-HtjOAWVlw3dwtbuigFp_AWC67milLvXffbIEKkz1ml/exec";
 const BUNDLE_CACHE_KEY = "QLCN_HOME_BUNDLE_V1";
 
 (function initGitHubApiBridge() {

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
-  <head>
+<head>
   <meta charset="UTF-8">
   <title>Quản lý Tổng đàn &amp; Thống kê Chăn nuôi | Chi cục Chăn nuôi và Thú y TP.HCM</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -19,104 +19,12 @@
   <div id="loadingText" class="mt-3 fw-bold text-primary">Đang tổng hợp dữ liệu từ 5 tệp Google Sheets...</div>
 </div>
 
-<!-- THANH TIỆN ÍCH TRÊN CÙNG -->
-<div class="gov-topbar">
-  <div class="main-container py-0 d-flex justify-content-between align-items-center flex-wrap gap-1">
-    <span id="govCurrentDate">Cổng thông tin quản lý tổng đàn &amp; thống kê Chăn nuôi - Thú y</span>
-    <div class="d-flex align-items-center gap-3">
-      <a href="./index.html">🏠 Trang chủ Hệ thống</a>
-      <a href="https://chicuccntyhcm.gov.vn" target="_blank" rel="noopener">🌐 Cổng TTĐT chicuccntyhcm.gov.vn</a>
-    </div>
-  </div>
-</div>
-
-<!-- HEADER CHÍNH THỨC -->
-<header class="app-header">
-  <div class="main-container py-0 d-flex justify-content-between align-items-center gap-2">
-    <div class="gov-brand-wrap">
-      <a href="./index.html" class="gov-logo-circle text-decoration-none" title="Về Trang chủ Hệ thống">
-        <img src="https://chicuccntyhcm.gov.vn/favicon.ico" alt="Logo CCCNTY" onerror="this.style.display='none';">
-      </a>
-      <div>
-        <div class="gov-parent-org">CHI CỤC CHĂN NUÔI VÀ THÚ Y THÀNH PHỐ HỒ CHÍ MINH</div>
-        <div class="gov-main-org">PHÒNG QUẢN LÝ CHĂN NUÔI</div>
-        <div class="gov-sub-portal">Hệ thống Quản lý Tổng đàn, Quy mô, CNC, VietGAHP &amp; Giá thị trường</div>
-      </div>
-    </div>
-    <div class="d-flex align-items-center gap-2 flex-shrink-0">
-      <a href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>
-      <div id="userBadgeArea" class="d-none text-end">
-        <span id="badgeStation" class="badge bg-light text-dark d-block d-sm-inline mb-1 mb-sm-0">ALL</span>
-        <button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="logoutPortal()">Thoát</button>
-      </div>
-    </div>
-  </div>
-</header>
+<!-- KHUNG HEADER DÙNG CHUNG (TỰ ĐỘNG ĐỒNG BỘ TỪ shared-layout.js) -->
+<div id="sharedHeaderMount"></div>
 
 <!-- KHUNG BỌC NGANG CHỨA THANH TAB DỌC BÊN TRÁI + PHÂN HỆ TỔNG ĐÀN BÊN PHẢI -->
 <div class="portal-page-shell">
-  <aside class="portal-left-sidebar" aria-label="Phân hệ nghiệp vụ">
-    <div class="portal-sidebar-card">
-      <div class="portal-sidebar-title">🗂️ DANH MỤC CÔNG CỤ</div>
-      <nav class="portal-nav-list">
-        <!-- Tab 0: Trang chủ chung -->
-        <a href="./index.html" class="portal-nav-item">
-          <span class="portal-nav-icon">🏠</span>
-          <div class="portal-nav-text">
-            Trang chủ hệ thống
-            <span class="portal-nav-sub">Màn hình chọn phân hệ tập trung</span>
-          </div>
-        </a>
-
-        <!-- Tab 1: Điều tra hàng quý -->
-        <a href="./dieutra.html" class="portal-nav-item">
-          <span class="portal-nav-icon">📋</span>
-          <div class="portal-nav-text">
-            Điều tra hàng quý
-            <span class="portal-nav-sub">Nhập phiếu 01, 02, 03 &amp; OCR</span>
-          </div>
-        </a>
-
-        <!-- Tab 2: Quản lý tổng đàn (Phân hệ hiện tại) -->
-        <a href="javascript:void(0)" id="navTabTongDan" class="portal-nav-item active" onclick="returnToTongDanTab(this)">
-          <span class="portal-nav-icon">📊</span>
-          <div class="portal-nav-text">
-            Quản lý tổng đàn
-            <span class="portal-nav-sub">Thống kê tổng đàn; Quy mô; VietGAHP; CNC</span>
-          </div>
-        </a>
-
-        <!-- Tab 3: Tính đơn vị vật nuôi -->
-        <a href="javascript:void(0)" id="navTabTinhDvvn" class="portal-nav-item" onclick="openExternalDvvnTab(this)">
-          <span class="portal-nav-icon">🧮</span>
-          <div class="portal-nav-text">
-            Tính Đơn Vị Vật Nuôi
-            <span class="portal-nav-sub">Phân hệ Tính Đơn vị vật nuôi</span>
-          </div>
-        </a>
-      </nav>
-
-      <!-- KHUNG ĐĂNG NHẬP TÀI KHOẢN NẰM TRÊN DÒNG DÙNG CHUNG TÀI KHOẢN -->
-      <div id="portalLoginBar" class="mt-3 p-2 rounded-3 bg-primary-subtle border border-primary">
-        <div class="small fw-bold text-primary mb-2">🔐 Đăng nhập tài khoản:</div>
-        <div class="d-grid gap-2">
-          <input type="text" id="pLoginUser" class="form-control form-control-sm" placeholder="Tài khoản (admin, kv1..kv9)">
-          <input type="password" id="pLoginPass" class="form-control form-control-sm" placeholder="Mật khẩu" onkeydown="if(event.key==='Enter') handlePortalLogin()">
-          <button type="button" class="btn btn-sm btn-primary fw-bold" onclick="handlePortalLogin()">Đăng nhập</button>
-        </div>
-      </div>
-
-      <!-- HIỂN THỊ TRẠNG THÁI ĐÃ ĐĂNG NHẬP KHI XÁC THỰC XONG -->
-      <div id="sidebarUserStatusBox" class="d-none mt-3 p-2 rounded-3 bg-success-subtle border border-success">
-        <div class="small fw-bold text-success mb-2" id="sidebarBadgeStation">🏢 Đã đăng nhập</div>
-        <button type="button" class="btn btn-sm btn-outline-danger w-100 py-0 fw-bold" onclick="logoutPortal()">Đăng xuất</button>
-      </div>
-
-      <div class="portal-sidebar-note mt-2">
-        🔗 Đồng bộ trực tiếp từ 05 tệp báo cáo của Phòng QLCN.
-      </div>
-    </div>
-  </aside>
+  <aside id="sharedSidebarMount" class="portal-left-sidebar" aria-label="Phân hệ nghiệp vụ"></aside>
 
   <main class="main-container">
     <!-- ================= PHÂN HỆ NHÚNG: TÍNH ĐƠN VỊ VẬT NUÔI ================= -->
@@ -765,25 +673,13 @@
   </main>
 </div>
 
-<!-- FOOTER -->
-<footer class="gov-footer">
-  <div class="main-container py-0">
-    <div class="row g-3 align-items-center">
-      <div class="col-md-8">
-        <div class="gov-footer-title">Hệ thống Quản lý Tổng đàn &amp; Thống kê Chăn nuôi</div>
-        <div class="gov-footer-sub">Phòng Quản lý chăn nuôi — Chi cục Chăn nuôi và Thú y TP.HCM</div>
-        <div>📍 <b>Địa chỉ:</b> 151 Lý Thường Kiệt, Phường Minh Phụng, Thành phố Hồ Chí Minh</div>
-      </div>
-      <div class="col-md-4 text-md-end">
-        <div class="badge bg-warning text-dark px-3 py-2 fw-bold">CỔNG TÁC NGHIỆP QLCN</div>
-      </div>
-    </div>
-  </div>
-</footer>
+<!-- KHUNG FOOTER DÙNG CHUNG (TỰ ĐỘNG ĐỒNG BỘ TỪ shared-layout.js) -->
+<div id="sharedFooterMount"></div>
 
 <script>window.ACTIVE_PM_APP = "TONG_DAN";</script>
 <script src="./js/config.js"></script>
 <script src="./js/api-bridge.js"></script>
+<script src="./js/shared-layout.js"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -815,16 +711,6 @@
   }
 
   window.addEventListener("DOMContentLoaded", function() {
-    const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
-    const now = new Date();
-    const dStr = days[now.getDay()] + ", ngày " +
-      String(now.getDate()).padStart(2, "0") + "/" +
-      String(now.getMonth() + 1).padStart(2, "0") + "/" +
-      now.getFullYear();
-    const elDate = document.getElementById("govCurrentDate");
-    if (elDate) elDate.innerText = dStr + " | Chi cục Chăn nuôi và Thú y TP.HCM";
-
-    // Đồng bộ phiên đăng nhập dùng chung trên toàn bộ GitHub Pages (PMQuanLy)
     let savedUser = null;
     try {
       const globalKey = (typeof PM_HUB_CONFIG !== "undefined" && PM_HUB_CONFIG.sessionKey) ? PM_HUB_CONFIG.sessionKey : "QLCN_GLOBAL_SESSION_V1";

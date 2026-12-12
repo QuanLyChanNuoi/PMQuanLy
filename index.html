@@ -1,1 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng Điều hành Chăn nuôi &amp; Thú y TP.HCM | PMQuanLy</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body { background: #f4f7fb; font-family: system-ui, -apple-system, sans-serif; }
+    .hub-header { background: linear-gradient(135deg, #004b8d, #0072ce); color: #fff; padding: 18px 0; }
+    .app-card { border: 1px solid #dce5f0; border-radius: 12px; transition: transform .15s ease, box-shadow .15s ease; height: 100%; }
+    .app-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 75, 141, 0.12); }
+  </style>
+</head>
+<body>
+  <header class="hub-header shadow-sm">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <div class="small text-warning fw-bold">CHI CỤC CHĂN NUÔI VÀ THÚ Y TP.HCM</div>
+        <h1 class="h5 fw-bold m-0">HỆ THỐNG QUẢN LÝ CHĂN NUÔI TẬP TRUNG</h1>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span id="hubUserBadge" class="badge bg-light text-dark d-none"></span>
+        <button type="button" id="btnHubLogout" class="btn btn-sm btn-outline-light d-none" onclick="hubLogout()">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
 
+  <main class="container py-4">
+    <div class="row g-3">
+      <div class="col-12 col-md-4">
+        <div class="card app-card p-3 bg-white">
+          <div class="mb-2"><span class="badge bg-primary">Phân hệ 1</span></div>
+          <h2 class="h6 fw-bold">Điều tra chăn nuôi hàng quý</h2>
+          <p class="small text-muted flex-grow-1">Nhập phiếu 01-Heo, 02-GiaCầm, 03-TrauBo, OCR scan PDF, nhập Excel 9 Trạm &amp; ký số.</p>
+          <a href="./dieutra.html" class="btn btn-primary btn-sm fw-bold w-100">Mở phân hệ →</a>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="card app-card p-3 bg-white">
+          <div class="mb-2"><span class="badge bg-success">Phân hệ 2</span></div>
+          <h2 class="h6 fw-bold">Quản lý tổng đàn &amp; Báo cáo tháng</h2>
+          <p class="small text-muted flex-grow-1">Tổng hợp số liệu 9 Trạm KV, quy mô, CNC, VietGAHP, giá thành &amp; xuất gói Word/Excel.</p>
+          <a href="./tongdan.html" class="btn btn-success btn-sm fw-bold w-100">Mở phân hệ →</a>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="card app-card p-3 bg-white">
+          <div class="mb-2"><span class="badge bg-warning text-dark">Phân hệ 3</span></div>
+          <h2 class="h6 fw-bold">Tính Đơn vị vật nuôi (ĐVN)</h2>
+          <p class="small text-muted flex-grow-1">Quy đổi đàn vật nuôi sang Đơn vị vật nuôi theo quy chuẩn chuyên ngành.</p>
+          <a href="https://quanlychannuoi.github.io/TinhDVVN/" class="btn btn-outline-primary btn-sm fw-bold w-100">Mở phân hệ →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="./js/config.js"></script>
+  <script>
+    (function() {
+      try {
+        const u = JSON.parse(localStorage.getItem(PM_HUB_CONFIG.sessionKey) || "null");
+        if (u && u.username) {
+          const b = document.getElementById("hubUserBadge");
+          const btnOut = document.getElementById("btnHubLogout");
+          b.textContent = "👤 " + (u.fullName || u.username) + (u.stationCode ? " (" + u.stationCode + ")" : "");
+          b.classList.remove("d-none");
+          btnOut.classList.remove("d-none");
+        }
+      } catch (e) {}
+    })();
+
+    function hubLogout() {
+      localStorage.removeItem(PM_HUB_CONFIG.sessionKey);
+      location.reload();
+    }
+  </script>
+</body>
+</html>

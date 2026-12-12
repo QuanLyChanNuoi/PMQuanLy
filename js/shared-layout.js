@@ -85,7 +85,6 @@
       now.getFullYear() + " | Chi cục Chăn nuôi và Thú y TP.HCM";
   }
 
-  // 1. DỰNG KHUNG HEADER DÙNG CHUNG (TOPBAR + APP-HEADER)
   function renderSharedHeader_(curPage) {
     const meta = PAGE_META_MAP[curPage] || PAGE_META_MAP["index.html"];
     const isDieuTra = (curPage === "dieutra.html");
@@ -150,7 +149,6 @@
     }
   }
 
-  // 2. DỰNG KHUNG SIDEBAR DÙNG CHUNG (DANH MỤC CÔNG CỤ BÊN TRÁI)
   function renderSharedSidebar_(curPage) {
     const aside = document.querySelector(".portal-page-shell > aside.portal-left-sidebar") ||
                   document.getElementById("sharedSidebarMount");
@@ -176,51 +174,35 @@
         '<span class="portal-nav-sub">' + item.sub + '</span></div></a>';
     }).join("");
 
-    let authBoxHtml = "";
-    if (curPage === "dieutra.html") {
-      authBoxHtml =
-        '<div id="sidebarAuthActionsBox" class="mt-3 p-2 rounded-3 bg-primary-subtle border border-primary">' +
-          '<div class="small fw-bold text-primary mb-2">🔐 Tài khoản Trạm / Phòng:</div>' +
-          '<div class="d-grid gap-2">' +
-            '<button type="button" id="btnSideOpenLogin" class="btn btn-sm btn-primary fw-bold" onclick="openStaffAuthFromSidebar(\'login\')">🔑 Đăng nhập</button>' +
-            '<button type="button" id="btnSideOpenRegister" class="btn btn-sm btn-outline-primary bg-white fw-bold" onclick="openStaffAuthFromSidebar(\'register\')">📝 Đăng ký mới</button>' +
-          '</div>' +
+    const isDieuTra = (curPage === "dieutra.html");
+    const loginControl = isDieuTra
+      ? '<button type="button" id="btnSideOpenLogin" class="btn btn-sm btn-primary fw-bold" onclick="openStaffAuthFromSidebar(\'login\')">🔑 Đăng nhập</button>'
+      : '<a id="btnSideOpenLogin" href="./dieutra.html?auth=login" class="btn btn-sm btn-primary fw-bold">🔑 Đăng nhập</a>';
+    const regControl = isDieuTra
+      ? '<button type="button" id="btnSideOpenRegister" class="btn btn-sm btn-outline-primary bg-white fw-bold" onclick="openStaffAuthFromSidebar(\'register\')">📝 Đăng ký mới</button>'
+      : '<a id="btnSideOpenRegister" href="./dieutra.html?auth=register" class="btn btn-sm btn-outline-primary bg-white fw-bold">📝 Đăng ký mới</a>';
+
+    const logoutHandler = curPage === "tongdan.html"
+      ? "logoutPortal()"
+      : (curPage === "dieutra.html" ? "logout()" : "hubLogout()");
+
+    const authBoxHtml =
+      '<div id="sidebarAuthActionsBox" class="mt-3 p-2 rounded-3 bg-primary-subtle border border-primary">' +
+        '<div class="small fw-bold text-primary mb-2">🔐 Tài khoản Trạm / Phòng:</div>' +
+        '<div class="d-grid gap-2">' +
+          loginControl +
+          regControl +
         '</div>' +
-        '<div id="sidebarUserStatusBox" class="d-none mt-3 p-2 rounded-3 bg-success-subtle border border-success">' +
-          '<div class="small fw-bold text-success mb-2" id="sidebarBadgeStation">🏢 Đã đăng nhập</div>' +
-          '<div class="d-flex gap-1">' +
-            '<button type="button" class="btn btn-sm btn-outline-primary flex-fill py-0 fw-bold" onclick="openPasswordModal()">🔑 Đổi MK</button>' +
-            '<button type="button" class="btn btn-sm btn-outline-danger flex-fill py-0 fw-bold" onclick="logout()">Thoát</button>' +
-          '</div>' +
-        '</div>';
-    } else if (curPage === "tongdan.html") {
-      authBoxHtml =
-        '<div id="portalLoginBar" class="mt-3 p-2 rounded-3 bg-primary-subtle border border-primary">' +
-          '<div class="small fw-bold text-primary mb-2">🔐 Đăng nhập tài khoản:</div>' +
-          '<div class="d-grid gap-2">' +
-            '<input type="text" id="pLoginUser" class="form-control form-control-sm" placeholder="Tài khoản (admin, kv1..kv9)">' +
-            '<input type="password" id="pLoginPass" class="form-control form-control-sm" placeholder="Mật khẩu" onkeydown="if(event.key===\'Enter\') handlePortalLogin()">' +
-            '<button type="button" class="btn btn-sm btn-primary fw-bold" onclick="handlePortalLogin()">Đăng nhập</button>' +
-          '</div>' +
+      '</div>' +
+      '<div id="sidebarUserStatusBox" class="d-none mt-3 p-2 rounded-3 bg-success-subtle border border-success">' +
+        '<div class="small fw-bold text-success mb-2" id="sidebarBadgeStation">🏢 Đã đăng nhập</div>' +
+        '<div class="d-flex gap-1">' +
+          (isDieuTra && typeof openPasswordModal === "function"
+            ? '<button type="button" class="btn btn-sm btn-outline-primary flex-fill py-0 fw-bold" onclick="openPasswordModal()">🔑 Đổi MK</button>'
+            : "") +
+          '<button type="button" class="btn btn-sm btn-outline-danger flex-fill py-0 fw-bold" onclick="' + logoutHandler + '">Thoát</button>' +
         '</div>' +
-        '<div id="sidebarUserStatusBox" class="d-none mt-3 p-2 rounded-3 bg-success-subtle border border-success">' +
-          '<div class="small fw-bold text-success mb-2" id="sidebarBadgeStation">🏢 Đã đăng nhập</div>' +
-          '<button type="button" class="btn btn-sm btn-outline-danger w-100 py-0 fw-bold" onclick="logoutPortal()">Đăng xuất</button>' +
-        '</div>';
-    } else {
-      authBoxHtml =
-        '<div id="sidebarAuthActionsBox" class="mt-3 p-2 rounded-3 bg-primary-subtle border border-primary">' +
-          '<div class="small fw-bold text-primary mb-2">🔐 Tài khoản Trạm / Phòng:</div>' +
-          '<div class="d-grid gap-2">' +
-            '<a href="./dieutra.html?auth=login" class="btn btn-sm btn-primary fw-bold">🔑 Đăng nhập</a>' +
-            '<a href="./dieutra.html?auth=register" class="btn btn-sm btn-outline-primary bg-white fw-bold">📝 Đăng ký mới</a>' +
-          '</div>' +
-        '</div>' +
-        '<div id="sidebarUserStatusBox" class="d-none mt-3 p-2 rounded-3 bg-success-subtle border border-success">' +
-          '<div class="small fw-bold text-success mb-2" id="sidebarBadgeStation">🏢 Đã đăng nhập</div>' +
-          '<button type="button" class="btn btn-sm btn-outline-danger w-100 py-0 fw-bold" onclick="hubLogout()">Đăng xuất</button>' +
-        '</div>';
-    }
+      '</div>';
 
     aside.innerHTML =
       '<div class="portal-sidebar-card">' +
@@ -231,7 +213,6 @@
       '</div>';
   }
 
-  // 3. DỰNG KHUNG FOOTER DÙNG CHUNG (CHÂN TRANG)
   function renderSharedFooter_(curPage) {
     const meta = PAGE_META_MAP[curPage] || PAGE_META_MAP["index.html"];
     const footerHtml =
@@ -266,7 +247,6 @@
     }
   }
 
-  // 4. ĐỒNG BỘ TRẠNG THÁI ĐĂNG NHẬP TRÊN HEADER & SIDEBAR
   function syncSharedAuthUI_() {
     try {
       const sKey = (typeof PM_HUB_CONFIG !== "undefined" && PM_HUB_CONFIG.sessionKey)
@@ -277,7 +257,7 @@
 
       const badgeArea = document.getElementById("userBadgeArea");
       const badgeText = document.getElementById("badgeStation");
-      const authBox = document.getElementById("sidebarAuthActionsBox") || document.getElementById("portalLoginBar");
+      const authBox = document.getElementById("sidebarAuthActionsBox");
       const loggedBox = document.getElementById("sidebarUserStatusBox");
       const sideBadge = document.getElementById("sidebarBadgeStation");
 

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head>
+  <head>
   <meta charset="UTF-8">
   <title>Quản lý Tổng đàn &amp; Thống kê Chăn nuôi | Chi cục Chăn nuôi và Thú y TP.HCM</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -32,7 +32,7 @@
       <div class="card card-section border-primary shadow-sm">
         <div class="card-header bg-primary-subtle text-primary d-flex justify-content-between align-items-center flex-wrap gap-2 py-2">
           <div class="fw-bold">
-            🧮 PHÂN HỆ TÍNH ĐƠN VẬT NUÔI (ĐVN) — <span class="text-muted fw-normal small">quanlychannuoi.github.io/TinhDVVN</span>
+            🧮 PHÂN HỆ TÍNH ĐƠN VỊ VẬT NUÔI (ĐVN) — <span class="text-muted fw-normal small">quanlychannuoi.github.io/TinhDVVN</span>
           </div>
           <div class="d-flex gap-2">
             <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="reloadDvvnFrame()">🔄 Tải lại</button>
@@ -89,9 +89,10 @@
         </div>
 
         <div class="card-body p-3">
-          <!-- 8 TAB NGHIỆP VỤ -->
+          <!-- THANH TAB NGHIỆP VỤ (BỔ SUNG TAB 0: TỔNG ĐÀN 168 XÃ PHƯỜNG) -->
           <ul class="nav nav-tabs fw-bold mb-3" id="subPortalTabs" style="font-size: 13.5px;">
-            <li class="nav-item"><button type="button" class="nav-link active" onclick="switchSubTab('paneTongDan', this)">1. Tổng đàn 6 nhóm</button></li>
+            <li class="nav-item"><button type="button" class="nav-link active text-primary" onclick="switchSubTab('paneTongDan168XaPhuong', this); renderWard168Table();">0. Tổng đàn 168 xã phường</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" onclick="switchSubTab('paneTongDan', this)">1. Tổng đàn 6 nhóm</button></li>
             <li class="nav-item"><button type="button" class="nav-link" onclick="switchSubTab('paneDongVatKhac', this)">🐾 Động vật khác</button></li>
             <li class="nav-item"><button type="button" class="nav-link" onclick="switchSubTab('paneQuyMo', this)">2. Phân loại Quy mô</button></li>
             <li class="nav-item"><button type="button" class="nav-link" onclick="switchSubTab('paneCnc', this)">3. Chăn nuôi CNC</button></li>
@@ -101,8 +102,87 @@
             <li class="nav-item"><button type="button" class="nav-link text-primary" onclick="switchSubTab('paneXuatBaoCaoThang', this)">📦 7. Xuất Báo cáo Tháng</button></li>
           </ul>
 
+          <!-- TAB 0: TỔNG ĐÀN 168 XÃ / PHƯỜNG / ĐẶC KHU -->
+          <div id="paneTongDan168XaPhuong" class="sub-tab-pane">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <div>
+                <h6 class="fw-bold text-primary m-0">🗺️ THEO DÕI BÁO CÁO &amp; TỔNG ĐÀN 168 XÃ / PHƯỜNG / ĐẶC KHU</h6>
+                <div class="small text-muted" id="lblWard168Hint">Đồng bộ theo từng Xã / Phường / Đặc khu &amp; Trạm Khu vực (KV1–KV9)</div>
+              </div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <select id="selWard168StatusFilter" class="form-select form-select-sm w-auto fw-bold" onchange="renderWard168Table()">
+                  <option value="ALL" selected>Tất cả địa bàn</option>
+                  <option value="HAS_DATA">✅ Đã có báo cáo đàn</option>
+                  <option value="EMPTY">⏳ Chưa có / 0 đàn</option>
+                </select>
+                <input type="text" id="txtWard168Search" class="form-control form-control-sm w-auto" placeholder="Tìm tên xã, phường, đặc khu..." oninput="renderWard168Table()">
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6 col-md-2">
+                <div class="p-2 rounded-3 bg-primary text-white text-center h-100">
+                  <div class="small opacity-75">ĐỊA BÀN HIỂN THỊ</div>
+                  <div class="fs-5 fw-bold" id="kpiW168Count">0 / 168</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-2">
+                <div class="p-2 rounded-3 bg-success-subtle text-success border border-success-subtle text-center h-100">
+                  <div class="small fw-semibold">✅ Đã có báo cáo</div>
+                  <div class="fs-5 fw-bold" id="kpiW168Reported">0</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-2">
+                <div class="p-2 rounded-3 bg-warning-subtle text-dark border border-warning-subtle text-center h-100">
+                  <div class="small fw-semibold">⏳ Chưa có / 0 đàn</div>
+                  <div class="fs-5 fw-bold" id="kpiW168Empty">0</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-2">
+                <div class="p-2 rounded-3 bg-light border text-center h-100">
+                  <div class="small fw-semibold text-primary">🐖 Tổng Heo</div>
+                  <div class="fs-5 fw-bold text-primary" id="kpiW168Heo">0</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-2">
+                <div class="p-2 rounded-3 bg-light border text-center h-100">
+                  <div class="small fw-semibold text-dark">🐂 Trâu, Bò</div>
+                  <div class="fs-5 fw-bold text-dark" id="kpiW168TrauBo">0</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-2">
+                <div class="p-2 rounded-3 bg-light border text-center h-100">
+                  <div class="small fw-semibold text-success">🐓 Gia cầm</div>
+                  <div class="fs-5 fw-bold text-success" id="kpiW168GiaCam">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="max-height: 520px; overflow-y: auto;">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 12.8px;">
+                <thead class="table-primary text-center sticky-top">
+                  <tr>
+                    <th style="width:48px;">STT</th>
+                    <th>Xã / Phường / Đặc khu</th>
+                    <th style="width:72px;">Trạm</th>
+                    <th style="width:110px;">Theo dõi BC</th>
+                    <th class="text-end">Tổng đàn Heo</th>
+                    <th class="text-end">Trâu, Bò</th>
+                    <th class="text-end">Dê, Cừu</th>
+                    <th class="text-end">Gia cầm</th>
+                    <th class="text-end">Chó, Mèo</th>
+                    <th class="text-end">Nhà yến</th>
+                  </tr>
+                </thead>
+                <tbody id="tblWard168Body">
+                  <tr><td colspan="10" class="text-center text-muted py-3">Đang tổng hợp dữ liệu 168 Xã / Phường / Đặc khu...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           <!-- TAB 1: TỔNG ĐÀN 6 NHÓM VẬT NUÔI -->
-          <div id="paneTongDan" class="sub-tab-pane">
+          <div id="paneTongDan" class="sub-tab-pane d-none">
             <div class="row g-2 mb-3">
               <div class="col-12 col-md-4">
                 <div class="p-3 rounded-3 bg-primary-subtle border border-primary-subtle h-100">
@@ -516,7 +596,6 @@
               </div>
             </div>
 
-            <!-- Tùy chọn đồng bộ riêng cho VietGAHP -->
             <div id="boxVietgahpSyncOpt" class="d-none mb-2 p-2 rounded bg-success-subtle border border-success-subtle d-flex justify-content-between align-items-center flex-wrap gap-2">
               <div class="form-check m-0">
                 <input class="form-check-input" type="checkbox" id="chkSyncBothVietgahp" checked>
@@ -526,7 +605,6 @@
               </div>
             </div>
 
-            <!-- Thanh công cụ bảng dữ liệu -->
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
               <span id="lblUpdSheetMeta" class="small fw-bold text-secondary">Đang sẵn sàng tải dữ liệu...</span>
               <div class="d-flex gap-2">
@@ -539,7 +617,6 @@
               </div>
             </div>
 
-            <!-- Bảng nhập liệu trực tiếp -->
             <div class="table-responsive border rounded-3" style="max-height: 480px; overflow: auto;">
               <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 12.5px;">
                 <thead id="tblUpdDynamicHead" class="table-primary text-center sticky-top"></thead>
@@ -635,7 +712,6 @@
               </div>
             </div>
 
-            <!-- Vùng hiển thị kết quả thư mục & danh sách 6 tệp đã xuất -->
             <div id="boxMonthlyExportResult" class="d-none p-3 mb-3 rounded-3 bg-success-subtle border border-success">
               <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                 <div class="fw-bold text-success" id="lblMonthlyExportSuccess">✅ Đã xuất bộ báo cáo tháng thành công!</div>
@@ -658,7 +734,6 @@
               </div>
             </div>
 
-            <!-- Khung xem trước nội dung file Word -->
             <div id="boxMonthlyWordPreview" class="d-none p-3 rounded-3 bg-white border">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="fw-bold text-primary">📄 BẢN XEM TRƯỚC BÁO CÁO TÌNH HÌNH CHĂN NUÔI THÁNG (FILE WORD)</span>
@@ -708,6 +783,16 @@
   function isCityWideUnitLocal_(stCode) {
     const s = String(stCode || "").trim().toUpperCase();
     return (s === "" || s === "ALL" || s === "QLCN");
+  }
+
+  function removeDiacriticsLower_(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D")
+      .trim()
+      .toLowerCase();
   }
 
   window.addEventListener("DOMContentLoaded", function() {
@@ -875,6 +960,7 @@
         hidePortalLoading();
         PORTAL_BUNDLE = bundle;
         renderPortalBundle(bundle);
+        renderWard168Table();
         syncPeriodEditorFromBundle();
         initEditableSheetsCatalog();
       })
@@ -883,6 +969,128 @@
         alert("Lỗi tải dữ liệu tổng hợp: " + err.message);
       })
       .getConsolidatedPortalBundle(st);
+  }
+
+  // ============================================================================
+  // TAB 0: TỔNG ĐÀN 168 XÃ / PHƯỜNG / ĐẶC KHU & THEO DÕI BÁO CÁO
+  // ============================================================================
+  function getWard168RowsFromBundle_(b) {
+    if (!b) return [];
+    if (Array.isArray(b.wardBreakdown) && b.wardBreakdown.length > 0) {
+      return b.wardBreakdown.map(function(w) {
+        const heoTotal = Number(w.heoTotal || 0);
+        const trauBoTotal = Number(w.trauBoTotal || 0);
+        const deCuuTotal = Number(w.deCuuTotal || 0);
+        const giaCamTotal = Number(w.giaCamTotal || 0);
+        const choMeoTotal = Number(w.choMeoTotal || 0);
+        const chimYenHouses = Number(w.chimYenHouses || 0);
+        const hasReport = Boolean(
+          w.hasReport ||
+          heoTotal > 0 || trauBoTotal > 0 || deCuuTotal > 0 ||
+          giaCamTotal > 0 || choMeoTotal > 0 || chimYenHouses > 0
+        );
+        return {
+          wardName: w.wardName || "",
+          stationCode: w.stationCode || "",
+          hasReport: hasReport,
+          heoTotal: heoTotal,
+          trauBoTotal: trauBoTotal,
+          deCuuTotal: deCuuTotal,
+          giaCamTotal: giaCamTotal,
+          choMeoTotal: choMeoTotal,
+          chimYenHouses: chimYenHouses
+        };
+      });
+    }
+    return [];
+  }
+
+  function renderWard168Table() {
+    const tbody = document.getElementById("tblWard168Body");
+    if (!tbody) return;
+
+    const allWards = getWard168RowsFromBundle_(PORTAL_BUNDLE);
+    const stFilter = document.getElementById("filterStationPortal")
+      ? document.getElementById("filterStationPortal").value
+      : "ALL";
+    const statusFilter = document.getElementById("selWard168StatusFilter")
+      ? document.getElementById("selWard168StatusFilter").value
+      : "ALL";
+    const kw = removeDiacriticsLower_(
+      document.getElementById("txtWard168Search") ? document.getElementById("txtWard168Search").value : ""
+    );
+
+    const scopedWards = allWards.filter(function(w) {
+      if (stFilter && stFilter !== "ALL") {
+        if (String(w.stationCode || "").toUpperCase() !== stFilter.toUpperCase()) return false;
+      }
+      return true;
+    });
+
+    const reportedCount = scopedWards.filter(function(w) { return w.hasReport; }).length;
+    const emptyCount = scopedWards.length - reportedCount;
+
+    const filtered = scopedWards.filter(function(w) {
+      if (statusFilter === "HAS_DATA" && !w.hasReport) return false;
+      if (statusFilter === "EMPTY" && w.hasReport) return false;
+      if (kw) {
+        const hay = removeDiacriticsLower_(w.wardName + " " + w.stationCode);
+        if (hay.indexOf(kw) === -1) return false;
+      }
+      return true;
+    });
+
+    const sumStats = filtered.reduce(function(acc, w) {
+      acc.heo += w.heoTotal;
+      acc.trauBo += w.trauBoTotal;
+      acc.giaCam += w.giaCamTotal;
+      return acc;
+    }, { heo: 0, trauBo: 0, giaCam: 0 });
+
+    const denomTotal = stFilter === "ALL" ? 168 : scopedWards.length;
+    const elCount = document.getElementById("kpiW168Count");
+    if (elCount) elCount.innerText = fmtNum(filtered.length) + " / " + fmtNum(denomTotal);
+
+    const elRep = document.getElementById("kpiW168Reported");
+    if (elRep) elRep.innerText = fmtNum(reportedCount);
+
+    const elEmp = document.getElementById("kpiW168Empty");
+    if (elEmp) elEmp.innerText = fmtNum(emptyCount);
+
+    const elHeo = document.getElementById("kpiW168Heo");
+    if (elHeo) elHeo.innerText = fmtNum(sumStats.heo);
+
+    const elTb = document.getElementById("kpiW168TrauBo");
+    if (elTb) elTb.innerText = fmtNum(sumStats.trauBo);
+
+    const elGc = document.getElementById("kpiW168GiaCam");
+    if (elGc) elGc.innerText = fmtNum(sumStats.giaCam);
+
+    if (filtered.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="10" class="text-center text-muted py-3">' +
+        'Chưa có dữ liệu tổng đàn chi tiết theo từng Xã / Phường / Đặc khu cho bộ lọc hiện tại.' +
+        '</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(function(w, idx) {
+      const statusBadge = w.hasReport
+        ? '<span class="badge bg-success">✅ Đã có BC</span>'
+        : '<span class="badge bg-warning text-dark">⏳ Chưa có BC</span>';
+      return '<tr>' +
+        '<td class="text-center fw-semibold">' + (idx + 1) + '</td>' +
+        '<td class="fw-bold text-dark">' + (w.wardName || "") + '</td>' +
+        '<td class="text-center fw-bold text-primary">' + (w.stationCode || "—") + '</td>' +
+        '<td class="text-center">' + statusBadge + '</td>' +
+        '<td class="text-end fw-bold text-primary">' + fmtNum(w.heoTotal) + '</td>' +
+        '<td class="text-end">' + fmtNum(w.trauBoTotal) + '</td>' +
+        '<td class="text-end">' + fmtNum(w.deCuuTotal) + '</td>' +
+        '<td class="text-end">' + fmtNum(w.giaCamTotal) + '</td>' +
+        '<td class="text-end">' + fmtNum(w.choMeoTotal) + '</td>' +
+        '<td class="text-end">' + fmtNum(w.chimYenHouses) + '</td>' +
+        '</tr>';
+    }).join("");
   }
 
   function renderPortalBundle(b) {
@@ -1146,9 +1354,6 @@
     alert("✅ Đã sao chép nội dung Báo cáo phân tích giá thành & giá bán heo hơi vào bộ nhớ tạm!");
   }
 
-  // ============================================================================
-  // TAB 6: QUẢN LÝ KỲ BÁO CÁO & CẬP NHẬT TRỰC TIẾP TẤT CẢ SHEET CHI TIẾT
-  // ============================================================================
   function onOpenUpdateTab() {
     syncPeriodEditorFromBundle();
     initEditableSheetsCatalog();
@@ -1431,9 +1636,6 @@
       .saveEditableSheetGrid(payload);
   }
 
-  // ============================================================================
-  // TAB 7: XUẤT BỘ BÁO CÁO THÁNG (5 EXCEL MẪU + 1 FILE WORD)
-  // ============================================================================
   function collectMonthlyExportParams() {
     return {
       user: PORTAL_USER,

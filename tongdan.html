@@ -89,7 +89,7 @@
         </div>
 
         <div class="card-body p-3">
-          <!-- THANH TAB NGHIỆP VỤ (BỔ SUNG TAB 0: TỔNG ĐÀN 168 XÃ PHƯỜNG) -->
+          <!-- THANH TAB NGHIỆP VỤ -->
           <ul class="nav nav-tabs fw-bold mb-3" id="subPortalTabs" style="font-size: 13.5px;">
             <li class="nav-item"><button type="button" class="nav-link active text-primary" onclick="switchSubTab('paneTongDan168XaPhuong', this); renderWard168Table();">0. Tổng đàn 168 xã phường</button></li>
             <li class="nav-item"><button type="button" class="nav-link" onclick="switchSubTab('paneTongDan', this)">1. Tổng đàn 6 nhóm</button></li>
@@ -102,8 +102,44 @@
             <li class="nav-item"><button type="button" class="nav-link text-primary" onclick="switchSubTab('paneXuatBaoCaoThang', this)">📦 7. Xuất Báo cáo Tháng</button></li>
           </ul>
 
-          <!-- TAB 0: TỔNG ĐÀN 168 XÃ / PHƯỜNG / ĐẶC KHU -->
+          <!-- TAB 0: TỔNG ĐÀN 168 XÃ / PHƯỜNG / ĐẶC KHU & CHẠY STATIONFOLDERAGGREGATOR -->
           <div id="paneTongDan168XaPhuong" class="sub-tab-pane">
+            <!-- BỘ ĐIỀU KHIỂN CHẠY STATIONFOLDERAGGREGATOR.GS TỪ THƯ MỤC NĂM/THÁNG -->
+            <div class="p-3 mb-3 rounded-3 bg-light border border-primary-subtle">
+              <div class="fw-bold text-primary small mb-2">⚡ TỔNG HỢP TỰ ĐỘNG TỪ BÁO CÁO 9 TRẠM KHU VỰC (StationFolderAggregator.gs)</div>
+              <div class="row g-2 align-items-end">
+                <div class="col-6 col-md-2">
+                  <label class="form-label small fw-bold mb-1">Năm thư mục:</label>
+                  <select id="aggYearSelect" class="form-select form-select-sm fw-bold" onchange="syncAggPeriodDefault()">
+                    <option value="2026" selected>Nam_2026</option>
+                    <option value="2027">Nam_2027</option>
+                    <option value="2028">Nam_2028</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label small fw-bold mb-1">Tháng (1–12):</label>
+                  <select id="aggMonthSelect" class="form-select form-select-sm fw-bold" onchange="syncAggPeriodDefault()">
+                    <option value="1">Thang_1</option><option value="2">Thang_2</option>
+                    <option value="3">Thang_3</option><option value="4">Thang_4</option>
+                    <option value="5">Thang_5</option><option value="6">Thang_6</option>
+                    <option value="7">Thang_7</option><option value="8">Thang_8</option>
+                    <option value="9">Thang_9</option><option value="10">Thang_10</option>
+                    <option value="11" selected>Thang_11</option><option value="12">Thang_12</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-3">
+                  <label class="form-label small fw-bold mb-1">Kỳ báo cáo (Tháng/Năm):</label>
+                  <input type="text" id="aggPeriodInput" class="form-control form-control-sm fw-bold" value="11/2026" placeholder="VD: 11/2026 hoặc 12/2026">
+                </div>
+                <div class="col-12 col-md-5">
+                  <button type="button" id="btnRunStationAggregator" class="btn btn-sm btn-primary fw-bold w-100 py-2" onclick="runStationAggregatorFromTab0()">
+                    ⚡ Chạy StationFolderAggregator (Quét Thư mục / ZIP &amp; Cập nhật CSDL)
+                  </button>
+                </div>
+              </div>
+              <div id="boxAggregatorRunLog" class="d-none mt-2 p-2 rounded bg-white border small" style="max-height: 160px; overflow-y: auto;"></div>
+            </div>
+
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <div>
                 <h6 class="fw-bold text-primary m-0">🗺️ THEO DÕI BÁO CÁO &amp; TỔNG ĐÀN 168 XÃ / PHƯỜNG / ĐẶC KHU</h6>
@@ -972,8 +1008,64 @@
   }
 
   // ============================================================================
-  // TAB 0: TỔNG ĐÀN 168 XÃ / PHƯỜNG / ĐẶC KHU & THEO DÕI BÁO CÁO
+  // TAB 0: CHẠY STATIONFOLDERAGGREGATOR.GS & TỔNG ĐÀN 168 XÃ / PHƯỜNG / ĐẶC KHU
   // ============================================================================
+  function syncAggPeriodDefault() {
+    const yEl = document.getElementById("aggYearSelect");
+    const mEl = document.getElementById("aggMonthSelect");
+    const pEl = document.getElementById("aggPeriodInput");
+    if (!yEl || !mEl || !pEl) return;
+    const mm = String(mEl.value || "11").padStart(2, "0");
+    const yyyy = String(yEl.value || "2026");
+    pEl.value = mm + "/" + yyyy;
+  }
+
+  function runStationAggregatorFromTab0() {
+    const yVal = document.getElementById("aggYearSelect") ? document.getElementById("aggYearSelect").value : "2026";
+    const mVal = document.getElementById("aggMonthSelect") ? document.getElementById("aggMonthSelect").value : "11";
+    const pVal = document.getElementById("aggPeriodInput")
+      ? document.getElementById("aggPeriodInput").value.trim()
+      : (String(mVal).padStart(2, "0") + "/" + yVal);
+
+    const logBox = document.getElementById("boxAggregatorRunLog");
+    if (logBox) {
+      logBox.classList.remove("d-none");
+      logBox.innerHTML = "⏳ Đang quét thư mục Nam_" + yVal + " / Thang_" + mVal + " (kỳ " + pVal + ") và bóc tách dữ liệu từng Phường/Xã...";
+    }
+
+    showPortalLoading("Đang chạy StationFolderAggregator cho kỳ " + pVal + "...");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hidePortalLoading();
+        if (!res || !res.success) {
+          const msg = res ? res.message : "Không chạy được StationFolderAggregator";
+          if (logBox) logBox.innerHTML = '<div class="text-danger fw-bold">⚠️ ' + msg + '</div>';
+          alert("⚠️ " + msg);
+          return;
+        }
+        const logsHtml = (res.processedLogs || []).map(function(it) {
+          if (it.error) {
+            return '<div>• <b>' + it.fileName + '</b> (' + it.station + '): <span class="text-danger">' + it.error + '</span></div>';
+          }
+          return '<div>• <b>' + it.fileName + '</b> [' + it.station + ']: bóc tách <b>' + (it.extractedRows || 0) + '</b> dòng</div>';
+        }).join("");
+        if (logBox) {
+          logBox.innerHTML =
+            '<div class="text-success fw-bold mb-1">✅ Hoàn tất quét thư mục [' + (res.scannedFolder || "") + '] — Kỳ ' + (res.period || pVal) + ' (' + (res.filesScanned || 0) + ' tệp)</div>' +
+            (logsHtml || '<div class="text-muted">Không có tệp báo cáo mới cần ghi.</div>');
+        }
+        loadPortalData();
+      })
+      .withFailureHandler(function(err) {
+        hidePortalLoading();
+        if (logBox) {
+          logBox.innerHTML = '<div class="text-danger fw-bold">⚠️ Lỗi gọi StationFolderAggregator: ' + err.message + '</div>';
+        }
+        alert("Lỗi gọi StationFolderAggregator: " + err.message);
+      })
+      .syncAllStationReportsFromDrive(yVal, mVal, pVal);
+  }
+
   function getWard168RowsFromBundle_(b) {
     if (!b) return [];
     if (Array.isArray(b.wardBreakdown) && b.wardBreakdown.length > 0) {

@@ -16,7 +16,7 @@
 
 <div id="loadingOverlay" class="loading-overlay">
   <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
-  <div id="loadingText" class="mt-3 fw-bold text-primary">Đang tổng hợp dữ liệu từ 5 tệp Google Sheets...</div>
+  <div id="loadingText" class="mt-3 fw-bold text-primary">Đang tổng hợp dữ liệu từ các tệp Google Sheets...</div>
 </div>
 
 <!-- KHUNG HEADER DÙNG CHUNG (TỰ ĐỘNG ĐỒNG BỘ TỪ shared-layout.js) -->
@@ -102,11 +102,11 @@
             <li class="nav-item"><button type="button" class="nav-link text-primary" onclick="switchSubTab('paneXuatBaoCaoThang', this)">📦 7. Xuất Báo cáo Tháng</button></li>
           </ul>
 
-          <!-- TAB 0: TỔNG ĐÀN 168 XÃ / PHƯỜNG / ĐẶC KHU & CHẠY STATIONFOLDERAGGREGATOR -->
+          <!-- TAB 0: TỔNG ĐÀN 168 XÃ / PHƯỜNG / ĐẶC KHU & CHẠY ĐỒNG BỘ BÁO CÁO TRẠM -->
           <div id="paneTongDan168XaPhuong" class="sub-tab-pane">
-            <!-- BỘ ĐIỀU KHIỂN CHẠY STATIONFOLDERAGGREGATOR.GS TỪ THƯ MỤC NĂM/THÁNG -->
+            <!-- BỘ ĐIỀU KHIỂN QUÉT THƯ MỤC NĂM/THÁNG & CẬP NHẬT CSDL -->
             <div class="p-3 mb-3 rounded-3 bg-light border border-primary-subtle">
-              <div class="fw-bold text-primary small mb-2">⚡ TỔNG HỢP TỰ ĐỘNG TỪ BÁO CÁO 9 TRẠM KHU VỰC </div>
+              <div class="fw-bold text-primary small mb-2">⚡ TỔNG HỢP TỰ ĐỘNG TỪ BÁO CÁO 9 TRẠM KHU VỰC</div>
               <div class="row g-2 align-items-end">
                 <div class="col-6 col-md-2">
                   <label class="form-label small fw-bold mb-1">Năm thư mục:</label>
@@ -133,7 +133,7 @@
                 </div>
                 <div class="col-12 col-md-5">
                   <button type="button" id="btnRunStationAggregator" class="btn btn-sm btn-primary fw-bold w-100 py-2" onclick="runStationAggregatorFromTab0()">
-                    ⚡ Chạy Cập nhật CSDL)
+                    ⚡ Quét Thư mục / ZIP &amp; Cập nhật CSDL
                   </button>
                 </div>
               </div>
@@ -200,8 +200,9 @@
                   <tr>
                     <th style="width:48px;">STT</th>
                     <th>Xã / Phường / Đặc khu</th>
-                    <th style="width:72px;">Trạm</th>
-                    <th style="width:110px;">Theo dõi BC</th>
+                    <th style="width:76px;">Trạm</th>
+                    <th style="width:105px;">Theo dõi BC</th>
+                    <th class="text-end" style="width:92px;">Số hộ / CS</th>
                     <th class="text-end">Tổng đàn Heo</th>
                     <th class="text-end">Trâu, Bò</th>
                     <th class="text-end">Dê, Cừu</th>
@@ -211,7 +212,7 @@
                   </tr>
                 </thead>
                 <tbody id="tblWard168Body">
-                  <tr><td colspan="10" class="text-center text-muted py-3">Đang tổng hợp dữ liệu 168 Xã / Phường / Đặc khu...</td></tr>
+                  <tr><td colspan="11" class="text-center text-muted py-3">Đang tổng hợp dữ liệu 168 Xã / Phường / Đặc khu...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -807,7 +808,7 @@
   function showPortalLoading(msg) {
     const el = document.getElementById("loadingOverlay");
     const txt = document.getElementById("loadingText");
-    if (txt) txt.innerText = msg || "Đang tổng hợp dữ liệu từ 5 tệp Google Sheets...";
+    if (txt) txt.innerText = msg || "Đang tổng hợp dữ liệu từ các tệp Google Sheets...";
     if (el) el.style.display = "flex";
   }
 
@@ -990,7 +991,7 @@
 
   function loadPortalData() {
     const st = document.getElementById("filterStationPortal") ? document.getElementById("filterStationPortal").value : "ALL";
-    showPortalLoading("Đang đồng bộ số liệu từ 5 tệp Google Sheets...");
+    showPortalLoading("Đang đồng bộ số liệu từ các tệp Google Sheets...");
     google.script.run
       .withSuccessHandler(function(bundle) {
         hidePortalLoading();
@@ -1033,12 +1034,12 @@
       logBox.innerHTML = "⏳ Đang quét thư mục Nam_" + yVal + " / Thang_" + mVal + " (kỳ " + pVal + ") và bóc tách dữ liệu từng Phường/Xã...";
     }
 
-    showPortalLoading("Đang chạy StationFolderAggregator cho kỳ " + pVal + "...");
+    showPortalLoading("Đang quét báo cáo 9 Trạm & cập nhật CSDL kỳ " + pVal + "...");
     google.script.run
       .withSuccessHandler(function(res) {
         hidePortalLoading();
         if (!res || !res.success) {
-          const msg = res ? res.message : "Không chạy được StationFolderAggregator";
+          const msg = res ? res.message : "Không chạy được tổng hợp báo cáo Trạm";
           if (logBox) logBox.innerHTML = '<div class="text-danger fw-bold">⚠️ ' + msg + '</div>';
           alert("⚠️ " + msg);
           return;
@@ -1059,9 +1060,9 @@
       .withFailureHandler(function(err) {
         hidePortalLoading();
         if (logBox) {
-          logBox.innerHTML = '<div class="text-danger fw-bold">⚠️ Lỗi gọi StationFolderAggregator: ' + err.message + '</div>';
+          logBox.innerHTML = '<div class="text-danger fw-bold">⚠️ Lỗi gọi tổng hợp: ' + err.message + '</div>';
         }
-        alert("Lỗi gọi StationFolderAggregator: " + err.message);
+        alert("Lỗi gọi tổng hợp báo cáo Trạm: " + err.message);
       })
       .syncAllStationReportsFromDrive(yVal, mVal, pVal);
   }
@@ -1070,6 +1071,7 @@
     if (!b) return [];
     if (Array.isArray(b.wardBreakdown) && b.wardBreakdown.length > 0) {
       return b.wardBreakdown.map(function(w) {
+        const totalFarms = Number(w.totalFarms || 0);
         const heoTotal = Number(w.heoTotal || 0);
         const trauBoTotal = Number(w.trauBoTotal || 0);
         const deCuuTotal = Number(w.deCuuTotal || 0);
@@ -1078,13 +1080,14 @@
         const chimYenHouses = Number(w.chimYenHouses || 0);
         const hasReport = Boolean(
           w.hasReport ||
-          heoTotal > 0 || trauBoTotal > 0 || deCuuTotal > 0 ||
+          totalFarms > 0 || heoTotal > 0 || trauBoTotal > 0 || deCuuTotal > 0 ||
           giaCamTotal > 0 || choMeoTotal > 0 || chimYenHouses > 0
         );
         return {
           wardName: w.wardName || "",
           stationCode: w.stationCode || "",
           hasReport: hasReport,
+          totalFarms: totalFarms,
           heoTotal: heoTotal,
           trauBoTotal: trauBoTotal,
           deCuuTotal: deCuuTotal,
@@ -1133,11 +1136,12 @@
     });
 
     const sumStats = filtered.reduce(function(acc, w) {
-      acc.heo += w.heoTotal;
-      acc.trauBo += w.trauBoTotal;
-      acc.giaCam += w.giaCamTotal;
+      acc.farms += Number(w.totalFarms || 0);
+      acc.heo += Number(w.heoTotal || 0);
+      acc.trauBo += Number(w.trauBoTotal || 0);
+      acc.giaCam += Number(w.giaCamTotal || 0);
       return acc;
-    }, { heo: 0, trauBo: 0, giaCam: 0 });
+    }, { farms: 0, heo: 0, trauBo: 0, giaCam: 0 });
 
     const denomTotal = stFilter === "ALL" ? 168 : scopedWards.length;
     const elCount = document.getElementById("kpiW168Count");
@@ -1160,7 +1164,7 @@
 
     if (filtered.length === 0) {
       tbody.innerHTML =
-        '<tr><td colspan="10" class="text-center text-muted py-3">' +
+        '<tr><td colspan="11" class="text-center text-muted py-3">' +
         'Chưa có dữ liệu tổng đàn chi tiết theo từng Xã / Phường / Đặc khu cho bộ lọc hiện tại.' +
         '</td></tr>';
       return;
@@ -1173,8 +1177,9 @@
       return '<tr>' +
         '<td class="text-center fw-semibold">' + (idx + 1) + '</td>' +
         '<td class="fw-bold text-dark">' + (w.wardName || "") + '</td>' +
-        '<td class="text-center fw-bold text-primary">' + (w.stationCode || "—") + '</td>' +
-        '<td class="text-center">' + statusBadge + '</td>' +
+        '<td class="text-center fw-bold text-primary text-nowrap">' + (w.stationCode || "—") + '</td>' +
+        '<td class="text-center text-nowrap">' + statusBadge + '</td>' +
+        '<td class="text-end fw-semibold">' + fmtNum(w.totalFarms || 0) + '</td>' +
         '<td class="text-end fw-bold text-primary">' + fmtNum(w.heoTotal) + '</td>' +
         '<td class="text-end">' + fmtNum(w.trauBoTotal) + '</td>' +
         '<td class="text-end">' + fmtNum(w.deCuuTotal) + '</td>' +

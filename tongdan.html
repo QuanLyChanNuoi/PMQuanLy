@@ -1,1 +1,1627 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Quản lý Tổng đàn &amp; Thống kê Chăn nuôi | Chi cục Chăn nuôi và Thú y TP.HCM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <link rel="icon" type="image/x-icon" href="https://chicuccntyhcm.gov.vn/favicon.ico">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
 
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
+  <div id="loadingText" class="mt-3 fw-bold text-primary">Đang tổng hợp dữ liệu từ 5 tệp Google Sheets...</div>
+</div>
+
+<!-- THANH TIỆN ÍCH TRÊN CÙNG -->
+<div class="gov-topbar">
+  <div class="main-container py-0 d-flex justify-content-between align-items-center flex-wrap gap-1">
+    <span id="govCurrentDate">Cổng thông tin quản lý tổng đàn &amp; thống kê Chăn nuôi - Thú y</span>
+    <div class="d-flex align-items-center gap-3">
+      <a href="./index.html">🏠 Trang chủ Hệ thống</a>
+      <a href="https://chicuccntyhcm.gov.vn" target="_blank" rel="noopener">🌐 Cổng TTĐT chicuccntyhcm.gov.vn</a>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER CHÍNH THỨC -->
+<header class="app-header">
+  <div class="main-container py-0 d-flex justify-content-between align-items-center gap-2">
+    <div class="gov-brand-wrap">
+      <a href="./index.html" class="gov-logo-circle text-decoration-none" title="Về Trang chủ Hệ thống">
+        <img src="https://chicuccntyhcm.gov.vn/favicon.ico" alt="Logo CCCNTY" onerror="this.style.display='none';">
+      </a>
+      <div>
+        <div class="gov-parent-org">CHI CỤC CHĂN NUÔI VÀ THÚ Y THÀNH PHỐ HỒ CHÍ MINH</div>
+        <div class="gov-main-org">PHÒNG QUẢN LÝ CHĂN NUÔI</div>
+        <div class="gov-sub-portal">Hệ thống Quản lý Tổng đàn, Quy mô, CNC, VietGAHP &amp; Giá thị trường</div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+      <a href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>
+      <div id="userBadgeArea" class="d-none text-end">
+        <span id="badgeStation" class="badge bg-light text-dark d-block d-sm-inline mb-1 mb-sm-0">ALL</span>
+        <button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="logoutPortal()">Thoát</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- KHUNG BỌC NGANG CHỨA THANH TAB DỌC BÊN TRÁI + PHÂN HỆ TỔNG ĐÀN BÊN PHẢI -->
+<div class="portal-page-shell">
+  <aside class="portal-left-sidebar" aria-label="Phân hệ nghiệp vụ">
+    <div class="portal-sidebar-card">
+      <div class="portal-sidebar-title">🗂️ DANH MỤC CÔNG CỤ</div>
+      <nav class="portal-nav-list">
+        <!-- Tab 0: Trang chủ chung -->
+        <a href="./index.html" class="portal-nav-item">
+          <span class="portal-nav-icon">🏠</span>
+          <div class="portal-nav-text">
+            Trang chủ Cổng điều hành
+            <span class="portal-nav-sub">Màn hình chọn phân hệ tập trung</span>
+          </div>
+        </a>
+
+        <!-- Tab 1: Điều tra hàng quý -->
+        <a href="./dieutra.html" class="portal-nav-item">
+          <span class="portal-nav-icon">📋</span>
+          <div class="portal-nav-text">
+            Điều tra hàng quý
+            <span class="portal-nav-sub">Nhập phiếu 01, 02, 03 &amp; OCR</span>
+          </div>
+        </a>
+
+        <!-- Tab 2: Quản lý tổng đàn (Phân hệ hiện tại) -->
+        <a href="javascript:void(0)" id="navTabTongDan" class="portal-nav-item active" onclick="returnToTongDanTab(this)">
+          <span class="portal-nav-icon">📊</span>
+          <div class="portal-nav-text">
+            Quản lý tổng đàn
+            <span class="portal-nav-sub">Thống kê tổng đàn; Quy mô; VietGAHP; CNC</span>
+          </div>
+        </a>
+
+        <!-- Tab 3: Tính đơn vị vật nuôi -->
+        <a href="javascript:void(0)" id="navTabTinhDvvn" class="portal-nav-item" onclick="openExternalDvvnTab(this)">
+          <span class="portal-nav-icon">🧮</span>
+          <div class="portal-nav-text">
+            Tính Đơn Vị Vật Nuôi
+            <span class="portal-nav-sub">Phân hệ Tính Đơn vị vật nuôi</span>
+          </div>
+        </a>
+      </nav>
+
+      <!-- KHUNG ĐĂNG NHẬP TÀI KHOẢN NẰM TRÊN DÒNG DÙNG CHUNG TÀI KHOẢN -->
+      <div id="portalLoginBar" class="mt-3 p-2 rounded-3 bg-primary-subtle border border-primary">
+        <div class="small fw-bold text-primary mb-2">🔐 Đăng nhập tài khoản:</div>
+        <div class="d-grid gap-2">
+          <input type="text" id="pLoginUser" class="form-control form-control-sm" placeholder="Tài khoản (admin, kv1..kv9)">
+          <input type="password" id="pLoginPass" class="form-control form-control-sm" placeholder="Mật khẩu" onkeydown="if(event.key==='Enter') handlePortalLogin()">
+          <button type="button" class="btn btn-sm btn-primary fw-bold" onclick="handlePortalLogin()">Đăng nhập</button>
+        </div>
+      </div>
+
+      <!-- HIỂN THỊ TRẠNG THÁI ĐÃ ĐĂNG NHẬP KHI XÁC THỰC XONG -->
+      <div id="sidebarUserStatusBox" class="d-none mt-3 p-2 rounded-3 bg-success-subtle border border-success">
+        <div class="small fw-bold text-success mb-2" id="sidebarBadgeStation">🏢 Đã đăng nhập</div>
+        <button type="button" class="btn btn-sm btn-outline-danger w-100 py-0 fw-bold" onclick="logoutPortal()">Đăng xuất</button>
+      </div>
+
+      <div class="portal-sidebar-note mt-2">
+        🔗 Đồng bộ trực tiếp từ 05 tệp báo cáo của Phòng QLCN.
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-container">
+    <!-- ================= PHÂN HỆ NHÚNG: TÍNH ĐƠN VỊ VẬT NUÔI ================= -->
+    <div id="paneTinhDvvn" class="d-none">
+      <div class="card card-section border-primary shadow-sm">
+        <div class="card-header bg-primary-subtle text-primary d-flex justify-content-between align-items-center flex-wrap gap-2 py-2">
+          <div class="fw-bold">
+            🧮 PHÂN HỆ TÍNH ĐƠN VẬT NUÔI (ĐVN) — <span class="text-muted fw-normal small">quanlychannuoi.github.io/TinhDVVN</span>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="reloadDvvnFrame()">🔄 Tải lại</button>
+            <a href="https://quanlychannuoi.github.io/TinhDVVN/" target="_blank" rel="noopener" class="btn btn-sm btn-primary fw-bold">
+              ↗ Mở cửa sổ riêng
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-dark fw-bold" onclick="returnToTongDanTab(document.getElementById('navTabTongDan'))">
+              ← Quay lại Quản lý tổng đàn
+            </button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="ratio ratio-16x9 bg-white" style="min-height: 700px;">
+            <iframe id="iframeTinhDvvn"
+              src="about:blank"
+              title="Tính Đơn Vị Vật Nuôi"
+              loading="lazy"
+              allow="clipboard-read; clipboard-write"
+              style="width: 100%; height: 100%; border: 0;"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= KHỐI CHÍNH CỦA PHÂN HỆ QUẢN LÝ TỔNG ĐÀN ================= -->
+    <div id="tongDanMainWrapper">
+      <!-- CẢNH BÁO CẤU HÌNH -->
+      <div id="portalErrorAlert" class="alert alert-warning d-none small mb-3"></div>
+
+      <!-- KHUNG TỔNG HỢP CHÍNH -->
+      <div class="card card-section">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <div class="fw-bold text-primary">📊 TỔNG HỢP TÌNH HÌNH CHĂN NUÔI, QUY MÔ, CNC, VIETGAHP &amp; GIÁ THỊ TRƯỜNG</div>
+            <div class="small text-muted fw-normal">
+              <span id="lblPeriodInfo">Đang tải kỳ báo cáo...</span> • <span id="lblLastSync"></span>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <select id="filterStationPortal" class="form-select form-select-sm w-auto fw-bold text-primary" onchange="loadPortalData()">
+              <option value="ALL" selected>Toàn TP.HCM (9 Trạm KV)</option>
+              <option value="KV1">KV1 - Khu vực 1</option>
+              <option value="KV2">KV2 - Khu vực 2</option>
+              <option value="KV3">KV3 - Khu vực 3</option>
+              <option value="KV4">KV4 - Khu vực 4</option>
+              <option value="KV5">KV5 - Khu vực 5</option>
+              <option value="KV6">KV6 - Khu vực 6</option>
+              <option value="KV7">KV7 - Khu vực 7</option>
+              <option value="KV8">KV8 - Khu vực 8</option>
+              <option value="KV9">KV9 - Khu vực 9</option>
+            </select>
+            <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="loadPortalData()">🔄 Làm mới</button>
+          </div>
+        </div>
+
+        <div class="card-body p-3">
+          <!-- 8 TAB NGHIỆP VỤ -->
+          <ul class="nav nav-tabs fw-bold mb-3" id="subPortalTabs" style="font-size: 13.5px;">
+            <li class="nav-item"><button type="button" class="nav-link active" onclick="switchSubTab('paneTongDan', this)">1. Tổng đàn 6 nhóm</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" onclick="switchSubTab('paneDongVatKhac', this)">🐾 Động vật khác</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" onclick="switchSubTab('paneQuyMo', this)">2. Phân loại Quy mô</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" onclick="switchSubTab('paneCnc', this)">3. Chăn nuôi CNC</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" onclick="switchSubTab('paneVietGahp', this)">4. VietGAHP &amp; Hữu cơ</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" onclick="switchSubTab('paneGiaThanh', this)">5. Giá thành &amp; Thị trường</button></li>
+            <li class="nav-item"><button type="button" class="nav-link text-success" onclick="switchSubTab('paneCapNhat', this); onOpenUpdateTab();">✏️ 6. Cập nhật số liệu</button></li>
+            <li class="nav-item"><button type="button" class="nav-link text-primary" onclick="switchSubTab('paneXuatBaoCaoThang', this)">📦 7. Xuất Báo cáo Tháng</button></li>
+          </ul>
+
+          <!-- TAB 1: TỔNG ĐÀN 6 NHÓM VẬT NUÔI -->
+          <div id="paneTongDan" class="sub-tab-pane">
+            <div class="row g-2 mb-3">
+              <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3 bg-primary-subtle border border-primary-subtle h-100">
+                  <div class="small fw-bold text-primary">🐖 TỔNG ĐÀN HEO (CON)</div>
+                  <div class="fs-4 fw-bold text-primary my-1" id="valHeoTotal">0</div>
+                  <div class="small text-muted" id="subHeoDetail">Đang tải...</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3 bg-warning-subtle border border-warning-subtle h-100">
+                  <div class="small fw-bold text-dark">🐂 TỔNG ĐÀN TRÂU, BÒ (CON)</div>
+                  <div class="fs-4 fw-bold text-dark my-1" id="valTrauBoTotal">0</div>
+                  <div class="small text-muted" id="subTrauBoDetail">Đang tải...</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle h-100">
+                  <div class="small fw-bold text-success">🐓 TỔNG ĐÀN GIA CẦM (CON)</div>
+                  <div class="fs-4 fw-bold text-success my-1" id="valGiaCamTotal">0</div>
+                  <div class="small text-muted" id="subGiaCamDetail">Đang tải...</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-2 rounded-3 bg-light border h-100">
+                  <div class="small fw-bold text-secondary">🐐 ĐÀN DÊ, CỪU (CON)</div>
+                  <div class="fs-5 fw-bold" id="valDeCuuTotal">0</div>
+                  <div class="small text-muted" id="subDeCuuDetail">Đang tải...</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-2 rounded-3 bg-light border h-100">
+                  <div class="small fw-bold text-secondary">🐕 ĐÀN CHÓ, MÈO (CON)</div>
+                  <div class="fs-5 fw-bold" id="valChoMeoTotal">0</div>
+                  <div class="small text-muted" id="subChoMeoDetail">Đang tải...</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-2 rounded-3 bg-light border h-100">
+                  <div class="small fw-bold text-secondary">🕊️ NHÀ NUÔI CHIM YẾN</div>
+                  <div class="fs-5 fw-bold" id="valChimYenTotal">0</div>
+                  <div class="small text-muted" id="subChimYenDetail">Đang tải...</div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="p-2 px-3 rounded-3 bg-light border d-flex justify-content-between align-items-center flex-wrap gap-2">
+                  <div>
+                    <span class="small fw-bold text-primary">🦌 ĐỘNG VẬT KHÁC (ĐV KHÁC): </span>
+                    <span class="fw-bold text-dark" id="valDvKhacSummary">Đang tải...</span>
+                    <div class="small text-muted" id="subDvKhacSummary"></div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline-primary fw-bold"
+                    onclick="document.querySelector('#subPortalTabs button[onclick*=\'paneDongVatKhac\']').click()">
+                    Xem bảng chi tiết →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <h6 class="fw-bold text-primary mb-2">📋 Phân bổ Tổng đàn &amp; Tiến độ cập nhật theo 9 Trạm Khu vực</h6>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
+                <thead class="table-light text-center">
+                  <tr>
+                    <th>Trạm</th>
+                    <th>Cơ sở</th>
+                    <th>Đơn vị</th>
+                    <th>Heo (Hộ CN)</th>
+                    <th>Heo (XNCN/DN)</th>
+                    <th>Tổng đàn Heo</th>
+                    <th>Trâu, Bò</th>
+                    <th>Gia cầm</th>
+                    <th>Tiến độ</th>
+                  </tr>
+                </thead>
+                <tbody id="tblStationHerdBody">
+                  <tr><td colspan="9" class="text-center text-muted py-3">Đang tải dữ liệu...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB ĐỘNG VẬT KHÁC (SHEET "ĐV KHÁC") -->
+          <div id="paneDongVatKhac" class="sub-tab-pane d-none">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+              <h6 class="fw-bold text-primary m-0">🐾 BÁO CÁO TÌNH HÌNH CHĂN NUÔI ĐỘNG VẬT KHÁC (09 NHÓM ĐỐI TƯỢNG)</h6>
+              <span class="badge bg-info-subtle text-primary border" id="lblDvKhacDate"></span>
+            </div>
+
+            <div class="table-responsive mb-4">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
+                <thead class="table-light text-center">
+                  <tr>
+                    <th rowspan="2" style="width:45px;">STT</th>
+                    <th rowspan="2">Nhóm động vật khác</th>
+                    <th rowspan="2" style="width:65px;">ĐVT</th>
+                    <th colspan="2">I. Hộ chăn nuôi</th>
+                    <th colspan="2">II. XNCN / Doanh nghiệp</th>
+                    <th colspan="2">Tổng cộng</th>
+                    <th rowspan="2">Đàn cùng kỳ</th>
+                    <th rowspan="2">Chênh lệch</th>
+                  </tr>
+                  <tr>
+                    <th>Số hộ</th><th>Số lượng</th>
+                    <th>Số cơ sở</th><th>Số lượng</th>
+                    <th>Cơ sở</th><th>Tổng đàn</th>
+                  </tr>
+                </thead>
+                <tbody id="tblDvKhacSpeciesBody">
+                  <tr><td colspan="11" class="text-center text-muted py-3">Đang tải dữ liệu Động vật khác...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h6 class="fw-bold text-primary mb-2">📋 Phân bổ Động vật khác &amp; Tiến độ cập nhật theo 09 Trạm Khu vực</h6>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 12.5px;">
+                <thead class="table-light text-center">
+                  <tr>
+                    <th>Trạm</th>
+                    <th>Đơn vị</th>
+                    <th>Hươu sao<br><span class="fw-normal text-muted">(con)</span></th>
+                    <th>Ngựa<br><span class="fw-normal text-muted">(con)</span></th>
+                    <th>Thỏ<br><span class="fw-normal text-muted">(con)</span></th>
+                    <th>Khỉ<br><span class="fw-normal text-muted">(con)</span></th>
+                    <th>Vẹt<br><span class="fw-normal text-muted">(con)</span></th>
+                    <th>Ong mật<br><span class="fw-normal text-muted">(đàn)</span></th>
+                    <th>Ong dú<br><span class="fw-normal text-muted">(đàn)</span></th>
+                    <th>Ruồi LĐ<br><span class="fw-normal text-muted">(m²)</span></th>
+                    <th>Chồn<br><span class="fw-normal text-muted">(con)</span></th>
+                    <th>Tiến độ</th>
+                  </tr>
+                </thead>
+                <tbody id="tblDvKhacStationBody">
+                  <tr><td colspan="12" class="text-center text-muted py-3">Đang tải dữ liệu...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 2: PHÂN LOẠI QUY MÔ CHĂN NUÔI -->
+          <div id="paneQuyMo" class="sub-tab-pane d-none">
+            <div class="small text-muted mb-2">
+              Tổng hợp theo địa bàn TP.HCM mới (từ sheet <code>PL QUY MÔ CHĂN NUÔI</code>):
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 12.8px;">
+                <thead class="table-light text-center">
+                  <tr>
+                    <th rowspan="2">Nhóm vật nuôi</th>
+                    <th colspan="2">Nông hộ</th>
+                    <th colspan="2">Trại quy mô nhỏ</th>
+                    <th colspan="2">Trại quy mô vừa</th>
+                    <th colspan="2">Trại quy mô lớn</th>
+                    <th colspan="2">Tổng cộng</th>
+                  </tr>
+                  <tr>
+                    <th>Số hộ</th><th>Số lượng</th>
+                    <th>Số trại</th><th>Số lượng</th>
+                    <th>Số trại</th><th>Số lượng</th>
+                    <th>Số trại</th><th>Số lượng</th>
+                    <th>Cơ sở</th><th>Tổng đàn</th>
+                  </tr>
+                </thead>
+                <tbody id="tblScaleBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 3: CHĂN NUÔI CÔNG NGHỆ CAO (CNC) -->
+          <div id="paneCnc" class="sub-tab-pane d-none">
+            <div class="row g-2 mb-3">
+              <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3 bg-primary-subtle border border-primary h-100">
+                  <div class="small fw-bold text-primary">🐖 CHĂN NUÔI HEO CNC</div>
+                  <div class="fs-5 fw-bold text-primary my-1" id="valCncHeo">0</div>
+                  <div class="small text-dark" id="subCncHeo"></div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3 bg-warning-subtle border border-warning h-100">
+                  <div class="small fw-bold text-dark">🐄 CHĂN NUÔI BÒ CNC</div>
+                  <div class="fs-5 fw-bold text-dark my-1" id="valCncBo">0</div>
+                  <div class="small text-dark" id="subCncBo"></div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3 bg-success-subtle border border-success h-100">
+                  <div class="small fw-bold text-success">🐓 CHĂN NUÔI GIA CẦM CNC</div>
+                  <div class="fs-5 fw-bold text-success my-1" id="valCncGc">0</div>
+                  <div class="small text-dark" id="subCncGc"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
+                <thead class="table-light text-center">
+                  <tr>
+                    <th rowspan="2">Trạm KV</th>
+                    <th colspan="2">Heo CNC</th>
+                    <th colspan="2">Bò CNC</th>
+                    <th colspan="2">Gia cầm CNC</th>
+                  </tr>
+                  <tr>
+                    <th>Số cơ sở</th><th>Tổng đàn</th>
+                    <th>Số cơ sở</th><th>Tổng đàn</th>
+                    <th>Số cơ sở</th><th>Tổng đàn</th>
+                  </tr>
+                </thead>
+                <tbody id="tblCncStationBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 4: CHỨNG NHẬN VIETGAHP / HỮU CƠ -->
+          <div id="paneVietGahp" class="sub-tab-pane d-none">
+            <div class="row g-2 mb-3">
+              <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3 bg-success-subtle border border-success h-100">
+                  <div class="small fw-bold text-success">✅ CƠ SỞ CÒN HIỆU LỰC GCN</div>
+                  <div class="fs-4 fw-bold text-success my-1" id="valVgValid">0</div>
+                  <div class="small text-dark" id="subVgValid"></div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3 bg-primary-subtle border border-primary h-100">
+                  <div class="small fw-bold text-primary">📊 TỔNG ĐÀN CƠ SỞ VIETGAHP</div>
+                  <div class="fs-4 fw-bold text-primary my-1" id="valVgHerd">0</div>
+                  <div class="small text-dark" id="subVgHerd"></div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3 bg-warning-subtle border border-warning h-100">
+                  <div class="small fw-bold text-danger">⚠️ CẢNH BÁO RÀ SOÁT</div>
+                  <div class="fs-5 fw-bold text-danger my-1" id="valVgAlert">0</div>
+                  <div class="small text-dark" id="subVgAlert"></div>
+                </div>
+              </div>
+            </div>
+
+            <h6 class="fw-bold text-danger mb-2">📌 Danh sách cơ sở VietGAHP cần bổ sung tổng đàn hoặc sắp hết hạn GCN</h6>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
+                <thead class="table-warning text-center">
+                  <tr>
+                    <th>Dòng</th>
+                    <th>Tên cơ sở được cấp GCN</th>
+                    <th>Trạm KV</th>
+                    <th>Sản phẩm</th>
+                    <th>Ngày hết hạn</th>
+                    <th>Nội dung cần rà soát</th>
+                  </tr>
+                </thead>
+                <tbody id="tblVgAlertBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 5: GIÁ THÀNH SẢN XUẤT & GIÁ BÁN THỊ TRƯỜNG HEO HƠI -->
+          <div id="paneGiaThanh" class="sub-tab-pane d-none">
+            <div class="row g-2 mb-3">
+              <div class="col-6 col-md-3">
+                <div class="p-3 rounded-3 bg-light border h-100">
+                  <div class="small fw-bold text-secondary">🐷 GIÁ HEO GIỐNG BQ</div>
+                  <div class="fs-5 fw-bold text-dark my-1" id="valCostBreed">0 đ/con</div>
+                  <div class="small text-muted" id="subCostBreed"></div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="p-3 rounded-3 bg-light border h-100">
+                  <div class="small fw-bold text-secondary">🌾 GIÁ THỨC ĂN BQ</div>
+                  <div class="fs-5 fw-bold text-dark my-1" id="valCostFeed">0 đ/kg</div>
+                  <div class="small text-muted" id="subCostFeed"></div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="p-3 rounded-3 bg-primary-subtle border border-primary h-100">
+                  <div class="small fw-bold text-primary">🏭 GIÁ THÀNH SẢN XUẤT</div>
+                  <div class="fs-5 fw-bold text-primary my-1" id="valCostProd">0 đ/kg</div>
+                  <div class="small text-dark" id="subCostProd"></div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="p-3 rounded-3 bg-danger-subtle border border-danger h-100">
+                  <div class="small fw-bold text-danger">📉 GIÁ BÁN &amp; LÃI/LỖ</div>
+                  <div class="fs-5 fw-bold text-danger my-1" id="valSellPrice">0 đ/kg</div>
+                  <div class="small text-dark" id="subSellLoss"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-md-6">
+                <h6 class="fw-bold text-primary mb-2">📊 Cơ cấu chi phí sản xuất heo thịt (TRẠI 1)</h6>
+                <div class="table-responsive">
+                  <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 12.8px;">
+                    <thead class="table-light text-center">
+                      <tr><th>Khoản mục chi phí</th><th>Thành tiền (đồng)</th><th>Tỷ trọng</th></tr>
+                    </thead>
+                    <tbody id="tblCostBreakdownBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <h6 class="fw-bold text-success mb-2">🏷️ Bảng giá vật nuôi &amp; thức ăn tuần mới nhất</h6>
+                <div class="table-responsive" style="max-height: 270px; overflow-y: auto;">
+                  <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 12.5px;">
+                    <thead class="table-light text-center">
+                      <tr><th>STT</th><th>Loại sản phẩm</th><th>ĐVT</th><th>Giá (đồng)</th></tr>
+                    </thead>
+                    <tbody id="tblMarketPricesBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border border-primary-subtle">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold text-primary">📝 DỰ THẢO BÁO CÁO PHÂN TÍCH GIÁ THÀNH &amp; GIÁ BÁN HEO HƠI</span>
+                <button type="button" class="btn btn-sm btn-primary fw-bold" onclick="copyCostReportText()">📋 Sao chép nội dung báo cáo</button>
+              </div>
+              <textarea id="txtGeneratedCostReport" class="form-control bg-white" rows="9" style="font-size: 13px; line-height: 1.45;"></textarea>
+            </div>
+          </div>
+
+          <!-- TAB 6: CẬP NHẬT KỲ BÁO CÁO & DỮ LIỆU TRỰC TIẾP TRÊN TẤT CẢ SHEET CHI TIẾT -->
+          <div id="paneCapNhat" class="sub-tab-pane d-none">
+            <div class="p-3 mb-3 rounded-3 bg-primary-subtle border border-primary">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <span class="fw-bold text-primary">🗓️ KỲ BÁO CÁO HIỆN HÀNH (TỰ ĐỘNG CẬP NHẬT LÊN CÁC BẢNG TỔNG HỢP)</span>
+                <span class="badge bg-primary" id="badgeCurrentPeriodInTab">Tuần thứ: 47 (từ ngày 18/11/2026 đến ngày 24/11/2026)</span>
+              </div>
+              <div class="row g-2 align-items-end">
+                <div class="col-4 col-md-2">
+                  <label class="form-label small fw-bold mb-1">Tuần thứ:</label>
+                  <input type="number" id="inpUpdWeekNum" class="form-control form-control-sm fw-bold" value="47"
+                    oninput="this.dataset.userEdited='1'; rebuildPeriodTextFromParts();">
+                </div>
+                <div class="col-4 col-md-2">
+                  <label class="form-label small fw-bold mb-1">Từ ngày:</label>
+                  <input type="text" id="inpUpdFromDate" class="form-control form-control-sm" value="18/11/2026"
+                    oninput="this.dataset.userEdited='1'; rebuildPeriodTextFromParts();">
+                </div>
+                <div class="col-4 col-md-2">
+                  <label class="form-label small fw-bold mb-1">Đến ngày:</label>
+                  <input type="text" id="inpUpdToDate" class="form-control form-control-sm" value="24/11/2026"
+                    oninput="this.dataset.userEdited='1'; rebuildPeriodTextFromParts();">
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label small fw-bold mb-1">Tiêu đề Kỳ báo cáo hiển thị trên Sheet:</label>
+                  <input type="text" id="txtUpdPeriodFull" class="form-control form-control-sm fw-bold text-primary bg-white"
+                    value="Tuần thứ: 47 (từ ngày 18/11/2026 đến ngày 24/11/2026)"
+                    oninput="this.dataset.userEdited='1';">
+                </div>
+                <div class="col-12 col-md-8">
+                  <label class="form-label small fw-bold mb-1">Phạm vi áp dụng:</label>
+                  <select id="selUpdPeriodScope" class="form-select form-select-sm bg-white">
+                    <option value="ALL_FILES" selected>Đồng bộ tất cả các báo cáo (Tổng đàn 3CS, CNC, VietGAHP, Quy mô)</option>
+                    <option value="THONG_KE_3CS_ID">Chỉ tệp Tổng đàn chăn nuôi 3 Cơ sở</option>
+                    <option value="CNC_3CS_ID">Chỉ tệp Chăn nuôi Công nghệ cao (CNC)</option>
+                    <option value="VIETGAHP_ID">Chỉ tệp Chứng nhận VietGAHP</option>
+                    <option value="QUY_MO_ID">Chỉ tệp Phân loại Quy mô trang trại</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-4 d-flex align-items-end">
+                  <button type="button" class="btn btn-primary w-100 fw-bold shadow-sm" style="min-height: 44px;" onclick="submitReportPeriodUpdate()">
+                    🗓️ Cập nhật Kỳ báo cáo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-info py-2 px-3 small mb-3">
+              💡 Chọn <b>Tệp báo cáo</b> và <b>Sheet chi tiết</b> cần cập nhật hàng tuần/tháng (ngoài các sheet <code>GỘP</code>). Dữ liệu hiện có được nạp sẵn; các ô màu vàng (<span class="badge bg-warning text-dark">🔒 Công thức</span>) được khóa tự động để bảo toàn công thức tổng hợp.
+            </div>
+
+            <div class="row g-2 mb-3 align-items-end">
+              <div class="col-12 col-md-4">
+                <label class="form-label fw-bold text-primary small mb-1">1. Chọn Tệp báo cáo:</label>
+                <select id="selUpdFileKey" class="form-select form-select-sm fw-bold border-primary" onchange="onUpdFileKeyChange()">
+                  <option value="THONG_KE_3CS_ID" selected>1. Tổng đàn chăn nuôi 3 Cơ sở (12 sheet)</option>
+                  <option value="CNC_3CS_ID">2. Chăn nuôi Công nghệ cao CNC (12 sheet)</option>
+                  <option value="VIETGAHP_ID">3. Chứng nhận VietGAHP / Hữu cơ (3 sheet)</option>
+                  <option value="QUY_MO_ID">4. Phân loại Quy mô trang trại (2 sheet)</option>
+                  <option value="GIA_THANH_ID">5. Giá thị trường tuần &amp; Giá thành (6 sheet)</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label fw-bold text-primary small mb-1">2. Chọn Sheet chi tiết cần cập nhật:</label>
+                <select id="selUpdSheetName" class="form-select form-select-sm fw-bold border-primary" onchange="loadEditableSheetTable()"></select>
+              </div>
+
+              <div class="col-6 col-md-2">
+                <label class="form-label fw-bold small mb-1">3. Lọc Trạm KV:</label>
+                <select id="selUpdFilterKv" class="form-select form-select-sm" onchange="loadEditableSheetTable()">
+                  <option value="ALL" selected>Tất cả KV</option>
+                  <option value="KV1">KV1</option><option value="KV2">KV2</option><option value="KV3">KV3</option>
+                  <option value="KV4">KV4</option><option value="KV5">KV5</option><option value="KV6">KV6</option>
+                  <option value="KV7">KV7</option><option value="KV8">KV8</option><option value="KV9">KV9</option>
+                </select>
+              </div>
+
+              <div class="col-6 col-md-2">
+                <label class="form-label fw-bold small mb-1">4. Tìm nhanh:</label>
+                <div class="input-group">
+                  <input type="text" id="txtUpdSearchKw" class="form-control" placeholder="Tên trại/xã..." onkeydown="if(event.key==='Enter') loadEditableSheetTable()">
+                  <button type="button" class="btn btn-primary fw-bold px-3" onclick="loadEditableSheetTable()">🔍</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tùy chọn đồng bộ riêng cho VietGAHP -->
+            <div id="boxVietgahpSyncOpt" class="d-none mb-2 p-2 rounded bg-success-subtle border border-success-subtle d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div class="form-check m-0">
+                <input class="form-check-input" type="checkbox" id="chkSyncBothVietgahp" checked>
+                <label class="form-check-label small fw-bold text-success" for="chkSyncBothVietgahp">
+                  🔄 Tự động đồng bộ giữa 2 sheet <code>DANH SÁCH VIETGAHP</code> và <code>Rà soát cập nhật VietGAHP</code>
+                </label>
+              </div>
+            </div>
+
+            <!-- Thanh công cụ bảng dữ liệu -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+              <span id="lblUpdSheetMeta" class="small fw-bold text-secondary">Đang sẵn sàng tải dữ liệu...</span>
+              <div class="d-flex gap-2">
+                <button type="button" id="btnAddNewSheetRow" class="btn btn-sm btn-outline-primary fw-bold d-none" onclick="appendNewEditableRow()">
+                  ➕ Thêm dòng cơ sở mới
+                </button>
+                <button type="button" id="btnSaveDynamicSheet" class="btn btn-sm btn-success fw-bold px-3 shadow-sm" onclick="saveDynamicSheetChanges()">
+                  💾 LƯU THAY ĐỔI LÊN GOOGLE SHEETS
+                </button>
+              </div>
+            </div>
+
+            <!-- Bảng nhập liệu trực tiếp -->
+            <div class="table-responsive border rounded-3" style="max-height: 480px; overflow: auto;">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 12.5px;">
+                <thead id="tblUpdDynamicHead" class="table-primary text-center sticky-top"></thead>
+                <tbody id="tblUpdDynamicBody">
+                  <tr><td class="text-center text-muted py-4">Chọn báo cáo và sheet ở trên để tải số liệu cần cập nhật.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 7: XUẤT BỘ BÁO CÁO THÁNG (5 EXCEL MẪU + 1 FILE WORD) VÀO THƯ MỤC DRIVE -->
+          <div id="paneXuatBaoCaoThang" class="sub-tab-pane d-none">
+            <div class="alert alert-success py-2 px-3 small mb-3">
+              📦 <b>Đóng gói tự động Bộ Báo cáo Tháng:</b> Hệ thống tự động kết xuất <b>05 tệp Excel (<code>.xlsx</code>)</b> giữ nguyên 100% định dạng, công thức và toàn bộ sheet của 05 file mẫu, kèm theo <b>01 tệp Word (<code>.docx</code>)</b> <i>Báo cáo tình hình chăn nuôi tháng</i> chuẩn thể thức <b>Nghị định 30/2020/NĐ-CP</b>, lưu gọn vào một thư mục riêng theo tháng trên Google Drive.
+            </div>
+
+            <div class="p-3 border border-primary rounded-3 bg-light mb-3">
+              <h6 class="fw-bold text-primary mb-2">1. Thiết lập thông tin kỳ báo cáo &amp; Thư mục lưu trữ Google Drive</h6>
+              <div class="row g-2">
+                <div class="col-4 col-md-2">
+                  <label class="form-label small fw-bold mb-1">Tháng báo cáo:</label>
+                  <select id="expMonth" class="form-select form-select-sm fw-bold">
+                    <option value="01">Tháng 01</option><option value="02">Tháng 02</option>
+                    <option value="03">Tháng 03</option><option value="04">Tháng 04</option>
+                    <option value="05">Tháng 05</option><option value="06">Tháng 06</option>
+                    <option value="07">Tháng 07</option><option value="08">Tháng 08</option>
+                    <option value="09">Tháng 09</option><option value="10">Tháng 10</option>
+                    <option value="11" selected>Tháng 11</option><option value="12">Tháng 12</option>
+                  </select>
+                </div>
+                <div class="col-4 col-md-2">
+                  <label class="form-label small fw-bold mb-1">Năm:</label>
+                  <select id="expYear" class="form-select form-select-sm fw-bold">
+                    <option value="2026" selected>2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                    <option value="2029">2029</option>
+                    <option value="2030">2030</option>
+                  </select>
+                </div>
+                <div class="col-4 col-md-3">
+                  <label class="form-label small fw-bold mb-1">Ngày ký báo cáo:</label>
+                  <input type="text" id="expReportDate" class="form-control form-control-sm" value="30/11/2026" placeholder="dd/mm/yyyy">
+                </div>
+                <div class="col-12 col-md-5">
+                  <label class="form-label small fw-bold mb-1">Kính gửi (trên file Word):</label>
+                  <input type="text" id="expRecipient" class="form-control form-control-sm" value="Bà Võ Lâm Chiêu Dương - Phó trưởng Phòng HCTH">
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label small fw-bold mb-1">Chức danh người ký:</label>
+                  <input type="text" id="expSignerTitle" class="form-control form-control-sm" value="PHÓ TRƯỞNG PHÒNG">
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label small fw-bold mb-1">Họ tên người ký (tùy chọn):</label>
+                  <input type="text" id="expSignerName" class="form-control form-control-sm" placeholder="Để trống nếu ký sau">
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label small fw-bold mb-1">Thư mục Google Drive gốc (TK_TONG_DAN_CHAN_NUOI):</label>
+                  <input type="text" id="expRootFolderId" class="form-control form-control-sm"
+                    value="1v2vYsIwxglcZUSf3p_5BwghNjShcppHb"
+                    placeholder="Mặc định lưu vào thư mục gốc TK_TONG_DAN_CHAN_NUOI">
+                </div>
+              </div>
+
+              <hr class="my-2">
+              <div class="small fw-bold text-secondary mb-1">2. Tổng đàn kỳ tháng trước (tùy chọn — nhập để tự tính % tăng/giảm so với tháng trước trong file Word):</div>
+              <div class="row g-2">
+                <div class="col-6 col-md-3">
+                  <label class="form-label small mb-1">Đàn Heo tháng trước:</label>
+                  <input type="number" id="expPrevHeo" class="form-control form-control-sm" placeholder="VD: 1317978">
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label small mb-1">Trâu, Bò tháng trước:</label>
+                  <input type="number" id="expPrevTrauBo" class="form-control form-control-sm" placeholder="VD: 100018">
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label small mb-1">Dê, Cừu tháng trước:</label>
+                  <input type="number" id="expPrevDeCuu" class="form-control form-control-sm" placeholder="VD: 39065">
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label small mb-1">Gia cầm tháng trước:</label>
+                  <input type="number" id="expPrevGiaCam" class="form-control form-control-sm" placeholder="VD: 22172084">
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2 mt-3">
+                <button type="button" class="btn btn-outline-primary fw-bold px-3" onclick="handlePreviewMonthlyWord()">
+                  👁️ Xem trước nội dung Báo cáo Word
+                </button>
+                <button type="button" class="btn btn-success fw-bold px-4 flex-grow-1 shadow-sm" onclick="handleExportMonthlyPackage()">
+                  📦 XUẤT TRỌN BỘ 5 FILE EXCEL + 1 FILE WORD VÀO THƯ MỤC THÁNG
+                </button>
+              </div>
+            </div>
+
+            <!-- Vùng hiển thị kết quả thư mục & danh sách 6 tệp đã xuất -->
+            <div id="boxMonthlyExportResult" class="d-none p-3 mb-3 rounded-3 bg-success-subtle border border-success">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <div class="fw-bold text-success" id="lblMonthlyExportSuccess">✅ Đã xuất bộ báo cáo tháng thành công!</div>
+                <a id="lnkOpenMonthlyDriveFolder" href="#" target="_blank" class="btn btn-sm btn-primary fw-bold shadow-sm">
+                  📂 Mở Thư mục Báo cáo tháng trên Google Drive
+                </a>
+              </div>
+              <div class="table-responsive bg-white rounded border">
+                <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 13px;">
+                  <thead class="table-light text-center">
+                    <tr>
+                      <th style="width:70px;">Loại</th>
+                      <th>Nội dung biểu mẫu</th>
+                      <th>Tên tệp trong thư mục</th>
+                      <th style="width:165px;">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblExportedMonthlyFilesBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Khung xem trước nội dung file Word -->
+            <div id="boxMonthlyWordPreview" class="d-none p-3 rounded-3 bg-white border">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold text-primary">📄 BẢN XEM TRƯỚC BÁO CÁO TÌNH HÌNH CHĂN NUÔI THÁNG (FILE WORD)</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('boxMonthlyWordPreview').classList.add('d-none')">✕ Đóng xem trước</button>
+              </div>
+              <textarea id="txtMonthlyWordPreview" class="form-control bg-light" rows="14" style="font-size: 13px; line-height: 1.5;"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer class="gov-footer">
+  <div class="main-container py-0">
+    <div class="row g-3 align-items-center">
+      <div class="col-md-8">
+        <div class="gov-footer-title">Hệ thống Quản lý Tổng đàn &amp; Thống kê Chăn nuôi</div>
+        <div class="gov-footer-sub">Phòng Quản lý chăn nuôi — Chi cục Chăn nuôi và Thú y TP.HCM</div>
+        <div>📍 <b>Địa chỉ:</b> 151 Lý Thường Kiệt, Phường Minh Phụng, Thành phố Hồ Chí Minh</div>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <div class="badge bg-warning text-dark px-3 py-2 fw-bold">CỔNG TÁC NGHIỆP QLCN</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>window.ACTIVE_PM_APP = "TONG_DAN";</script>
+<script src="./js/config.js"></script>
+<script src="./js/api-bridge.js"></script>
+<script>
+  const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
+  let PORTAL_USER = null;
+  let PORTAL_BUNDLE = null;
+  let SHEETS_CATALOG_CACHE = null;
+  let CURRENT_SHEET_META = null;
+  let DIRTY_CELLS_MAP = {};
+
+  function fmtNum(n) {
+    if (n === null || n === undefined || isNaN(n)) return "0";
+    return Number(n).toLocaleString("vi-VN");
+  }
+
+  function showPortalLoading(msg) {
+    const el = document.getElementById("loadingOverlay");
+    const txt = document.getElementById("loadingText");
+    if (txt) txt.innerText = msg || "Đang tổng hợp dữ liệu từ 5 tệp Google Sheets...";
+    if (el) el.style.display = "flex";
+  }
+
+  function hidePortalLoading() {
+    const el = document.getElementById("loadingOverlay");
+    if (el) el.style.display = "none";
+  }
+
+  function isCityWideUnitLocal_(stCode) {
+    const s = String(stCode || "").trim().toUpperCase();
+    return (s === "" || s === "ALL" || s === "QLCN");
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+    const now = new Date();
+    const dStr = days[now.getDay()] + ", ngày " +
+      String(now.getDate()).padStart(2, "0") + "/" +
+      String(now.getMonth() + 1).padStart(2, "0") + "/" +
+      now.getFullYear();
+    const elDate = document.getElementById("govCurrentDate");
+    if (elDate) elDate.innerText = dStr + " | Chi cục Chăn nuôi và Thú y TP.HCM";
+
+    // Đồng bộ phiên đăng nhập dùng chung trên toàn bộ GitHub Pages (PMQuanLy)
+    let savedUser = null;
+    try {
+      const globalKey = (typeof PM_HUB_CONFIG !== "undefined" && PM_HUB_CONFIG.sessionKey) ? PM_HUB_CONFIG.sessionKey : "QLCN_GLOBAL_SESSION_V1";
+      const rawGlobal = localStorage.getItem(globalKey);
+      const rawLocal = localStorage.getItem("CCCNTY_PORTAL2_USER");
+      if (rawGlobal) savedUser = JSON.parse(rawGlobal);
+      else if (rawLocal) savedUser = JSON.parse(rawLocal);
+    } catch (e) {}
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const ssoParam = (urlParams.get("ssoUser") || "").trim();
+
+    if (ssoParam) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success && res.user) applyPortalUser(res.user);
+          loadPortalData();
+        })
+        .withFailureHandler(function() { loadPortalData(); })
+        .loginPortalUser(ssoParam, "", true);
+    } else {
+      if (savedUser && savedUser.username && savedUser.accountType !== "FACILITY") {
+        applyPortalUser(savedUser);
+      }
+      loadPortalData();
+    }
+  });
+
+  function applyPortalUser(user) {
+    PORTAL_USER = user;
+    try {
+      const globalKey = (typeof PM_HUB_CONFIG !== "undefined" && PM_HUB_CONFIG.sessionKey) ? PM_HUB_CONFIG.sessionKey : "QLCN_GLOBAL_SESSION_V1";
+      localStorage.setItem(globalKey, JSON.stringify(user));
+      localStorage.setItem("CCCNTY_PORTAL2_USER", JSON.stringify(user));
+    } catch (e) {}
+
+    const loginBar = document.getElementById("portalLoginBar");
+    if (loginBar) loginBar.classList.add("d-none");
+
+    const badgeArea = document.getElementById("userBadgeArea");
+    const badgeSt = document.getElementById("badgeStation");
+    if (badgeArea) badgeArea.classList.remove("d-none");
+    if (badgeSt) badgeSt.innerText = "🏢 " + user.stationCode + " - " + user.fullName;
+
+    const sideBox = document.getElementById("sidebarUserStatusBox");
+    const sideBadge = document.getElementById("sidebarBadgeStation");
+    if (sideBox) sideBox.classList.remove("d-none");
+    if (sideBadge) sideBadge.innerText = "🏢 " + user.stationCode + " - " + user.fullName;
+
+    const selFilter = document.getElementById("filterStationPortal");
+    const selUpdKv = document.getElementById("selUpdFilterKv");
+    if (!isCityWideUnitLocal_(user.stationCode)) {
+      if (selFilter) selFilter.value = user.stationCode;
+      if (selUpdKv) {
+        selUpdKv.value = user.stationCode;
+        selUpdKv.disabled = true;
+      }
+    } else if (selUpdKv) {
+      selUpdKv.disabled = false;
+    }
+  }
+
+  function handlePortalLogin() {
+    const u = document.getElementById("pLoginUser").value.trim();
+    const p = document.getElementById("pLoginPass").value.trim();
+    if (!u || !p) { alert("Vui lòng nhập tài khoản và mật khẩu!"); return; }
+    showPortalLoading("Đang xác thực tài khoản...");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hidePortalLoading();
+        if (!res || !res.success) { alert(res ? res.message : "Đăng nhập thất bại!"); return; }
+        applyPortalUser(res.user);
+        loadPortalData();
+      })
+      .withFailureHandler(function(err) { hidePortalLoading(); alert("Lỗi: " + err.message); })
+      .loginPortalUser(u, p, false);
+  }
+
+  function logoutPortal() {
+    PORTAL_USER = null;
+    try {
+      const globalKey = (typeof PM_HUB_CONFIG !== "undefined" && PM_HUB_CONFIG.sessionKey) ? PM_HUB_CONFIG.sessionKey : "QLCN_GLOBAL_SESSION_V1";
+      localStorage.removeItem(globalKey);
+      localStorage.removeItem("CCCNTY_PORTAL2_USER");
+    } catch (e) {}
+
+    const badgeArea = document.getElementById("userBadgeArea");
+    if (badgeArea) badgeArea.classList.add("d-none");
+
+    const loginBar = document.getElementById("portalLoginBar");
+    if (loginBar) loginBar.classList.remove("d-none");
+
+    const sideBox = document.getElementById("sidebarUserStatusBox");
+    if (sideBox) sideBox.classList.add("d-none");
+
+    const selFilter = document.getElementById("filterStationPortal");
+    if (selFilter) selFilter.value = "ALL";
+    const selUpdKv = document.getElementById("selUpdFilterKv");
+    if (selUpdKv) {
+      selUpdKv.value = "ALL";
+      selUpdKv.disabled = false;
+    }
+    loadPortalData();
+  }
+
+  function openExternalDvvnTab(el) {
+    document.querySelectorAll(".portal-left-sidebar .portal-nav-item").forEach(function(item) {
+      item.classList.remove("active");
+    });
+    if (el) el.classList.add("active");
+
+    const mainWrap = document.getElementById("tongDanMainWrapper");
+    const dvvnPane = document.getElementById("paneTinhDvvn");
+
+    if (mainWrap) mainWrap.classList.add("d-none");
+    if (dvvnPane) dvvnPane.classList.remove("d-none");
+
+    const frame = document.getElementById("iframeTinhDvvn");
+    if (frame && (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank")) {
+      frame.setAttribute("src", TINH_DVVN_URL);
+    }
+  }
+
+  function returnToTongDanTab(el) {
+    document.querySelectorAll(".portal-left-sidebar .portal-nav-item").forEach(function(item) {
+      item.classList.remove("active");
+    });
+    if (el) el.classList.add("active");
+
+    const mainWrap = document.getElementById("tongDanMainWrapper");
+    const dvvnPane = document.getElementById("paneTinhDvvn");
+
+    if (dvvnPane) dvvnPane.classList.add("d-none");
+    if (mainWrap) mainWrap.classList.remove("d-none");
+  }
+
+  function reloadDvvnFrame() {
+    const frame = document.getElementById("iframeTinhDvvn");
+    if (frame) {
+      frame.setAttribute("src", TINH_DVVN_URL + (TINH_DVVN_URL.indexOf("?") === -1 ? "?t=" : "&t=") + Date.now());
+    }
+  }
+
+  function switchSubTab(tabId, btnEl) {
+    returnToTongDanTab(document.getElementById("navTabTongDan"));
+    document.querySelectorAll("#subPortalTabs .nav-link").forEach(function(b) {
+      b.classList.remove("active");
+    });
+    if (btnEl) btnEl.classList.add("active");
+    document.querySelectorAll(".sub-tab-pane").forEach(function(p) {
+      p.classList.add("d-none");
+    });
+    const target = document.getElementById(tabId);
+    if (target) target.classList.remove("d-none");
+  }
+
+  function loadPortalData() {
+    const st = document.getElementById("filterStationPortal") ? document.getElementById("filterStationPortal").value : "ALL";
+    showPortalLoading("Đang đồng bộ số liệu từ 5 tệp Google Sheets...");
+    google.script.run
+      .withSuccessHandler(function(bundle) {
+        hidePortalLoading();
+        PORTAL_BUNDLE = bundle;
+        renderPortalBundle(bundle);
+        syncPeriodEditorFromBundle();
+        initEditableSheetsCatalog();
+      })
+      .withFailureHandler(function(err) {
+        hidePortalLoading();
+        alert("Lỗi tải dữ liệu tổng hợp: " + err.message);
+      })
+      .getConsolidatedPortalBundle(st);
+  }
+
+  function renderPortalBundle(b) {
+    if (!b) return;
+    document.getElementById("lblPeriodInfo").innerText = b.periodLabel || "Báo cáo thống kê định kỳ";
+    document.getElementById("lblLastSync").innerText = "Cập nhật: " + (b.updatedAt || "");
+
+    const errBox = document.getElementById("portalErrorAlert");
+    if (b.errors && b.errors.length > 0) {
+      errBox.innerHTML = "⚠️ <b>Lưu ý cấu hình ID tệp Google Sheets:</b><br>" + b.errors.join("<br>");
+      errBox.classList.remove("d-none");
+    } else {
+      errBox.classList.add("d-none");
+    }
+
+    if (b.herdSummary) {
+      const h = b.herdSummary;
+      document.getElementById("valHeoTotal").innerText = fmtNum(h.heo.total);
+      document.getElementById("subHeoDetail").innerText = fmtNum(h.heo.farms) + " cơ sở | Thịt: " + fmtNum(h.heo.heoThit) + " • Nái SS: " + fmtNum(h.heo.naiSinhSan);
+
+      document.getElementById("valTrauBoTotal").innerText = fmtNum(h.trauBo.total);
+      document.getElementById("subTrauBoDetail").innerText = fmtNum(h.trauBo.farms) + " cơ sở | Trâu: " + fmtNum(h.trauBo.trau) + " • Bò: " + fmtNum(h.trauBo.boTotal) + " (Bò sữa cái: " + fmtNum(h.trauBo.boSuaCai) + ")";
+
+      document.getElementById("valDeCuuTotal").innerText = fmtNum(h.deCuu.total);
+      document.getElementById("subDeCuuDetail").innerText = fmtNum(h.deCuu.farms) + " cơ sở | Dê: " + fmtNum(h.deCuu.de) + " • Cừu: " + fmtNum(h.deCuu.cuu);
+
+      document.getElementById("valGiaCamTotal").innerText = fmtNum(h.giaCam.total);
+      document.getElementById("subGiaCamDetail").innerText = fmtNum(h.giaCam.farms) + " cơ sở | Gà: " + fmtNum(h.giaCam.ga) + " • Vịt: " + fmtNum(h.giaCam.vit);
+
+      document.getElementById("valChoMeoTotal").innerText = fmtNum(h.choMeo.total);
+      document.getElementById("subChoMeoDetail").innerText = fmtNum(h.choMeo.farms) + " hộ | Chó: " + fmtNum(h.choMeo.cho) + " • Mèo: " + fmtNum(h.choMeo.meo);
+
+      document.getElementById("valChimYenTotal").innerText = fmtNum(h.chimYen.houses) + " nhà";
+      document.getElementById("subChimYenDetail").innerText = fmtNum(h.chimYen.owners) + " chủ nhà yến • Sản lượng: " + fmtNum(h.chimYen.yieldKg) + " kg";
+
+      if (h.dvKhac) {
+        const dv = h.dvKhac;
+        const elDvCard = document.getElementById("valDvKhacSummary");
+        const elDvSub = document.getElementById("subDvKhacSummary");
+        if (elDvCard) {
+          elDvCard.innerText = "Thỏ: " + fmtNum(dv.tho) + " con • Ong mật & Ong dú: " + fmtNum(dv.ongMat + dv.ongDu) + " đàn";
+        }
+        if (elDvSub) {
+          elDvSub.innerText = "Hươu sao: " + fmtNum(dv.huouSao) + " con • Ngựa: " + fmtNum(dv.ngua) + " con • Khỉ: " + fmtNum(dv.khi) + " con • Chồn: " + fmtNum(dv.chon) + " con • Vẹt: " + fmtNum(dv.vet) + " con";
+        }
+
+        const lblDvDate = document.getElementById("lblDvKhacDate");
+        if (lblDvDate) lblDvDate.innerText = dv.dateLabel || "";
+
+        const tbDvSp = document.getElementById("tblDvKhacSpeciesBody");
+        if (tbDvSp && dv.speciesList) {
+          tbDvSp.innerHTML = dv.speciesList.map(function(sp, idx) {
+            const diff = sp.prevHerd > 0 ? (sp.totalHerd - sp.prevHerd) : null;
+            const diffStr = diff === null
+              ? '<span class="text-muted">—</span>'
+              : (diff > 0 ? '<span class="text-success fw-bold">+' + fmtNum(diff) + '</span>' : (diff < 0 ? '<span class="text-danger fw-bold">' + fmtNum(diff) + '</span>' : '0'));
+            return '<tr>' +
+              '<td class="text-center">' + (idx + 1) + '</td>' +
+              '<td class="fw-bold text-primary">' + sp.name + '</td>' +
+              '<td class="text-center">' + sp.unit + '</td>' +
+              '<td class="text-end">' + fmtNum(sp.hoFarms) + '</td>' +
+              '<td class="text-end">' + fmtNum(sp.hoHerd) + '</td>' +
+              '<td class="text-end">' + fmtNum(sp.dnFarms) + '</td>' +
+              '<td class="text-end">' + fmtNum(sp.dnHerd) + '</td>' +
+              '<td class="text-end fw-bold bg-light">' + fmtNum(sp.totalFarms) + '</td>' +
+              '<td class="text-end fw-bold text-primary bg-light">' + fmtNum(sp.totalHerd) + '</td>' +
+              '<td class="text-end">' + (sp.prevHerd > 0 ? fmtNum(sp.prevHerd) : '—') + '</td>' +
+              '<td class="text-end">' + diffStr + '</td>' +
+              '</tr>';
+          }).join("");
+        }
+
+        const tbDvSt = document.getElementById("tblDvKhacStationBody");
+        if (tbDvSt && dv.byStation) {
+          tbDvSt.innerHTML = dv.byStation.map(function(st) {
+            const isDone = st.progress.toLowerCase().indexOf("xong") !== -1;
+            const badge = isDone ? '<span class="badge bg-success">✅ Xong</span>' : '<span class="badge bg-warning text-dark">⏳ ' + st.progress + '</span>';
+            return '<tr>' +
+              '<td class="text-center fw-bold text-primary">' + st.stationCode + '</td>' +
+              '<td>' + st.stationName + '</td>' +
+              '<td class="text-end">' + fmtNum(st.huouSao) + '</td>' +
+              '<td class="text-end">' + fmtNum(st.ngua) + '</td>' +
+              '<td class="text-end">' + fmtNum(st.tho) + '</td>' +
+              '<td class="text-end">' + fmtNum(st.khi) + '</td>' +
+              '<td class="text-end">' + fmtNum(st.vet) + '</td>' +
+              '<td class="text-end">' + fmtNum(st.ongMat) + '</td>' +
+              '<td class="text-end">' + fmtNum(st.ongDu) + '</td>' +
+              '<td class="text-end">' + fmtNum(st.ruoiLinhDen) + '</td>' +
+              '<td class="text-end">' + fmtNum(st.chon) + '</td>' +
+              '<td class="text-center">' + badge + '</td>' +
+              '</tr>';
+          }).join("");
+        }
+      }
+    }
+
+    const tbSt = document.getElementById("tblStationHerdBody");
+    if (tbSt) {
+      if (!b.stationBreakdown || b.stationBreakdown.length === 0) {
+        tbSt.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">Chưa có dữ liệu.</td></tr>';
+      } else {
+        tbSt.innerHTML = b.stationBreakdown.map(function(st) {
+          const isDone = st.progress.toLowerCase().indexOf("xong") !== -1;
+          const badge = isDone ? '<span class="badge bg-success">✅ Xong</span>' : '<span class="badge bg-warning text-dark">⏳ ' + st.progress + '</span>';
+          return '<tr>' +
+            '<td class="text-center fw-bold text-primary">' + st.stationCode + '</td>' +
+            '<td class="text-center"><span class="badge bg-secondary-subtle text-dark border">' + st.cs + '</span></td>' +
+            '<td>' + st.stationName + '</td>' +
+            '<td class="text-end">' + fmtNum(st.heoHo) + '</td>' +
+            '<td class="text-end">' + fmtNum(st.heoDn) + '</td>' +
+            '<td class="text-end fw-bold text-primary">' + fmtNum(st.heoTotal) + '</td>' +
+            '<td class="text-end">' + fmtNum(st.trauBoTotal) + '</td>' +
+            '<td class="text-end">' + fmtNum(st.giaCamTotal) + '</td>' +
+            '<td class="text-center">' + badge + '</td>' +
+            '</tr>';
+        }).join("");
+      }
+    }
+
+    const tbQm = document.getElementById("tblScaleBody");
+    if (tbQm && b.scaleSummary) {
+      tbQm.innerHTML = b.scaleSummary.map(function(r) {
+        return '<tr>' +
+          '<td class="fw-bold">' + r.species + '</td>' +
+          '<td class="text-end">' + fmtNum(r.nongHoFarms) + '</td>' +
+          '<td class="text-end">' + fmtNum(r.nongHoHerd) + '</td>' +
+          '<td class="text-end">' + fmtNum(r.nhoFarms) + '</td>' +
+          '<td class="text-end">' + fmtNum(r.nhoHerd) + '</td>' +
+          '<td class="text-end">' + fmtNum(r.vuaFarms) + '</td>' +
+          '<td class="text-end">' + fmtNum(r.vuaHerd) + '</td>' +
+          '<td class="text-end">' + fmtNum(r.lonFarms) + '</td>' +
+          '<td class="text-end">' + fmtNum(r.lonHerd) + '</td>' +
+          '<td class="text-end fw-bold bg-light">' + fmtNum(r.totalFarms) + '</td>' +
+          '<td class="text-end fw-bold text-primary bg-light">' + fmtNum(r.totalHerd) + '</td>' +
+          '</tr>';
+      }).join("");
+    }
+
+    if (b.cncSummary) {
+      const c = b.cncSummary;
+      document.getElementById("valCncHeo").innerText = fmtNum(c.heo.farms) + " CS • " + fmtNum(c.heo.herd) + " con";
+      document.getElementById("subCncHeo").innerText = "Chiếm " + c.heo.pctOfCityHerd + "% tổng đàn heo TP (Cùng kỳ 2025: " + fmtNum(c.heo.samePeriodFarms) + " CS)";
+
+      document.getElementById("valCncBo").innerText = fmtNum(c.bo.farms) + " CS • " + fmtNum(c.bo.herd) + " con";
+      document.getElementById("subCncBo").innerText = "Chiếm " + c.bo.pctOfCityHerd + "% tổng đàn bò TP (Cùng kỳ 2025: " + fmtNum(c.bo.samePeriodFarms) + " CS)";
+
+      document.getElementById("valCncGc").innerText = fmtNum(c.giaCam.farms) + " CS • " + fmtNum(c.giaCam.herd) + " con";
+      document.getElementById("subCncGc").innerText = "Chiếm " + c.giaCam.pctOfCityHerd + "% tổng đàn gia cầm TP (Cùng kỳ 2025: " + fmtNum(c.giaCam.samePeriodFarms) + " CS)";
+
+      const tbCnc = document.getElementById("tblCncStationBody");
+      if (tbCnc && c.byStation) {
+        tbCnc.innerHTML = c.byStation.map(function(st) {
+          return '<tr>' +
+            '<td class="text-center fw-bold text-primary">' + st.stationCode + '</td>' +
+            '<td class="text-end">' + fmtNum(st.heoFarms) + '</td>' +
+            '<td class="text-end fw-semibold">' + fmtNum(st.heoHerd) + '</td>' +
+            '<td class="text-end">' + fmtNum(st.boFarms) + '</td>' +
+            '<td class="text-end fw-semibold">' + fmtNum(st.boHerd) + '</td>' +
+            '<td class="text-end">' + fmtNum(st.gcFarms) + '</td>' +
+            '<td class="text-end fw-semibold">' + fmtNum(st.gcHerd) + '</td>' +
+            '</tr>';
+        }).join("");
+      }
+    }
+
+    if (b.vietgahpSummary) {
+      const v = b.vietgahpSummary;
+      document.getElementById("valVgValid").innerText = fmtNum(v.totalValid) + " cơ sở";
+      document.getElementById("subVgValid").innerText = "Heo: " + v.validHeo + " CS • Gia cầm: " + v.validGc + " CS • Bò: " + v.validBo + " CS";
+
+      document.getElementById("valVgHerd").innerText = fmtNum(v.totalValidHerd) + " con";
+      document.getElementById("subVgHerd").innerText = "Heo: " + fmtNum(v.validHeoHerd) + " con • Gia cầm: " + fmtNum(v.validGcHerd) + " con";
+
+      document.getElementById("valVgAlert").innerText = v.validMissingHerd + " thiếu đàn / " + v.expiringSoonCount + " sắp hết hạn";
+      document.getElementById("subVgAlert").innerText = "Đã hết hạn GCN: " + v.expiredCount + " cơ sở";
+
+      const tbVg = document.getElementById("tblVgAlertBody");
+      if (tbVg) {
+        if (!v.alertList || v.alertList.length === 0) {
+          tbVg.innerHTML = '<tr><td colspan="6" class="text-center text-success py-3">✅ Tất cả cơ sở VietGAHP còn hạn đều đã cập nhật đầy đủ tổng đàn!</td></tr>';
+        } else {
+          tbVg.innerHTML = v.alertList.map(function(it) {
+            return '<tr>' +
+              '<td class="text-center">' + it.rowNum + '</td>' +
+              '<td class="fw-semibold">' + it.name + '</td>' +
+              '<td class="text-center">' + it.station + '</td>' +
+              '<td>' + it.product + '</td>' +
+              '<td class="text-center">' + it.expDateStr + '</td>' +
+              '<td><span class="badge bg-warning text-dark">' + it.issue + '</span></td>' +
+              '</tr>';
+          }).join("");
+        }
+      }
+    }
+
+    if (b.costMarketSummary) {
+      const m = b.costMarketSummary;
+      const diffCost = m.costPerKg - m.prevCostPerKg;
+      const diffLow = m.sellLow - m.prevSellLow;
+      const diffHigh = m.sellHigh - m.prevSellHigh;
+
+      document.getElementById("valCostBreed").innerText = fmtNum(m.breedAvg) + " đ/con";
+      document.getElementById("subCostBreed").innerText = "Dao động: " + fmtNum(m.breedMin) + " – " + fmtNum(m.breedMax) + " đ/con";
+
+      document.getElementById("valCostFeed").innerText = fmtNum(m.feedAvg) + " đ/kg";
+      document.getElementById("subCostFeed").innerText = "Kỳ trước: " + fmtNum(m.prevFeedAvg) + " đ/kg";
+
+      document.getElementById("valCostProd").innerText = fmtNum(m.costPerKg) + " đ/kg";
+      document.getElementById("subCostProd").innerText = "So với tháng trước (" + fmtNum(m.prevCostPerKg) + " đ/kg): " + (diffCost >= 0 ? "+" : "") + fmtNum(diffCost) + " đ/kg";
+
+      document.getElementById("valSellPrice").innerText = fmtNum(m.sellLow) + " – " + fmtNum(m.sellHigh) + " đ/kg";
+      document.getElementById("subSellLoss").innerText = "Lỗ: " + fmtNum(Math.abs(m.lossAtHigh)) + " – " + fmtNum(Math.abs(m.lossAtLow)) + " đ/kg";
+
+      const tbCost = document.getElementById("tblCostBreakdownBody");
+      if (tbCost && m.breakdown) {
+        tbCost.innerHTML = m.breakdown.map(function(r) {
+          return '<tr>' +
+            '<td>' + r.item + '</td>' +
+            '<td class="text-end fw-semibold">' + fmtNum(r.amount) + '</td>' +
+            '<td class="text-center">' + r.pct + '%</td>' +
+            '</tr>';
+        }).join("") +
+          '<tr class="table-primary fw-bold">' +
+          '<td>Tổng chi phí đàn</td>' +
+          '<td class="text-end">' + fmtNum(m.totalCost) + '</td>' +
+          '<td class="text-center">100%</td>' +
+          '</tr>';
+      }
+
+      const tbMkt = document.getElementById("tblMarketPricesBody");
+      if (tbMkt && m.marketItems) {
+        tbMkt.innerHTML = m.marketItems.map(function(it) {
+          return '<tr>' +
+            '<td class="text-center">' + it.stt + '</td>' +
+            '<td>' + it.product + '</td>' +
+            '<td class="text-center">' + it.unit + '</td>' +
+            '<td class="text-end fw-semibold">' + it.price + '</td>' +
+            '</tr>';
+        }).join("");
+      }
+
+      const reportDraft = [
+        "1. Tổng quan",
+        "Trong kỳ báo cáo, giá con giống bình quân đạt " + fmtNum(m.breedAvg) + " đồng/con và giá thức ăn chăn nuôi bình quân đạt " + fmtNum(m.feedAvg) + " đồng/kg, trong khi giá thành sản xuất heo hơi đạt " + fmtNum(m.costPerKg) + " đồng/kg (" + (diffCost >= 0 ? "tăng" : "giảm") + " " + fmtNum(Math.abs(diffCost)) + " đồng/kg so với mức " + fmtNum(m.prevCostPerKg) + " đồng/kg của tháng trước). Giá bán heo hơi trên thị trường đạt " + fmtNum(m.sellLow) + " – " + fmtNum(m.sellHigh) + " đồng/kg (" + (diffLow >= 0 ? "tăng" : "giảm") + " " + fmtNum(Math.abs(diffLow)) + " – " + fmtNum(Math.abs(diffHigh)) + " đồng/kg so với tháng trước). Tuy nhiên, giá bán vẫn thấp hơn nhiều so với giá thành sản xuất nên người chăn nuôi tiếp tục thua lỗ.",
+        "2. Phân tích chi tiết",
+        "- Chi phí sản xuất (Đầu vào): Giá con giống dao động từ " + fmtNum(m.breedMin) + " – " + fmtNum(m.breedMax) + " đồng/con, bình quân đạt " + fmtNum(m.breedAvg) + " đồng/con. Giá thức ăn chăn nuôi bình quân đạt " + fmtNum(m.feedAvg) + " đồng/kg. Giá thành sản xuất đạt " + fmtNum(m.costPerKg) + " đồng/kg.",
+        "- Giá bán thị trường (Đầu ra): Giá bán thấp nhất đạt " + fmtNum(m.sellLow) + " đồng/kg (so với mức " + fmtNum(m.prevSellLow) + " đồng/kg tháng trước); giá bán cao nhất đạt " + fmtNum(m.sellHigh) + " đồng/kg (so với mức " + fmtNum(m.prevSellHigh) + " đồng/kg tháng trước).",
+        "- Hiệu quả kinh tế (Lãi/Lỗ): Căn cứ giá thành sản xuất bình quân " + fmtNum(m.costPerKg) + " đồng/kg, tại mức giá bán thấp (" + fmtNum(m.sellLow) + " đồng/kg) người chăn nuôi " + (m.lossAtLow < 0 ? "lỗ " + fmtNum(Math.abs(m.lossAtLow)) : "lãi " + fmtNum(m.lossAtLow)) + " đồng/kg; tại mức giá bán cao (" + fmtNum(m.sellHigh) + " đồng/kg) " + (m.lossAtHigh < 0 ? "lỗ " + fmtNum(Math.abs(m.lossAtHigh)) : "lãi " + fmtNum(m.lossAtHigh)) + " đồng/kg."
+      ].join("\n");
+
+      const txtRep = document.getElementById("txtGeneratedCostReport");
+      if (txtRep) txtRep.value = reportDraft;
+    }
+  }
+
+  function copyCostReportText() {
+    const el = document.getElementById("txtGeneratedCostReport");
+    if (!el) return;
+    el.select();
+    document.execCommand("copy");
+    alert("✅ Đã sao chép nội dung Báo cáo phân tích giá thành & giá bán heo hơi vào bộ nhớ tạm!");
+  }
+
+  // ============================================================================
+  // TAB 6: QUẢN LÝ KỲ BÁO CÁO & CẬP NHẬT TRỰC TIẾP TẤT CẢ SHEET CHI TIẾT
+  // ============================================================================
+  function onOpenUpdateTab() {
+    syncPeriodEditorFromBundle();
+    initEditableSheetsCatalog();
+  }
+
+  function syncPeriodEditorFromBundle() {
+    const rawPeriod = (PORTAL_BUNDLE && PORTAL_BUNDLE.periodLabel)
+      ? String(PORTAL_BUNDLE.periodLabel).trim()
+      : "Tuần thứ: 47 (từ ngày 18/11/2026 đến ngày 24/11/2026)";
+
+    const badge = document.getElementById("badgeCurrentPeriodInTab");
+    if (badge) badge.innerText = rawPeriod;
+
+    const txtFull = document.getElementById("txtUpdPeriodFull");
+    if (txtFull && !txtFull.dataset.userEdited) {
+      txtFull.value = rawPeriod;
+    }
+
+    const reWeek = new RegExp("Tuần\\s*(?:thứ)?\\s*:?\\s*(\\d+)", "i");
+    const reDates = new RegExp("(\\d{1,2}\\/\\d{1,2}\\/\\d{4})", "g");
+    const mWeek = rawPeriod.match(reWeek);
+    const mDates = rawPeriod.match(reDates);
+
+    const inpWeek = document.getElementById("inpUpdWeekNum");
+    const inpFrom = document.getElementById("inpUpdFromDate");
+    const inpTo = document.getElementById("inpUpdToDate");
+
+    if (inpWeek && mWeek && !inpWeek.dataset.userEdited) inpWeek.value = mWeek[1];
+    if (inpFrom && mDates && mDates.length >= 1 && !inpFrom.dataset.userEdited) inpFrom.value = mDates[0];
+    if (inpTo && mDates && mDates.length >= 2 && !inpTo.dataset.userEdited) inpTo.value = mDates[1];
+  }
+
+  function rebuildPeriodTextFromParts() {
+    const w = (document.getElementById("inpUpdWeekNum").value || "").trim();
+    const f = (document.getElementById("inpUpdFromDate").value || "").trim();
+    const t = (document.getElementById("inpUpdToDate").value || "").trim();
+    const txtFull = document.getElementById("txtUpdPeriodFull");
+    if (!txtFull) return;
+
+    if (w && f && t) {
+      txtFull.value = "Tuần thứ: " + w + " (từ ngày " + f + " đến ngày " + t + ")";
+    } else if (w) {
+      txtFull.value = "Tuần thứ: " + w;
+    }
+    const badge = document.getElementById("badgeCurrentPeriodInTab");
+    if (badge) badge.innerText = txtFull.value;
+  }
+
+  function submitReportPeriodUpdate() {
+    if (!PORTAL_USER) {
+      alert("🔒 Vui lòng đăng nhập bằng tài khoản Cán bộ Phòng QLCN / Trạm KV hoặc Admin trước khi cập nhật Kỳ báo cáo!");
+      return;
+    }
+    const periodText = document.getElementById("txtUpdPeriodFull").value.trim();
+    const weekNum = document.getElementById("inpUpdWeekNum").value.trim();
+    const fromDate = document.getElementById("inpUpdFromDate").value.trim();
+    const toDate = document.getElementById("inpUpdToDate").value.trim();
+    const scope = document.getElementById("selUpdPeriodScope").value;
+
+    if (!periodText) {
+      alert("Vui lòng nhập nội dung Kỳ báo cáo (VD: Tuần thứ: 47 (từ ngày 18/11/2026 đến ngày 24/11/2026))!");
+      return;
+    }
+
+    showPortalLoading("Đang cập nhật Kỳ báo cáo lên Google Sheets...");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hidePortalLoading();
+        alert(res.message);
+        if (res.success) {
+          if (PORTAL_BUNDLE) PORTAL_BUNDLE.periodLabel = res.periodLabel || periodText;
+          const lblTop = document.getElementById("lblPeriodInfo");
+          if (lblTop) lblTop.innerText = res.periodLabel || periodText;
+          const badge = document.getElementById("badgeCurrentPeriodInTab");
+          if (badge) badge.innerText = res.periodLabel || periodText;
+          loadEditableSheetTable();
+        }
+      })
+      .withFailureHandler(function(err) {
+        hidePortalLoading();
+        alert("Lỗi cập nhật Kỳ báo cáo: " + err.message);
+      })
+      .updateReportPeriodAcrossFiles({
+        user: PORTAL_USER,
+        periodText: periodText,
+        weekNum: weekNum,
+        fromDate: fromDate,
+        toDate: toDate,
+        scope: scope
+      });
+  }
+
+  function initEditableSheetsCatalog() {
+    if (SHEETS_CATALOG_CACHE) {
+      if (!document.getElementById("selUpdSheetName").options.length) {
+        onUpdFileKeyChange();
+      }
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function(cat) {
+        SHEETS_CATALOG_CACHE = cat || {};
+        onUpdFileKeyChange();
+      })
+      .getEditableSheetsCatalog();
+  }
+
+  function onUpdFileKeyChange() {
+    const fileKey = document.getElementById("selUpdFileKey").value;
+    const selSheet = document.getElementById("selUpdSheetName");
+    const boxVg = document.getElementById("boxVietgahpSyncOpt");
+    if (boxVg) {
+      if (fileKey === "VIETGAHP_ID") boxVg.classList.remove("d-none");
+      else boxVg.classList.add("d-none");
+    }
+
+    const items = (SHEETS_CATALOG_CACHE && SHEETS_CATALOG_CACHE[fileKey]) ? SHEETS_CATALOG_CACHE[fileKey] : [];
+    selSheet.innerHTML = items.map(function(it) {
+      return '<option value="' + it.sheet + '">' + it.label + '</option>';
+    }).join("");
+
+    if (PORTAL_USER && !isCityWideUnitLocal_(PORTAL_USER.stationCode)) {
+      const selKv = document.getElementById("selUpdFilterKv");
+      if (selKv) {
+        selKv.value = PORTAL_USER.stationCode;
+        selKv.disabled = true;
+      }
+    }
+    loadEditableSheetTable();
+  }
+
+  function loadEditableSheetTable() {
+    const fileKey = document.getElementById("selUpdFileKey").value;
+    const sheetName = document.getElementById("selUpdSheetName").value;
+    if (!sheetName) return;
+
+    const kv = document.getElementById("selUpdFilterKv").value;
+    const kw = document.getElementById("txtUpdSearchKw").value.trim();
+    DIRTY_CELLS_MAP = {};
+
+    document.getElementById("lblUpdSheetMeta").innerText = "⏳ Đang tải dữ liệu sheet '" + sheetName + "'...";
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.success) {
+          document.getElementById("lblUpdSheetMeta").innerText = "⚠️ " + (res ? res.message : "Lỗi tải sheet");
+          return;
+        }
+        CURRENT_SHEET_META = res;
+        renderEditableSheetTable(res);
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById("lblUpdSheetMeta").innerText = "⚠️ Lỗi: " + err.message;
+      })
+      .getEditableSheetGrid(fileKey, sheetName, kv, kw);
+  }
+
+  function renderEditableSheetTable(res) {
+    const periodNote = res.sheetPeriod ? (" • Kỳ trên sheet: [" + res.sheetPeriod + "]") : "";
+    document.getElementById("lblUpdSheetMeta").innerText =
+      "Sheet: [" + res.sheetName + "] • Hiển thị " + res.rows.length + " dòng" + periodNote;
+
+    const btnAdd = document.getElementById("btnAddNewSheetRow");
+    if (btnAdd) {
+      if (res.canAddRow) btnAdd.classList.remove("d-none");
+      else btnAdd.classList.add("d-none");
+    }
+
+    const thead = document.getElementById("tblUpdDynamicHead");
+    const tbody = document.getElementById("tblUpdDynamicBody");
+
+    thead.innerHTML = '<tr><th style="min-width:52px;">Dòng</th>' +
+      res.headers.map(function(h) {
+        return '<th style="min-width:115px;">' + h.title + '<div class="small fw-normal text-muted">(' + h.colLetter + ')</div></th>';
+      }).join("") +
+      '</tr>';
+
+    if (!res.rows || res.rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="' + (res.headers.length + 1) + '" class="text-center text-muted py-3">Không có dòng dữ liệu phù hợp bộ lọc.</td></tr>';
+      return;
+    }
+
+    const quoteRe = new RegExp('"', "g");
+    tbody.innerHTML = res.rows.map(function(r) {
+      if (r.isSectionRow) {
+        return '<tr class="table-secondary fw-bold"><td class="text-center">' + r.rowNum + '</td>' +
+          r.cells.map(function(c) { return '<td>' + (c.display || "") + '</td>'; }).join("") + '</tr>';
+      }
+      return '<tr><td class="text-center fw-bold text-muted">' + r.rowNum + '</td>' +
+        r.cells.map(function(c) {
+          if (c.isFormula) {
+            return '<td class="bg-warning-subtle text-end fw-semibold text-dark" title="Ô công thức tự tính">' + (c.display || "0") + '</td>';
+          }
+          const safeVal = String(c.value === null || c.value === undefined ? "" : c.value).replace(quoteRe, "&quot;");
+          const inputType = c.isDate ? "date" : "text";
+          return '<td class="p-1"><input type="' + inputType + '" class="form-control form-control-sm border-0 bg-transparent px-1" ' +
+            'data-row="' + r.rowNum + '" data-col="' + c.colIndex + '" value="' + safeVal + '" ' +
+            'onchange="markCellDirty(this)"></td>';
+        }).join("") + '</tr>';
+    }).join("");
+  }
+
+  function markCellDirty(inputEl) {
+    const r = inputEl.getAttribute("data-row");
+    const c = inputEl.getAttribute("data-col");
+    let v = inputEl.value;
+    if (v !== "" && !isNaN(Number(v)) && inputEl.type !== "date" && v.indexOf("0") !== 0) {
+      v = Number(v);
+    }
+    DIRTY_CELLS_MAP[r + "_" + c] = { rowNum: parseInt(r, 10), colIndex: parseInt(c, 10), value: v };
+    inputEl.classList.remove("bg-transparent");
+    inputEl.classList.add("bg-info-subtle", "fw-bold");
+  }
+
+  function appendNewEditableRow() {
+    if (!CURRENT_SHEET_META) return;
+    const tbody = document.getElementById("tblUpdDynamicBody");
+    const tr = document.createElement("tr");
+    tr.className = "new-added-sheet-row table-success";
+    let html = '<td class="text-center fw-bold text-success">+Mới</td>';
+    CURRENT_SHEET_META.headers.forEach(function(h, idx) {
+      const sampleCell = (CURRENT_SHEET_META.rows[0] && CURRENT_SHEET_META.rows[0].cells[idx]) ? CURRENT_SHEET_META.rows[0].cells[idx] : null;
+      if (sampleCell && sampleCell.isFormula) {
+        html += '<td class="bg-warning-subtle text-center small text-muted">Tự tính</td>';
+      } else {
+        html += '<td class="p-1"><input type="text" class="form-control form-control-sm bg-white px-1 new-row-input" data-col-idx="' + idx + '" placeholder="' + h.colLetter + '"></td>';
+      }
+    });
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  }
+
+  function saveDynamicSheetChanges() {
+    if (!PORTAL_USER) {
+      alert("🔒 Vui lòng đăng nhập bằng tài khoản Cán bộ Phòng QLCN / Trạm KV hoặc Admin trước khi lưu!");
+      return;
+    }
+    if (!CURRENT_SHEET_META) return;
+
+    const edits = Object.values(DIRTY_CELLS_MAP);
+    const newRows = [];
+    document.querySelectorAll("#tblUpdDynamicBody tr.new-added-sheet-row").forEach(function(tr) {
+      const arr = new Array(CURRENT_SHEET_META.headers.length).fill("");
+      tr.querySelectorAll("input.new-row-input").forEach(function(inp) {
+        const idx = parseInt(inp.getAttribute("data-col-idx"), 10);
+        let val = inp.value.trim();
+        if (val !== "" && !isNaN(Number(val)) && val.indexOf("0") !== 0) val = Number(val);
+        arr[idx] = val;
+      });
+      newRows.push(arr);
+    });
+
+    if (edits.length === 0 && newRows.length === 0) {
+      alert("Chưa có ô nào thay đổi hoặc dòng mới nào được nhập!");
+      return;
+    }
+
+    const payload = {
+      user: PORTAL_USER,
+      fileKey: CURRENT_SHEET_META.fileKey,
+      sheetName: CURRENT_SHEET_META.sheetName,
+      edits: edits,
+      newRows: newRows,
+      syncVietgahp: document.getElementById("chkSyncBothVietgahp") ? document.getElementById("chkSyncBothVietgahp").checked : false
+    };
+
+    showPortalLoading("Đang ghi dữ liệu vào sheet '" + payload.sheetName + "'...");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hidePortalLoading();
+        alert(res.message);
+        if (res.success) {
+          loadEditableSheetTable();
+          loadPortalData();
+        }
+      })
+      .withFailureHandler(function(err) {
+        hidePortalLoading();
+        alert("Lỗi khi lưu: " + err.message);
+      })
+      .saveEditableSheetGrid(payload);
+  }
+
+  // ============================================================================
+  // TAB 7: XUẤT BỘ BÁO CÁO THÁNG (5 EXCEL MẪU + 1 FILE WORD)
+  // ============================================================================
+  function collectMonthlyExportParams() {
+    return {
+      user: PORTAL_USER,
+      month: document.getElementById("expMonth").value,
+      year: document.getElementById("expYear").value,
+      reportDate: document.getElementById("expReportDate").value.trim(),
+      recipient: document.getElementById("expRecipient").value.trim(),
+      signerTitle: document.getElementById("expSignerTitle").value.trim(),
+      signerName: document.getElementById("expSignerName").value.trim(),
+      rootFolderId: document.getElementById("expRootFolderId").value.trim(),
+      prevMonthHeo: document.getElementById("expPrevHeo").value,
+      prevMonthTrauBo: document.getElementById("expPrevTrauBo").value,
+      prevMonthDeCuu: document.getElementById("expPrevDeCuu").value,
+      prevMonthGiaCam: document.getElementById("expPrevGiaCam").value
+    };
+  }
+
+  function handlePreviewMonthlyWord() {
+    const params = collectMonthlyExportParams();
+    showPortalLoading("Đang tổng hợp số liệu và tạo bản xem trước Báo cáo tháng...");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hidePortalLoading();
+        if (!res || !res.success) {
+          alert(res ? res.message : "Không tạo được bản xem trước!");
+          return;
+        }
+        document.getElementById("txtMonthlyWordPreview").value = res.previewText || "";
+        document.getElementById("boxMonthlyWordPreview").classList.remove("d-none");
+      })
+      .withFailureHandler(function(err) {
+        hidePortalLoading();
+        alert("Lỗi: " + err.message);
+      })
+      .previewMonthlyWordReport(params);
+  }
+
+  function handleExportMonthlyPackage() {
+    const params = collectMonthlyExportParams();
+    showPortalLoading("Đang xuất 05 tệp Excel mẫu & 01 tệp Word Báo cáo tháng vào Google Drive...");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hidePortalLoading();
+        if (!res || !res.success) {
+          alert(res ? res.message : "Xuất bộ báo cáo thất bại!");
+          return;
+        }
+        alert(res.message);
+        document.getElementById("lblMonthlyExportSuccess").innerText =
+          "✅ Đã lưu trọn bộ 06 tệp vào thư mục: " + res.rootFolderName + " / " + res.folderName;
+        const lnkFolder = document.getElementById("lnkOpenMonthlyDriveFolder");
+        if (lnkFolder) lnkFolder.href = res.folderUrl;
+
+        const tbody = document.getElementById("tblExportedMonthlyFilesBody");
+        if (tbody && res.files) {
+          tbody.innerHTML = res.files.map(function(f) {
+            const badge = f.type === "WORD"
+              ? '<span class="badge bg-primary">WORD</span>'
+              : '<span class="badge bg-success">EXCEL</span>';
+            return '<tr>' +
+              '<td class="text-center">' + badge + '</td>' +
+              '<td>' + f.label + '</td>' +
+              '<td class="fw-semibold">' + f.fileName + '</td>' +
+              '<td class="text-center">' +
+                '<a href="' + f.fileUrl + '" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 me-1">Mở</a>' +
+                '<a href="' + f.downloadUrl + '" target="_blank" class="btn btn-sm btn-outline-success py-0 px-2">Tải về</a>' +
+              '</td>' +
+              '</tr>';
+          }).join("");
+        }
+        document.getElementById("boxMonthlyExportResult").classList.remove("d-none");
+      })
+      .withFailureHandler(function(err) {
+        hidePortalLoading();
+        alert("Lỗi xuất bộ báo cáo tháng: " + err.message);
+      })
+      .exportMonthlyReportPackage(params);
+  }
+</script>
+</body>
+</html>

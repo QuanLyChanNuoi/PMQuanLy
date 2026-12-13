@@ -236,10 +236,11 @@
                     <th class="text-end">Gia cầm</th>
                     <th class="text-end">Chó, Mèo</th>
                     <th class="text-end">Nhà yến</th>
+                    <th class="text-end">ĐV khác</th>
                   </tr>
                 </thead>
                 <tbody id="tblWard168Body">
-                  <tr><td colspan="11" class="text-center text-muted py-3">Đang tổng hợp dữ liệu 168 Xã / Phường / Đặc khu...</td></tr>
+                  <tr><td colspan="12" class="text-center text-muted py-3">Đang tổng hợp dữ liệu 168 Xã / Phường / Đặc khu...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1253,36 +1254,35 @@
   }
 
   function getWard168RowsFromBundle_(b) {
-    if (!b) return [];
-    if (Array.isArray(b.wardBreakdown) && b.wardBreakdown.length > 0) {
-      return b.wardBreakdown.map(function(w) {
-        const totalFarms = Number(w.totalFarms || 0);
-        const heoTotal = Number(w.heoTotal || 0);
-        const trauBoTotal = Number(w.trauBoTotal || 0);
-        const deCuuTotal = Number(w.deCuuTotal || 0);
-        const giaCamTotal = Number(w.giaCamTotal || 0);
-        const choMeoTotal = Number(w.choMeoTotal || 0);
-        const chimYenHouses = Number(w.chimYenHouses || 0);
-        const hasReport = Boolean(
-          w.hasReport ||
-          totalFarms > 0 || heoTotal > 0 || trauBoTotal > 0 || deCuuTotal > 0 ||
-          giaCamTotal > 0 || choMeoTotal > 0 || chimYenHouses > 0
-        );
-        return {
-          wardName: w.wardName || "",
-          stationCode: w.stationCode || "",
-          hasReport: hasReport,
-          totalFarms: totalFarms,
-          heoTotal: heoTotal,
-          trauBoTotal: trauBoTotal,
-          deCuuTotal: deCuuTotal,
-          giaCamTotal: giaCamTotal,
-          choMeoTotal: choMeoTotal,
-          chimYenHouses: chimYenHouses
-        };
-      });
-    }
-    return [];
+    if (!b || !Array.isArray(b.wardBreakdown)) return [];
+    return b.wardBreakdown.map(function(w) {
+      const totalFarms = Number(w.totalFarms || 0);
+      const heoTotal = Number(w.heoTotal || 0);
+      const trauBoTotal = Number(w.trauBoTotal || 0);
+      const deCuuTotal = Number(w.deCuuTotal || 0);
+      const giaCamTotal = Number(w.giaCamTotal || 0);
+      const choMeoTotal = Number(w.choMeoTotal || 0);
+      const chimYenHouses = Number(w.chimYenHouses || 0);
+      const dvKhacTotal = Number(w.dvKhacTotal || 0);
+      const hasReport = Boolean(
+        w.hasReport ||
+        totalFarms > 0 || heoTotal > 0 || trauBoTotal > 0 || deCuuTotal > 0 ||
+        giaCamTotal > 0 || choMeoTotal > 0 || chimYenHouses > 0 || dvKhacTotal > 0
+      );
+      return {
+        wardName: w.wardName || "",
+        stationCode: w.stationCode || "",
+        hasReport: hasReport,
+        totalFarms: totalFarms,
+        heoTotal: heoTotal,
+        trauBoTotal: trauBoTotal,
+        deCuuTotal: deCuuTotal,
+        giaCamTotal: giaCamTotal,
+        choMeoTotal: choMeoTotal,
+        chimYenHouses: chimYenHouses,
+        dvKhacTotal: dvKhacTotal
+      };
+    });
   }
 
   function renderWard168Table() {
@@ -1361,7 +1361,7 @@
 
     if (filtered.length === 0) {
       tbody.innerHTML =
-        '<tr><td colspan="11" class="text-center text-muted py-3">' +
+        '<tr><td colspan="12" class="text-center text-muted py-3">' +
         'Chưa có dữ liệu tổng đàn chi tiết theo từng Xã / Phường / Đặc khu cho bộ lọc hiện tại.' +
         '</td></tr>';
       return;
@@ -1376,13 +1376,14 @@
         '<td class="fw-bold text-dark">' + (w.wardName || "") + '</td>' +
         '<td class="text-center fw-bold text-primary text-nowrap">' + (w.stationCode || "—") + '</td>' +
         '<td class="text-center text-nowrap">' + statusBadge + '</td>' +
-        '<td class="text-end fw-semibold">' + fmtNum(w.totalFarms || 0) + '</td>' +
+        '<td class="text-end fw-semibold">' + fmtNum(w.totalFarms) + '</td>' +
         '<td class="text-end fw-bold text-primary">' + fmtNum(w.heoTotal) + '</td>' +
         '<td class="text-end">' + fmtNum(w.trauBoTotal) + '</td>' +
         '<td class="text-end">' + fmtNum(w.deCuuTotal) + '</td>' +
         '<td class="text-end">' + fmtNum(w.giaCamTotal) + '</td>' +
         '<td class="text-end">' + fmtNum(w.choMeoTotal) + '</td>' +
         '<td class="text-end">' + fmtNum(w.chimYenHouses) + '</td>' +
+        '<td class="text-end">' + fmtNum(w.dvKhacTotal) + '</td>' +
         '</tr>';
     }).join("");
   }

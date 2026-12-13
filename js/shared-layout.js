@@ -1,10 +1,9 @@
 /**
  * KHUNG GIAO DIỆN DÙNG CHUNG TOÀN HỆ THỐNG (HEADER + SIDEBAR TRÁI + FOOTER)
  * CHI CỤC CHĂN NUÔI VÀ THÚ Y THÀNH PHỐ HỒ CHÍ MINH - PHÒNG QUẢN LÝ CHĂN NUÔI
- * Quy định tập trung 1 nơi, tự động đồng bộ sang index.html, dieutra.html, tongdan.html
- * - Lớp phủ chào mừng toàn màn hình khi chưa đăng nhập, bật popup riêng cho Cơ sở hoặc Trạm/Phòng
- * - Popup đăng nhập có sẵn Quên mật khẩu; thanh Header có nút Đổi MK cạnh nút Thoát
- * - Cô lập hoàn toàn tài khoản Cơ sở (FACILITY) vào luồng tự kê khai, ẩn nội dung quản lý nội bộ
+ * - Co giãn Header & Topbar chuẩn điện thoại (iOS/Android), không bóp chữ dọc
+ * - Tự động chuyển sang JSONP (<script>) khi Safari / Trình chặn nội dung báo "Load failed"
+ * - Lớp phủ chào mừng toàn màn hình khi chưa đăng nhập; tách biệt Cơ sở (FACILITY) & Cán bộ (STAFF)
  */
 (function initSharedPortalLayout() {
   const SHARED_ORG_CONFIG = {
@@ -129,30 +128,87 @@
     return SHARED_ORG_CONFIG.defaultAuthExecUrl;
   }
 
+  /**
+   * Kênh dự phòng JSONP qua thẻ <script> — vượt qua lỗi Safari "Load failed" & Trình chặn nội dung
+   */
+  function callAuthViaJsonp_(endpoint, fnName, args, timeoutMs) {
+    return new Promise(function(resolve, reject) {
+      const cbName = "__qlcnJsonpCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+      const script = document.createElement("script");
+      let done = false;
+
+      const cleanup = function() {
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+
+      const timer = setTimeout(function() {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error("Quá thời gian phản hồi từ máy chủ."));
+      }, timeoutMs || 18000);
+
+      window[cbName] = function(payload) {
+        if (done) return;
+        done = true;
+        cleanup();
+        if (payload && payload.__apiError) {
+          reject(new Error(payload.message || ("Lỗi thực thi hàm " + fnName)));
+        } else {
+          resolve(payload && Object.prototype.hasOwnProperty.call(payload, "data") ? payload.data : payload);
+        }
+      };
+
+      script.onerror = function() {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error("Không kết nối được máy chủ Google Apps Script (kiểm tra mạng hoặc quyền truy cập Web App)."));
+      };
+
+      const sep = endpoint.indexOf("?") === -1 ? "?" : "&";
+      script.src = endpoint + sep +
+        "fn=" + encodeURIComponent(fnName) +
+        "&args=" + encodeURIComponent(JSON.stringify(Array.isArray(args) ? args : [])) +
+        "&callback=" + encodeURIComponent(cbName) +
+        "&_t=" + Date.now();
+
+      (document.head || document.documentElement).appendChild(script);
+    });
+  }
+
   async function callAuthCodeGs_(fnName, args) {
     const endpoint = resolveAuthGasUrl_();
     if (!endpoint || endpoint.indexOf("/exec") === -1) {
       throw new Error("Chưa cấu hình URL /exec của Web App Điều tra.");
     }
 
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        fn: fnName,
-        args: Array.isArray(args) ? args : []
-      })
-    });
+    const safeArgs = Array.isArray(args) ? args : [];
 
-    if (!response.ok) {
-      throw new Error("Lỗi kết nối máy chủ (HTTP " + response.status + ").");
-    }
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        mode: "cors",
+        credentials: "omit",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ fn: fnName, args: safeArgs })
+      });
 
-    const payload = await response.json();
-    if (payload && payload.__apiError) {
-      throw new Error(payload.message || ("Lỗi thực thi hàm " + fnName));
+      if (!response.ok) {
+        throw new Error("HTTP_" + response.status);
+      }
+
+      const payload = await response.json();
+      if (payload && payload.__apiError) {
+        throw new Error(payload.message || ("Lỗi thực thi hàm " + fnName));
+      }
+      return (payload && Object.prototype.hasOwnProperty.call(payload, "data")) ? payload.data : payload;
+    } catch (fetchErr) {
+      // Safari / Trình chặn nội dung chặn fetch POST -> tự động chuyển sang JSONP
+      return await callAuthViaJsonp_(endpoint, fnName, safeArgs, 18000);
     }
-    return (payload && Object.prototype.hasOwnProperty.call(payload, "data")) ? payload.data : payload;
   }
 
   function injectFacilityIsolationStyles_() {
@@ -199,6 +255,98 @@
       '  width: 100% !important;' +
       '  max-width: 100% !important;' +
       '  flex: 0 0 100% !important;' +
+      '}' +
+      /* Responsive Header & Topbar chuẩn cho màn hình điện thoại */
+      '.gov-header-inner {' +
+      '  display: flex;' +
+      '  justify-content: space-between;' +
+      '  align-items: center;' +
+      '  gap: 10px;' +
+      '}' +
+      '.gov-brand-wrap {' +
+      '  display: flex;' +
+      '  align-items: center;' +
+      '  gap: 10px;' +
+      '  min-width: 0;' +
+      '  flex: 1 1 auto;' +
+      '}' +
+      '.gov-brand-texts {' +
+      '  min-width: 0;' +
+      '  flex: 1 1 auto;' +
+      '}' +
+      '.gov-header-actions {' +
+      '  display: flex;' +
+      '  align-items: center;' +
+      '  gap: 6px;' +
+      '  flex-shrink: 0;' +
+      '}' +
+      '@media (max-width: 768px) {' +
+      '  .gov-topbar .main-container {' +
+      '    flex-direction: column;' +
+      '    align-items: flex-start !important;' +
+      '    gap: 4px !important;' +
+      '    padding-top: 4px !important;' +
+      '    padding-bottom: 4px !important;' +
+      '    font-size: 11.5px;' +
+      '  }' +
+      '  .gov-topbar-links {' +
+      '    display: flex;' +
+      '    flex-wrap: wrap;' +
+      '    align-items: center;' +
+      '    gap: 8px !important;' +
+      '    width: 100%;' +
+      '  }' +
+      '  header.app-header {' +
+      '    padding-top: 8px !important;' +
+      '    padding-bottom: 8px !important;' +
+      '  }' +
+      '  .gov-header-inner {' +
+      '    flex-direction: column;' +
+      '    align-items: stretch;' +
+      '    gap: 8px;' +
+      '  }' +
+      '  .gov-logo-circle {' +
+      '    width: 42px !important;' +
+      '    height: 42px !important;' +
+      '    min-width: 42px !important;' +
+      '  }' +
+      '  .gov-parent-org {' +
+      '    font-size: 11px !important;' +
+      '    line-height: 1.25 !important;' +
+      '    word-break: normal;' +
+      '  }' +
+      '  .gov-main-org {' +
+      '    font-size: 14.5px !important;' +
+      '    line-height: 1.25 !important;' +
+      '  }' +
+      '  .gov-sub-portal {' +
+      '    font-size: 11.5px !important;' +
+      '    line-height: 1.3 !important;' +
+      '  }' +
+      '  .gov-header-actions {' +
+      '    width: 100%;' +
+      '    justify-content: space-between;' +
+      '    flex-wrap: wrap;' +
+      '    padding-top: 6px;' +
+      '    border-top: 1px solid rgba(255, 255, 255, 0.18);' +
+      '  }' +
+      '  #userBadgeArea {' +
+      '    display: flex !important;' +
+      '    flex-wrap: wrap;' +
+      '    align-items: center;' +
+      '    justify-content: flex-end;' +
+      '    gap: 4px;' +
+      '    flex: 1 1 auto;' +
+      '  }' +
+      '  #userBadgeArea.d-none {' +
+      '    display: none !important;' +
+      '  }' +
+      '  #badgeStation {' +
+      '    max-width: 100%;' +
+      '    white-space: normal;' +
+      '    text-align: left;' +
+      '    font-size: 11px;' +
+      '  }' +
       '}';
     (document.head || document.documentElement).appendChild(styleEl);
 
@@ -225,11 +373,10 @@
     const meta = PAGE_META_MAP[curPage] || PAGE_META_MAP["index.html"];
     const logoutExpr = "sharedPortalLogout('" + curPage + "')";
 
-    // Hiển thị thống nhất nút Đổi MK ngay cạnh nút Thoát trên mọi trang khi đã đăng nhập
     const rightControlsHtml =
       '<a id="btnHeaderHome" href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
       '<div id="userBadgeArea" class="d-none text-end">' +
-        '<span id="badgeStation" class="badge bg-light text-dark d-block d-sm-inline mb-1 mb-sm-0">ALL</span>' +
+        '<span id="badgeStation" class="badge bg-light text-dark mb-1 mb-sm-0">ALL</span>' +
         '<button type="button" id="btnHeaderChangePwd" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" onclick="openSharedChangePasswordModal()" title="Đổi mật khẩu">🔑 Đổi MK</button>' +
         '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' + logoutExpr + '">Thoát</button>' +
       '</div>';
@@ -238,7 +385,7 @@
       '<div class="gov-topbar">' +
         '<div class="main-container py-0 d-flex justify-content-between align-items-center flex-wrap gap-1">' +
           '<span id="govCurrentDate">' + formatVietnameseDate_() + '</span>' +
-          '<div class="d-flex align-items-center gap-3 flex-wrap">' +
+          '<div class="gov-topbar-links d-flex align-items-center gap-3 flex-wrap">' +
             '<a id="topLinkHome" href="' + SHARED_ORG_CONFIG.homeHref + '">🏠 Trang chủ Hệ thống</a>' +
             '<a href="' + SHARED_ORG_CONFIG.govPortalUrl + '" target="_blank" rel="noopener">🌐 Cổng TTĐT chicuccntyhcm.gov.vn</a>' +
             '<button type="button" id="btnSharedClearCache" ' +
@@ -252,7 +399,7 @@
         '</div>' +
       '</div>' +
       '<header class="app-header">' +
-        '<div class="main-container py-0 d-flex justify-content-between align-items-center gap-2">' +
+        '<div class="main-container py-0 gov-header-inner">' +
           '<div class="gov-brand-wrap">' +
             '<a href="' + SHARED_ORG_CONFIG.homeHref + '" class="gov-logo-circle text-decoration-none" title="Về Trang chủ Hệ thống">' +
               '<img src="' + SHARED_ORG_CONFIG.logoUrl + '" alt="Logo CCCNTY" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'block\';">' +
@@ -263,13 +410,13 @@
                 '<text x="32" y="51" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">QLCN</text>' +
               '</svg>' +
             '</a>' +
-            '<div>' +
+            '<div class="gov-brand-texts">' +
               '<div class="gov-parent-org">' + SHARED_ORG_CONFIG.parentOrg + '</div>' +
               '<div class="gov-main-org">' + SHARED_ORG_CONFIG.mainOrg + '</div>' +
               '<div id="headerSub" class="gov-sub-portal">' + meta.subPortal + '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="d-flex align-items-center gap-2 flex-shrink-0">' + rightControlsHtml + '</div>' +
+          '<div class="gov-header-actions">' + rightControlsHtml + '</div>' +
         '</div>' +
       '</header>';
 
@@ -366,15 +513,15 @@
     const overlayHtml =
       '<div id="sharedGuestWelcomeBox" role="dialog" aria-modal="true" aria-labelledby="guestOverlayTitle">' +
         '<div class="card border-0 shadow-lg" style="max-width: 820px; width: 100%; border-radius: 14px;">' +
-          '<div class="card-body p-4 p-md-5">' +
-            '<div class="text-center mb-4">' +
-              '<span class="badge bg-primary-subtle text-primary px-3 py-2 mb-2 fw-bold">CHI CỤC CHĂN NUÔI VÀ THÚ Y TP.HCM — PHÒNG QUẢN LÝ CHĂN NUÔI</span>' +
-              '<h4 id="guestOverlayTitle" class="fw-bold text-primary mb-1">Chào mừng đến với Hệ thống Quản lý &amp; Điều tra Chăn nuôi</h4>' +
+          '<div class="card-body p-3 p-md-5">' +
+            '<div class="text-center mb-3 mb-md-4">' +
+              '<span class="badge bg-primary-subtle text-primary px-2 py-2 mb-2 fw-bold text-wrap">CHI CỤC CHĂN NUÔI VÀ THÚ Y TP.HCM — PHÒNG QUẢN LÝ CHĂN NUÔI</span>' +
+              '<h4 id="guestOverlayTitle" class="fw-bold text-primary mb-1 fs-5 fs-md-4">Chào mừng đến với Hệ thống Quản lý &amp; Điều tra Chăn nuôi</h4>' +
               '<p class="text-muted small mb-0">Chọn nhóm đối tượng bên dưới để mở cửa sổ đăng nhập hoặc đăng ký tài khoản.</p>' +
             '</div>' +
             '<div class="row g-3">' +
               '<div class="col-md-6">' +
-                '<div class="p-4 rounded-3 border border-2 border-success bg-success-subtle h-100 d-flex flex-column justify-content-between" style="cursor:pointer;" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">' +
+                '<div class="p-3 p-md-4 rounded-3 border border-2 border-success bg-success-subtle h-100 d-flex flex-column justify-content-between" style="cursor:pointer;" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">' +
                   '<div>' +
                     '<div class="fw-bold text-success fs-6 mb-2">🏡 Cơ sở chăn nuôi (Hộ / Trang trại / Doanh nghiệp)</div>' +
                     '<p class="small text-dark mb-3">Tự kê khai phiếu điều tra chăn nuôi hàng quý (Heo, Gia cầm, Trâu Bò Dê Cừu) và theo dõi trạng thái xác nhận của Trạm Khu vực.</p>' +
@@ -386,7 +533,7 @@
                 '</div>' +
               '</div>' +
               '<div class="col-md-6">' +
-                '<div class="p-4 rounded-3 border border-2 border-primary bg-primary-subtle h-100 d-flex flex-column justify-content-between" style="cursor:pointer;" onclick="openSharedAuthPopup(\'STAFF\', \'login\')">' +
+                '<div class="p-3 p-md-4 rounded-3 border border-2 border-primary bg-primary-subtle h-100 d-flex flex-column justify-content-between" style="cursor:pointer;" onclick="openSharedAuthPopup(\'STAFF\', \'login\')">' +
                   '<div>' +
                     '<div class="fw-bold text-primary fs-6 mb-2">🏢 Cán bộ 09 Trạm Khu vực &amp; Phòng QLCN</div>' +
                     '<p class="small text-dark mb-3">Phê duyệt phiếu điều tra cơ sở, nhập liệu kiểm tra, tổng hợp số liệu tổng đàn, quy mô, CNC, VietGAHP và xuất báo cáo tháng.</p>' +
@@ -459,7 +606,6 @@
                 '<button type="button" id="tabAuthForgot" class="btn btn-outline-primary fw-bold" onclick="switchSharedAuthTab(\'forgot\')">❓ Quên mật khẩu</button>' +
               '</div>' +
 
-              // 1. FORM ĐĂNG NHẬP
               '<form id="sharedPopupLoginForm" onsubmit="sharedSubmitAuthPopupLogin(event)">' +
                 '<div class="mb-2">' +
                   '<label id="lblPopupLoginUser" for="popLoginUser" class="form-label small fw-bold mb-1">Tài khoản</label>' +
@@ -479,7 +625,6 @@
                 '<button type="submit" id="btnPopLoginSubmit" class="btn btn-primary btn-sm w-100 fw-bold mt-2">Đăng nhập ngay</button>' +
               '</form>' +
 
-              // 2. FORM ĐĂNG KÝ MỚI
               '<form id="sharedPopupRegisterForm" class="d-none" onsubmit="sharedSubmitAuthPopupRegister(event)">' +
                 '<div id="popRegFacFields" class="row g-2">' +
                   '<div class="col-12">' +
@@ -567,7 +712,6 @@
                 '<button type="submit" id="btnPopRegSubmit" class="btn btn-primary btn-sm w-100 fw-bold mt-3">Gửi đăng ký</button>' +
               '</form>' +
 
-              // 3. FORM QUÊN MẬT KHẨU
               '<form id="sharedPopupForgotForm" class="d-none" onsubmit="sharedSubmitForgotPassword(event)">' +
                 '<div id="popForgotFacHint" class="alert alert-info py-2 px-3 small mb-2">' +
                   'Đối với <b>Cơ sở chăn nuôi</b>, nếu quên mật khẩu vui lòng liên hệ Cán bộ Trạm CNTY phụ trách địa bàn hoặc Phòng Quản lý chăn nuôi (ĐT: <b>0932818832</b>) để được kiểm tra và cấp lại.' +
@@ -615,9 +759,6 @@
     document.body.insertAdjacentHTML("beforeend", modalHtml);
   }
 
-  /**
-   * Modal Đổi mật khẩu dùng chung (mở khi bấm nút 🔑 Đổi MK cạnh nút Thoát)
-   */
   function ensureChangePasswordModalDom_() {
     if (document.getElementById("sharedChangePasswordModal")) return;
 
@@ -662,7 +803,6 @@
   }
 
   window.openSharedChangePasswordModal = function() {
-    // Nếu trang hiện tại (VD dieutra.html) đã có hàm openPasswordModal riêng thì ưu tiên dùng hoặc mở modal chung
     if (typeof openPasswordModal === "function" && document.getElementById("passwordModal")) {
       openPasswordModal();
       return;
@@ -673,7 +813,6 @@
 
     const uInp = document.getElementById("chgPwdUsername");
     const alertEl = document.getElementById("chgPwdAlert");
-    if (uInp) uInp.value = user.username;
     if (alertEl) { alertEl.textContent = ""; alertEl.classList.add("d-none"); }
     document.getElementById("sharedChangePwdForm")?.reset();
     if (uInp) uInp.value = user.username;
@@ -903,7 +1042,6 @@
       if (authActionsBox) authActionsBox.classList.add("d-none");
       if (loggedBox) loggedBox.classList.add("d-none");
       if (btnHome) btnHome.classList.add("d-none");
-      // Ẩn nút đổi mật khẩu cán bộ đối với tài khoản cơ sở (dùng Tai_Khoan_Co_So)
       if (btnPwd) btnPwd.classList.add("d-none");
       if (headerSub) headerSub.textContent = "Cổng Tự Kê Khai Thông Tin Chăn Nuôi Dành Cho Cơ Sở";
     } else {

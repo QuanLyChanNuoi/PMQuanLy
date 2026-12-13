@@ -2,7 +2,7 @@
  * KHUNG GIAO DIỆN DÙNG CHUNG TOÀN HỆ THỐNG (HEADER + SIDEBAR TRÁI + FOOTER)
  * CHI CỤC CHĂN NUÔI VÀ THÚ Y THÀNH PHỐ HỒ CHÍ MINH - PHÒNG QUẢN LÝ CHĂN NUÔI
  * - Co giãn Header & Topbar chuẩn điện thoại (iOS/Android), không bóp chữ dọc
- * - Tự động chuyển sang JSONP (<script>) khi Safari / Trình chặn nội dung báo "Load failed"
+ * - Tự động chuyển sang JSONP (<script>) và mở khung iframe trực tiếp khi Safari chặn
  * - Lớp phủ chào mừng toàn màn hình khi chưa đăng nhập; tách biệt Cơ sở (FACILITY) & Cán bộ (STAFF)
  */
 (function initSharedPortalLayout() {
@@ -129,6 +129,34 @@
   }
 
   /**
+   * Mở khung iframe nhúng trực tiếp Web App Apps Script khi Safari chặn kết nối chéo tên miền
+   */
+  window.openDirectGasFallbackModal = function(endpointUrl) {
+    const targetUrl = endpointUrl || resolveAuthGasUrl_();
+    let wrap = document.getElementById("sharedGasDirectIframeModal");
+    if (!wrap) {
+      const html =
+        '<div id="sharedGasDirectIframeModal" style="position:fixed;inset:0;z-index:1080;background:#005baa;display:flex;flex-direction:column;">' +
+          '<div style="background:#004482;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<span style="font-size:12.5px;font-weight:700;">🔒 Chế độ kết nối trực tiếp (Vượt chặn Safari iOS)</span>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<a id="btnOpenGasNewTab" href="' + targetUrl + '" target="_blank" rel="noopener" class="btn btn-sm btn-warning fw-bold py-0 px-2">↗ Mở tab riêng</a>' +
+              '<button type="button" class="btn btn-sm btn-outline-light py-0 px-2" onclick="document.getElementById(\'sharedGasDirectIframeModal\').remove()">✕ Đóng</button>' +
+            '</div>' +
+          '</div>' +
+          '<iframe id="sharedGasDirectFrame" src="' + targetUrl + '" allow="geolocation; microphone; camera; clipboard-read; clipboard-write" style="flex:1;width:100%;border:0;background:#fff;"></iframe>' +
+        '</div>';
+      document.body.insertAdjacentHTML("beforeend", html);
+    } else {
+      const fr = document.getElementById("sharedGasDirectFrame");
+      const lnk = document.getElementById("btnOpenGasNewTab");
+      if (fr) fr.src = targetUrl;
+      if (lnk) lnk.href = targetUrl;
+      wrap.style.display = "flex";
+    }
+  };
+
+  /**
    * Kênh dự phòng JSONP qua thẻ <script> — vượt qua lỗi Safari "Load failed" & Trình chặn nội dung
    */
   function callAuthViaJsonp_(endpoint, fnName, args, timeoutMs) {
@@ -147,8 +175,8 @@
         if (done) return;
         done = true;
         cleanup();
-        reject(new Error("Quá thời gian phản hồi từ máy chủ."));
-      }, timeoutMs || 18000);
+        reject(new Error("SAFARI_BLOCKED"));
+      }, timeoutMs || 10000);
 
       window[cbName] = function(payload) {
         if (done) return;
@@ -165,7 +193,7 @@
         if (done) return;
         done = true;
         cleanup();
-        reject(new Error("Không kết nối được máy chủ Google Apps Script (kiểm tra mạng hoặc quyền truy cập Web App)."));
+        reject(new Error("SAFARI_BLOCKED"));
       };
 
       const sep = endpoint.indexOf("?") === -1 ? "?" : "&";
@@ -206,8 +234,16 @@
       }
       return (payload && Object.prototype.hasOwnProperty.call(payload, "data")) ? payload.data : payload;
     } catch (fetchErr) {
-      // Safari / Trình chặn nội dung chặn fetch POST -> tự động chuyển sang JSONP
-      return await callAuthViaJsonp_(endpoint, fnName, safeArgs, 18000);
+      try {
+        return await callAuthViaJsonp_(endpoint, fnName, safeArgs, 10000);
+      } catch (jsonpErr) {
+        if (String(jsonpErr.message || "") === "SAFARI_BLOCKED") {
+          window.closeSharedAuthPopup();
+          window.openDirectGasFallbackModal(endpoint);
+          throw new Error("Safari đang chặn kết nối chéo tên miền — đã tự động mở giao diện kết nối trực tiếp.");
+        }
+        throw jsonpErr;
+      }
     }
   }
 
@@ -256,7 +292,6 @@
       '  max-width: 100% !important;' +
       '  flex: 0 0 100% !important;' +
       '}' +
-      /* Responsive Header & Topbar chuẩn cho màn hình điện thoại */
       '.gov-header-inner {' +
       '  display: flex;' +
       '  justify-content: space-between;' +

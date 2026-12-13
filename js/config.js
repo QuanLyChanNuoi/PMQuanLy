@@ -1,6 +1,17 @@
 const PM_HUB_CONFIG = {
   homeUrl: "https://quanlychannuoi.github.io/PMQuanLy/",
   sessionKey: "QLCN_GLOBAL_SESSION_V1",
+  sheets: {
+    SYSTEM_SPREADSHEET_ID: "1GVFz2Gf3UWxxh_LHpV5WmxS0AjjLondLGVfn_6dr6iI",
+    CSDL_TONG_DAN_ID: "1p-QuLpqwClvJOh3042IVv8m3zg4CqTBfqCwoTNoP5bI",
+    THONG_KE_3CS_ID: "1KufRXfUYgdWOKVGRmOLDQwKFhCb6RM_jF1g4ELSkFlo",
+    QUY_MO_ID: "1mjHcQDy8zbdOB7oqfeuwLpBtby5ysBgjjjJmR4nFa_A",
+    CNC_3CS_ID: "1mBsHugY0I4E1Nt7PC-J_tiv0ORB1-WxdnObjQmFynCw",
+    VIETGAHP_ID: "1iyx3Cvm05rC1-cg-458NPWpMTB7ICoC4xqDN8djYLw8",
+    GIA_THANH_ID: "1qi3QctNBtD7_pQ-MPA-RR-RFio2v2wv0joEMMXW8CWU",
+    // Điền ID file Google Sheets của Web App 1 (Điều tra hàng quý) vào đây để tăng tốc cả dieutra.html:
+    DIEU_TRA_CSDL_ID: ""
+  },
   apps: {
     DIEU_TRA: {
       id: "dieu-tra",

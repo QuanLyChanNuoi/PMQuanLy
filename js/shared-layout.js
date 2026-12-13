@@ -2,7 +2,7 @@
  * KHUNG GIAO DIỆN DÙNG CHUNG TOÀN HỆ THỐNG (HEADER + SIDEBAR TRÁI + FOOTER)
  * CHI CỤC CHĂN NUÔI VÀ THÚ Y THÀNH PHỐ HỒ CHÍ MINH - PHÒNG QUẢN LÝ CHĂN NUÔI
  * Quy định tập trung 1 nơi, tự động đồng bộ sang index.html, dieutra.html, tongdan.html
- * Kết nối trực tiếp API loginUser, registerUser, loginFacilityUser, registerFacilityUser trong Code.gs
+ * Khóa mặc định số liệu nội bộ khi chưa đăng nhập; tách biệt hoàn toàn Cơ sở (FACILITY) & Cán bộ (STAFF)
  */
 (function initSharedPortalLayout() {
   const SHARED_ORG_CONFIG = {
@@ -150,27 +150,54 @@
     return (payload && Object.prototype.hasOwnProperty.call(payload, "data")) ? payload.data : payload;
   }
 
+  /**
+   * Chèn CSS bảo vệ ngay lập tức (trước cả DOMContentLoaded) để tránh lộ/nháy số liệu nội bộ
+   */
   function injectFacilityIsolationStyles_() {
     if (document.getElementById("sharedFacilityIsolationCss")) return;
     const styleEl = document.createElement("style");
     styleEl.id = "sharedFacilityIsolationCss";
     styleEl.textContent =
+      'html:not([data-portal-mode="staff"]) [data-staff-only="true"],' +
+      'body:not([data-portal-mode="staff"]) [data-staff-only="true"],' +
+      'html[data-portal-mode="facility"] .portal-left-sidebar,' +
       'body[data-portal-mode="facility"] .portal-left-sidebar,' +
+      'html[data-portal-mode="facility"] #sharedSidebarMount,' +
       'body[data-portal-mode="facility"] #sharedSidebarMount,' +
-      'body[data-portal-mode="facility"] [data-staff-only="true"],' +
+      'html[data-portal-mode="facility"] .staff-only-section,' +
       'body[data-portal-mode="facility"] .staff-only-section,' +
+      'html[data-portal-mode="facility"] .chi-cuc-report-panel,' +
       'body[data-portal-mode="facility"] .chi-cuc-report-panel,' +
+      'html[data-portal-mode="facility"] .station-dashboard-panel,' +
       'body[data-portal-mode="facility"] .station-dashboard-panel,' +
+      'html[data-portal-mode="facility"] .admin-only,' +
       'body[data-portal-mode="facility"] .admin-only {' +
       '  display: none !important;' +
       '}' +
+      'html[data-portal-mode="staff"] #sharedGuestWelcomeBox,' +
+      'body[data-portal-mode="staff"] #sharedGuestWelcomeBox,' +
+      'html[data-portal-mode="facility"] #sharedGuestWelcomeBox,' +
+      'body[data-portal-mode="facility"] #sharedGuestWelcomeBox {' +
+      '  display: none !important;' +
+      '}' +
+      'html[data-portal-mode="facility"] .portal-main-content,' +
       'body[data-portal-mode="facility"] .portal-main-content {' +
       '  width: 100% !important;' +
       '  max-width: 100% !important;' +
       '  flex: 0 0 100% !important;' +
       '}';
-    document.head.appendChild(styleEl);
+    (document.head || document.documentElement).appendChild(styleEl);
+
+    // Thiết lập mode sớm trên thẻ <html> dựa vào phiên hiện tại
+    const earlyUser = getCurrentSessionUser_();
+    const earlyHasUser = Boolean(earlyUser && earlyUser.username);
+    const earlyMode = (earlyHasUser && isFacilityAccount_(earlyUser))
+      ? "facility"
+      : (earlyHasUser ? "staff" : "guest");
+    document.documentElement.setAttribute("data-portal-mode", earlyMode);
   }
+
+  injectFacilityIsolationStyles_();
 
   function formatVietnameseDate_() {
     const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
@@ -259,18 +286,19 @@
     const navHtml = SHARED_MENU_ITEMS.map(function(item) {
       const isActive = item.matchPages.indexOf(curPage) !== -1;
       const activeCls = isActive ? " active" : "";
+      const staffOnlyAttr = (item.id === "tongdan" || item.id === "dvvn") ? ' data-staff-only="true"' : "";
       if (item.isDvvn) {
         const clickHandler = (typeof openExternalDvvnTab === "function")
           ? "openExternalDvvnTab(this)"
           : (typeof openHubDvvnTab === "function" ? "openHubDvvnTab(this)" : "");
-        return '<a href="javascript:void(0)" id="navTabTinhDvvn" class="portal-nav-item' + activeCls + '"' +
+        return '<a href="javascript:void(0)" id="navTabTinhDvvn"' + staffOnlyAttr + ' class="portal-nav-item' + activeCls + '"' +
           (clickHandler ? ' onclick="' + clickHandler + '"' : "") + '>' +
           '<span class="portal-nav-icon">' + item.icon + '</span>' +
           '<div class="portal-nav-text">' + item.title +
           '<span class="portal-nav-sub">' + item.sub + '</span></div></a>';
       }
       const idAttr = item.id === "dieutra" ? ' id="navTabDieuTra"' : (item.id === "tongdan" ? ' id="navTabTongDan"' : "");
-      return '<a href="' + item.href + '"' + idAttr + ' class="portal-nav-item' + activeCls + '">' +
+      return '<a href="' + item.href + '"' + idAttr + staffOnlyAttr + ' class="portal-nav-item' + activeCls + '">' +
         '<span class="portal-nav-icon">' + item.icon + '</span>' +
         '<div class="portal-nav-text">' + item.title +
         '<span class="portal-nav-sub">' + item.sub + '</span></div></a>';
@@ -320,6 +348,88 @@
         authBoxHtml +
         '<div class="portal-sidebar-note mt-2">🔗 Dùng chung cho Cơ sở chăn nuôi, 9 Trạm KV &amp; Phòng QLCN.</div>' +
       '</div>';
+  }
+
+  /**
+   * Tự động nhận diện các khối quản lý/dashboard nội bộ trên trang để ẩn khi chưa đăng nhập cán bộ
+   */
+  function autoMarkStaffSections_() {
+    const staffKeywords = [
+      "DASHBOARD ĐIỀU TRA",
+      "DASHBOARD QUẢN LÝ TỔNG ĐÀN",
+      "QUẢN LÝ TỔNG ĐÀN & BÁO CÁO THÁNG",
+      "CHI TIẾT TỔNG ĐÀN",
+      "TỔNG HỢP 9 TRẠM KV",
+      "BÁO CÁO THÁNG"
+    ];
+
+    const blocks = document.querySelectorAll("section, .card, .panel, .box, .row > div");
+    blocks.forEach(function(el) {
+      if (el.id === "sharedGuestWelcomeBox" || el.closest("#sharedGuestWelcomeBox")) return;
+      if (el.closest(".portal-left-sidebar, #sharedSidebarMount, .app-header, .gov-topbar, footer.gov-footer")) return;
+      if (el.querySelectorAll(".card, section").length > 2) return;
+
+      const txt = String(el.textContent || "").toUpperCase();
+      const isStaffBlock = staffKeywords.some(function(kw) { return txt.indexOf(kw) !== -1; });
+      if (isStaffBlock) {
+        const container = el.closest(".card, section") || el;
+        container.setAttribute("data-staff-only", "true");
+      }
+    });
+  }
+
+  /**
+   * Khung hướng dẫn truy cập hiển thị ở Trang chủ khi chưa đăng nhập (không lộ số liệu nội bộ)
+   */
+  function renderGuestWelcomeBanner_(curPage) {
+    if (curPage !== "index.html" && curPage !== "") return;
+    if (document.getElementById("sharedGuestWelcomeBox")) return;
+
+    const mainArea =
+      document.querySelector(".portal-main-content") ||
+      document.querySelector(".portal-page-shell > main") ||
+      document.querySelector(".portal-page-shell > div:last-child");
+
+    if (!mainArea) return;
+
+    const welcomeHtml =
+      '<div id="sharedGuestWelcomeBox" class="card border-0 shadow-sm mb-3">' +
+        '<div class="card-body p-4">' +
+          '<div class="text-center mb-4">' +
+            '<span class="badge bg-primary-subtle text-primary px-3 py-2 mb-2 fw-bold">CỔNG THÔNG TIN ĐIỀU TRA &amp; QUẢN LÝ CHĂN NUÔI TP.HCM</span>' +
+            '<h5 class="fw-bold text-primary mb-1">Chào mừng đến với Hệ thống Quản lý &amp; Điều tra Chăn nuôi</h5>' +
+            '<p class="text-muted small mb-0">Vui lòng đăng nhập hoặc đăng ký tài khoản ở khung bên trái để truy cập đúng phân hệ theo chức năng.</p>' +
+          '</div>' +
+          '<div class="row g-3">' +
+            '<div class="col-md-6">' +
+              '<div class="p-3 rounded-3 border border-success bg-success-subtle h-100 d-flex flex-column justify-content-between">' +
+                '<div>' +
+                  '<div class="fw-bold text-success mb-1">🏡 Dành cho Cơ sở chăn nuôi (Hộ / Trang trại / Doanh nghiệp)</div>' +
+                  '<p class="small text-dark mb-3">Tự kê khai phiếu điều tra chăn nuôi hàng quý (Heo, Gia cầm, Trâu Bò Dê Cừu) và theo dõi trạng thái xác nhận của Trạm Khu vực.</p>' +
+                '</div>' +
+                '<div class="d-flex gap-2 flex-wrap">' +
+                  '<button type="button" class="btn btn-sm btn-success fw-bold" onclick="openSharedRegisterModal(\'FACILITY\')">📝 Đăng ký Cơ sở mới</button>' +
+                  '<button type="button" class="btn btn-sm btn-outline-success bg-white fw-bold" onclick="document.getElementById(\'sbQuickUser\')?.focus()">🔑 Đăng nhập Cơ sở</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="col-md-6">' +
+              '<div class="p-3 rounded-3 border border-primary bg-primary-subtle h-100 d-flex flex-column justify-content-between">' +
+                '<div>' +
+                  '<div class="fw-bold text-primary mb-1">🏢 Dành cho Cán bộ 09 Trạm Khu vực &amp; Phòng QLCN</div>' +
+                  '<p class="small text-dark mb-3">Phê duyệt phiếu điều tra cơ sở, nhập liệu kiểm tra, tổng hợp số liệu tổng đàn, quy mô, CNC, VietGAHP và xuất báo cáo tháng.</p>' +
+                '</div>' +
+                '<div class="d-flex gap-2 flex-wrap">' +
+                  '<button type="button" class="btn btn-sm btn-primary fw-bold" onclick="document.getElementById(\'sbQuickUser\')?.focus()">🔑 Đăng nhập Cán bộ</button>' +
+                  '<button type="button" class="btn btn-sm btn-outline-primary bg-white fw-bold" onclick="openSharedRegisterModal(\'STAFF\')">📝 Đăng ký Cán bộ</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    mainArea.insertAdjacentHTML("afterbegin", welcomeHtml);
   }
 
   function populateDiaBanSelect_(list) {
@@ -522,11 +632,25 @@
   }
 
   function applyFacilityIsolationMode_(user) {
-    const isFac = isFacilityAccount_(user);
-    document.body.setAttribute("data-portal-mode", isFac ? "facility" : "staff");
+    autoMarkStaffSections_();
+
+    const hasValidUser = Boolean(user && user.username);
+    const isFac = hasValidUser && isFacilityAccount_(user);
+    const mode = isFac ? "facility" : (hasValidUser ? "staff" : "guest");
+
+    document.documentElement.setAttribute("data-portal-mode", mode);
+    if (document.body) {
+      document.body.setAttribute("data-portal-mode", mode);
+    }
 
     const curPage = getCurrentPageName_();
-    if (isFac && curPage === "tongdan.html") {
+    // Chặn người chưa đăng nhập hoặc tài khoản Cơ sở vào trang Quản lý tổng đàn
+    if (curPage === "tongdan.html" && mode !== "staff") {
+      window.location.replace(isFac ? "./dieutra.html" : "./index.html");
+      return;
+    }
+    // Đưa tài khoản Cơ sở từ Trang chủ thẳng sang trang tự kê khai dieutra.html
+    if (isFac && (curPage === "index.html" || curPage === "")) {
       window.location.replace("./dieutra.html");
       return;
     }
@@ -553,6 +677,8 @@
       if (sidebarEl) sidebarEl.style.display = "";
       if (btnHome) btnHome.classList.remove("d-none");
       if (btnPwd) btnPwd.classList.remove("d-none");
+      const meta = PAGE_META_MAP[curPage] || PAGE_META_MAP["index.html"];
+      if (headerSub) headerSub.textContent = meta.subPortal;
     }
   }
 
@@ -573,11 +699,6 @@
     syncSharedAuthUI_();
     if (passwordInputEl) passwordInputEl.value = "";
     setSidebarQuickMsg_("");
-
-    // Nếu Cơ sở đăng nhập từ Trang chủ, đưa thẳng vào trang tự kê khai dieutra.html
-    if (isFacilityAccount_(userObj) && getCurrentPageName_() !== "dieutra.html") {
-      window.location.href = "./dieutra.html";
-    }
   }
 
   window.sharedSidebarQuickLogin = async function(event) {
@@ -633,9 +754,18 @@
     }
   };
 
-  window.openSharedRegisterModal = function() {
+  window.openSharedRegisterModal = function(defaultType) {
     ensureRegisterModalDom_();
     ensureDiaBanOptionsLoaded_();
+
+    if (defaultType === "STAFF") {
+      const stRadio = document.getElementById("regTypeStaff");
+      if (stRadio) stRadio.checked = true;
+    } else if (defaultType === "FACILITY") {
+      const facRadio = document.getElementById("regTypeFacility");
+      if (facRadio) facRadio.checked = true;
+    }
+    window.sharedSwitchRegisterType();
 
     const alertEl = document.getElementById("sharedRegAlert");
     if (alertEl) {
@@ -935,10 +1065,10 @@
   }
 
   function bootstrapSharedLayout() {
-    injectFacilityIsolationStyles_();
     const curPage = getCurrentPageName_();
     renderSharedHeader_(curPage);
     renderSharedSidebar_(curPage);
+    renderGuestWelcomeBanner_(curPage);
     renderSharedFooter_(curPage);
     ensureRegisterModalDom_();
     syncSharedAuthUI_();

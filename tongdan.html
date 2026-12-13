@@ -182,6 +182,7 @@
               </div>
             </div>
 
+            <!-- 10 THẺ KPI TỔNG HỢP ĐỦ 7 NHÓM VẬT NUÔI -->
             <div class="row row-cols-2 row-cols-md-5 g-2 mb-3">
               <div class="col">
                 <div class="p-2 rounded-3 bg-primary text-white text-center h-100">
@@ -244,6 +245,7 @@
                 </div>
               </div>
             </div>
+
             <div class="table-responsive" style="max-height: 520px; overflow-y: auto;">
               <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 12.8px;">
                 <thead class="table-primary text-center sticky-top">
@@ -1359,9 +1361,13 @@
       acc.farms += Number(w.totalFarms || 0);
       acc.heo += Number(w.heoTotal || 0);
       acc.trauBo += Number(w.trauBoTotal || 0);
+      acc.deCuu += Number(w.deCuuTotal || 0);
       acc.giaCam += Number(w.giaCamTotal || 0);
+      acc.choMeo += Number(w.choMeoTotal || 0);
+      acc.chimYen += Number(w.chimYenHouses || 0);
+      acc.dvKhac += Number(w.dvKhacTotal || 0);
       return acc;
-    }, { farms: 0, heo: 0, trauBo: 0, giaCam: 0 });
+    }, { farms: 0, heo: 0, trauBo: 0, deCuu: 0, giaCam: 0, choMeo: 0, chimYen: 0, dvKhac: 0 });
 
     const denomTotal = stFilter === "ALL" ? 168 : scopedWards.length;
     const elCount = document.getElementById("kpiW168Count");
@@ -1379,8 +1385,20 @@
     const elTb = document.getElementById("kpiW168TrauBo");
     if (elTb) elTb.innerText = fmtNum(sumStats.trauBo);
 
+    const elDc = document.getElementById("kpiW168DeCuu");
+    if (elDc) elDc.innerText = fmtNum(sumStats.deCuu);
+
     const elGc = document.getElementById("kpiW168GiaCam");
     if (elGc) elGc.innerText = fmtNum(sumStats.giaCam);
+
+    const elCm = document.getElementById("kpiW168ChoMeo");
+    if (elCm) elCm.innerText = fmtNum(sumStats.choMeo);
+
+    const elCy = document.getElementById("kpiW168ChimYen");
+    if (elCy) elCy.innerText = fmtNum(sumStats.chimYen);
+
+    const elDvk = document.getElementById("kpiW168DvKhac");
+    if (elDvk) elDvk.innerText = fmtNum(sumStats.dvKhac);
 
     if (filtered.length === 0) {
       tbody.innerHTML =

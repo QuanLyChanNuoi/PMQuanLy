@@ -71,6 +71,14 @@
     }
   ];
 
+  let registerModalBS_ = null;
+
+  function getSessionStorageKey_() {
+    return (typeof PM_HUB_CONFIG !== "undefined" && PM_HUB_CONFIG.sessionKey)
+      ? PM_HUB_CONFIG.sessionKey
+      : "QLCN_GLOBAL_SESSION_V1";
+  }
+
   function getCurrentPageName_() {
     const path = (window.location.pathname || "").split("/").pop().toLowerCase();
     return path || "index.html";
@@ -89,19 +97,21 @@
     const meta = PAGE_META_MAP[curPage] || PAGE_META_MAP["index.html"];
     const isDieuTra = (curPage === "dieutra.html");
 
+    const logoutExpr = curPage === "tongdan.html"
+      ? "sharedPortalLogout('tongdan.html')"
+      : (curPage === "dieutra.html" ? "sharedPortalLogout('dieutra.html')" : "sharedPortalLogout('index.html')");
+
     const rightControlsHtml = isDieuTra
       ? '<a href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
         '<div id="userBadgeArea" class="d-none text-end">' +
           '<span id="badgeStation" class="badge bg-light text-dark d-block d-sm-inline mb-1 mb-sm-0">KV1</span>' +
           '<button type="button" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" onclick="openPasswordModal()" title="Đổi mật khẩu">🔑 Đổi MK</button>' +
-          '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="logout()">Thoát</button>' +
+          '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' + logoutExpr + '">Thoát</button>' +
         '</div>'
       : '<a href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
         '<div id="userBadgeArea" class="d-none text-end">' +
           '<span id="badgeStation" class="badge bg-light text-dark d-block d-sm-inline mb-1 mb-sm-0">ALL</span>' +
-          '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' +
-            (curPage === "tongdan.html" ? "logoutPortal()" : "hubLogout()") +
-          '">Thoát</button>' +
+          '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' + logoutExpr + '">Thoát</button>' +
         '</div>';
 
     const headerHtml =
@@ -175,24 +185,31 @@
     }).join("");
 
     const isDieuTra = (curPage === "dieutra.html");
-    const loginControl = isDieuTra
-      ? '<button type="button" id="btnSideOpenLogin" class="btn btn-sm btn-primary fw-bold" onclick="openStaffAuthFromSidebar(\'login\')">🔑 Đăng nhập</button>'
-      : '<a id="btnSideOpenLogin" href="./dieutra.html?auth=login" class="btn btn-sm btn-primary fw-bold">🔑 Đăng nhập</a>';
-    const regControl = isDieuTra
-      ? '<button type="button" id="btnSideOpenRegister" class="btn btn-sm btn-outline-primary bg-white fw-bold" onclick="openStaffAuthFromSidebar(\'register\')">📝 Đăng ký mới</button>'
-      : '<a id="btnSideOpenRegister" href="./dieutra.html?auth=register" class="btn btn-sm btn-outline-primary bg-white fw-bold">📝 Đăng ký mới</a>';
-
-    const logoutHandler = curPage === "tongdan.html"
-      ? "logoutPortal()"
-      : (curPage === "dieutra.html" ? "logout()" : "hubLogout()");
+    const logoutExpr = "sharedPortalLogout('" + curPage + "')";
 
     const authBoxHtml =
       '<div id="sidebarAuthActionsBox" class="mt-3 p-2 rounded-3 bg-primary-subtle border border-primary">' +
         '<div class="small fw-bold text-primary mb-2">🔐 Tài khoản Trạm / Phòng:</div>' +
-        '<div class="d-grid gap-2">' +
-          loginControl +
-          regControl +
-        '</div>' +
+        '<form id="sidebarQuickLoginForm" onsubmit="sharedSidebarQuickLogin(event)">' +
+          '<div class="mb-2">' +
+            '<input type="text" id="sbQuickUser" name="username" class="form-control form-control-sm bg-white" ' +
+              'placeholder="Tên đăng nhập (user)" autocomplete="username" required />' +
+          '</div>' +
+          '<div class="mb-2">' +
+            '<div class="input-group input-group-sm">' +
+              '<input type="password" id="sbQuickPass" name="password" class="form-control bg-white" ' +
+                'placeholder="Mật khẩu (pass)" autocomplete="current-password" required />' +
+              '<button type="button" class="btn btn-outline-secondary bg-white" ' +
+                'onclick="sharedTogglePass(\'sbQuickPass\', this)" title="Hiện / Ẩn mật khẩu">👁</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="sbQuickAuthMsg" class="small text-danger mb-2 d-none" style="font-size:11.5px;"></div>' +
+          '<div class="d-grid gap-1">' +
+            '<button type="submit" id="btnSideQuickLogin" class="btn btn-sm btn-primary fw-bold">🔑 Đăng nhập</button>' +
+            '<button type="button" id="btnSideOpenRegister" class="btn btn-sm btn-outline-primary bg-white fw-bold" ' +
+              'onclick="openSharedRegisterModal()">📝 Đăng ký mới</button>' +
+          '</div>' +
+        '</form>' +
       '</div>' +
       '<div id="sidebarUserStatusBox" class="d-none mt-3 p-2 rounded-3 bg-success-subtle border border-success">' +
         '<div class="small fw-bold text-success mb-2" id="sidebarBadgeStation">🏢 Đã đăng nhập</div>' +
@@ -200,7 +217,7 @@
           (isDieuTra && typeof openPasswordModal === "function"
             ? '<button type="button" class="btn btn-sm btn-outline-primary flex-fill py-0 fw-bold" onclick="openPasswordModal()">🔑 Đổi MK</button>'
             : "") +
-          '<button type="button" class="btn btn-sm btn-outline-danger flex-fill py-0 fw-bold" onclick="' + logoutHandler + '">Thoát</button>' +
+          '<button type="button" class="btn btn-sm btn-outline-danger flex-fill py-0 fw-bold" onclick="' + logoutExpr + '">Thoát</button>' +
         '</div>' +
       '</div>';
 
@@ -212,6 +229,296 @@
         '<div class="portal-sidebar-note mt-2">🔗 Dùng chung tài khoản 9 Trạm KV &amp; Phòng QLCN.</div>' +
       '</div>';
   }
+
+  function ensureRegisterModalDom_() {
+    if (document.getElementById("sharedRegisterAccountModal")) return;
+
+    const modalHtml =
+      '<div class="modal fade" id="sharedRegisterAccountModal" tabindex="-1" ' +
+        'aria-labelledby="sharedRegisterModalTitle" aria-hidden="true">' +
+        '<div class="modal-dialog modal-dialog-centered">' +
+          '<div class="modal-content">' +
+            '<div class="modal-header bg-primary text-white py-2">' +
+              '<h6 class="modal-title fw-bold mb-0" id="sharedRegisterModalTitle">📝 Đăng ký tài khoản Trạm / Phòng</h6>' +
+              '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" ' +
+                'aria-label="Đóng" onclick="closeSharedRegisterModal()"></button>' +
+            '</div>' +
+            '<form id="sharedRegisterAccountForm" onsubmit="sharedSubmitRegisterAccount(event)">' +
+              '<div class="modal-body">' +
+                '<div class="row g-2">' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegStation" class="form-label small fw-bold mb-1">Đơn vị (Trạm / Phòng)</label>' +
+                    '<select id="sharedRegStation" class="form-select form-select-sm" required>' +
+                      '<option value="">-- Chọn đơn vị --</option>' +
+                      '<option value="QLCN">Phòng Quản lý chăn nuôi (QLCN)</option>' +
+                      '<option value="KV1">Trạm CNTY Khu vực 1 (KV1)</option>' +
+                      '<option value="KV2">Trạm CNTY Khu vực 2 (KV2)</option>' +
+                      '<option value="KV3">Trạm CNTY Khu vực 3 (KV3)</option>' +
+                      '<option value="KV4">Trạm CNTY Khu vực 4 (KV4)</option>' +
+                      '<option value="KV5">Trạm CNTY Khu vực 5 (KV5)</option>' +
+                      '<option value="KV6">Trạm CNTY Khu vực 6 (KV6)</option>' +
+                      '<option value="KV7">Trạm CNTY Khu vực 7 (KV7)</option>' +
+                      '<option value="KV8">Trạm CNTY Khu vực 8 (KV8)</option>' +
+                      '<option value="KV9">Trạm CNTY Khu vực 9 (KV9)</option>' +
+                    '</select>' +
+                  '</div>' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegRole" class="form-label small fw-bold mb-1">Vai trò / Chức danh</label>' +
+                    '<select id="sharedRegRole" class="form-select form-select-sm" required>' +
+                      '<option value="Chuyên viên trạm Khu vực">Chuyên viên trạm Khu vực</option>' +
+                      '<option value="Lãnh đạo trạm Khu vực">Lãnh đạo trạm Khu vực</option>' +
+                      '<option value="Nhân viên thú y">Nhân viên thú y</option>' +
+                      '<option value="Phòng Quản lý chăn nuôi">Phòng Quản lý chăn nuôi</option>' +
+                    '</select>' +
+                  '</div>' +
+                  '<div class="col-12">' +
+                    '<label for="sharedRegFullName" class="form-label small fw-bold mb-1">Họ và tên</label>' +
+                    '<input type="text" id="sharedRegFullName" class="form-control form-control-sm" ' +
+                      'placeholder="Nhập họ và tên cán bộ" required />' +
+                  '</div>' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegUser" class="form-label small fw-bold mb-1">Tên đăng nhập (user)</label>' +
+                    '<input type="text" id="sharedRegUser" class="form-control form-control-sm" ' +
+                      'placeholder="Viết liền, không dấu" required />' +
+                  '</div>' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegPass" class="form-label small fw-bold mb-1">Mật khẩu (pass)</label>' +
+                    '<input type="password" id="sharedRegPass" class="form-control form-control-sm" ' +
+                      'placeholder="Tối thiểu 6 ký tự" minlength="6" required />' +
+                  '</div>' +
+                  '<div class="col-12">' +
+                    '<label for="sharedRegPassConfirm" class="form-label small fw-bold mb-1">Nhập lại mật khẩu</label>' +
+                    '<input type="password" id="sharedRegPassConfirm" class="form-control form-control-sm" ' +
+                      'placeholder="Nhập lại mật khẩu" minlength="6" required />' +
+                  '</div>' +
+                '</div>' +
+                '<div id="sharedRegAlert" class="alert alert-danger py-2 px-3 small mt-3 mb-0 d-none"></div>' +
+              '</div>' +
+              '<div class="modal-footer py-2">' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" ' +
+                  'onclick="closeSharedRegisterModal()">Hủy</button>' +
+                '<button type="submit" id="btnSharedSubmitRegister" class="btn btn-primary btn-sm fw-bold">' +
+                  'Gửi đăng ký</button>' +
+              '</div>' +
+            '</form>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.body.insertAdjacentHTML("beforeend", modalHtml);
+  }
+
+  window.sharedTogglePass = function(inputId, btnEl) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const toText = (inp.type === "password");
+    inp.type = toText ? "text" : "password";
+    if (btnEl) btnEl.textContent = toText ? "🙈" : "👁";
+  };
+
+  function setSidebarQuickMsg_(text, isOk) {
+    const el = document.getElementById("sbQuickAuthMsg");
+    if (!el) return;
+    if (!text) {
+      el.textContent = "";
+      el.classList.add("d-none");
+      return;
+    }
+    el.textContent = text;
+    el.classList.toggle("text-danger", !isOk);
+    el.classList.toggle("text-success", Boolean(isOk));
+    el.classList.remove("d-none");
+  }
+
+  window.sharedSidebarQuickLogin = async function(event) {
+    if (event) event.preventDefault();
+    setSidebarQuickMsg_("");
+
+    const uEl = document.getElementById("sbQuickUser");
+    const pEl = document.getElementById("sbQuickPass");
+    const btn = document.getElementById("btnSideQuickLogin");
+
+    const username = String(uEl ? uEl.value : "").trim();
+    const password = String(pEl ? pEl.value : "").trim();
+
+    if (!username || !password) {
+      setSidebarQuickMsg_("Vui lòng nhập tên đăng nhập và mật khẩu.");
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Đang đăng nhập...";
+    }
+
+    try {
+      let res = null;
+      if (typeof callGasApi === "function") {
+        res = await callGasApi("loginPortalUser", [username, password, false]);
+      } else if (typeof loginPortalUser === "function") {
+        res = await loginPortalUser(username, password, false);
+      } else {
+        throw new Error("Không tìm thấy cầu nối API đăng nhập.");
+      }
+
+      if (!res || !res.success || !res.user) {
+        setSidebarQuickMsg_(res && res.message ? res.message : "Sai tài khoản hoặc mật khẩu.");
+        return;
+      }
+
+      try {
+        localStorage.setItem(getSessionStorageKey_(), JSON.stringify(res.user));
+        sessionStorage.setItem("PMQL_CURRENT_USER", JSON.stringify(res.user));
+      } catch (e) {}
+
+      if (typeof applyLoggedInUser === "function") {
+        applyLoggedInUser(res.user);
+      } else if (typeof onPortalLoggedIn === "function") {
+        onPortalLoggedIn(res.user);
+      } else if (typeof onUserLoggedIn === "function") {
+        onUserLoggedIn(res.user);
+      }
+
+      syncSharedAuthUI_();
+      if (pEl) pEl.value = "";
+      setSidebarQuickMsg_("");
+    } catch (err) {
+      setSidebarQuickMsg_("Lỗi đăng nhập: " + (err.message || err));
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "🔑 Đăng nhập";
+      }
+    }
+  };
+
+  window.openSharedRegisterModal = function() {
+    ensureRegisterModalDom_();
+    const alertEl = document.getElementById("sharedRegAlert");
+    if (alertEl) {
+      alertEl.textContent = "";
+      alertEl.classList.add("d-none");
+    }
+
+    const modalEl = document.getElementById("sharedRegisterAccountModal");
+    if (!modalEl) return;
+
+    if (window.bootstrap && window.bootstrap.Modal) {
+      registerModalBS_ = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+      registerModalBS_.show();
+    } else {
+      modalEl.classList.add("show");
+      modalEl.style.display = "block";
+      modalEl.removeAttribute("aria-hidden");
+    }
+  };
+
+  window.closeSharedRegisterModal = function() {
+    const modalEl = document.getElementById("sharedRegisterAccountModal");
+    if (!modalEl) return;
+
+    if (registerModalBS_) {
+      registerModalBS_.hide();
+    } else if (window.bootstrap && window.bootstrap.Modal) {
+      const inst = window.bootstrap.Modal.getInstance(modalEl);
+      if (inst) inst.hide();
+    } else {
+      modalEl.classList.remove("show");
+      modalEl.style.display = "none";
+      modalEl.setAttribute("aria-hidden", "true");
+    }
+  };
+
+  window.sharedSubmitRegisterAccount = async function(event) {
+    if (event) event.preventDefault();
+
+    const alertEl = document.getElementById("sharedRegAlert");
+    const btn = document.getElementById("btnSharedSubmitRegister");
+    const showErr = function(msg) {
+      if (!alertEl) return;
+      alertEl.textContent = msg;
+      alertEl.classList.remove("d-none");
+    };
+    if (alertEl) alertEl.classList.add("d-none");
+
+    const stationCode = String(document.getElementById("sharedRegStation")?.value || "").trim();
+    const role = String(document.getElementById("sharedRegRole")?.value || "").trim();
+    const fullName = String(document.getElementById("sharedRegFullName")?.value || "").trim();
+    const username = String(document.getElementById("sharedRegUser")?.value || "").trim();
+    const password = String(document.getElementById("sharedRegPass")?.value || "");
+    const confirmPass = String(document.getElementById("sharedRegPassConfirm")?.value || "");
+
+    if (!stationCode || !fullName || !username || !password) {
+      showErr("Vui lòng nhập đầy đủ các thông tin bắt buộc.");
+      return;
+    }
+    if (password !== confirmPass) {
+      showErr("Mật khẩu nhập lại không khớp.");
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Đang gửi...";
+    }
+
+    try {
+      const payload = {
+        stationCode: stationCode,
+        role: role,
+        fullName: fullName,
+        username: username,
+        password: password
+      };
+
+      let res = null;
+      if (typeof callGasApi === "function") {
+        res = await callGasApi("registerPortalAccount", [payload]);
+      } else if (typeof registerPortalAccount === "function") {
+        res = await registerPortalAccount(payload);
+      } else {
+        throw new Error("Chưa cấu hình hàm đăng ký tài khoản trên máy chủ.");
+      }
+
+      if (!res || !res.success) {
+        showErr(res && res.message ? res.message : "Đăng ký tài khoản không thành công.");
+        return;
+      }
+
+      const quickUser = document.getElementById("sbQuickUser");
+      const quickPass = document.getElementById("sbQuickPass");
+      if (quickUser) quickUser.value = username;
+      if (quickPass) quickPass.value = "";
+      setSidebarQuickMsg_(res.message || "Đã đăng ký tài khoản. Vui lòng nhập mật khẩu để đăng nhập.", true);
+
+      document.getElementById("sharedRegisterAccountForm")?.reset();
+      window.closeSharedRegisterModal();
+    } catch (err) {
+      showErr("Lỗi gửi đăng ký: " + (err.message || err));
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Gửi đăng ký";
+      }
+    }
+  };
+
+  window.sharedPortalLogout = function(pageName) {
+    try {
+      localStorage.removeItem(getSessionStorageKey_());
+      sessionStorage.removeItem("PMQL_CURRENT_USER");
+    } catch (e) {}
+
+    if (pageName === "tongdan.html" && typeof logoutPortal === "function") {
+      logoutPortal();
+    } else if (pageName === "dieutra.html" && typeof logout === "function") {
+      logout();
+    } else if (typeof hubLogout === "function") {
+      hubLogout();
+    }
+
+    syncSharedAuthUI_();
+  };
 
   function renderSharedFooter_(curPage) {
     const meta = PAGE_META_MAP[curPage] || PAGE_META_MAP["index.html"];
@@ -249,10 +556,7 @@
 
   function syncSharedAuthUI_() {
     try {
-      const sKey = (typeof PM_HUB_CONFIG !== "undefined" && PM_HUB_CONFIG.sessionKey)
-        ? PM_HUB_CONFIG.sessionKey
-        : "QLCN_GLOBAL_SESSION_V1";
-      const raw = localStorage.getItem(sKey);
+      const raw = localStorage.getItem(getSessionStorageKey_());
       const user = raw ? JSON.parse(raw) : null;
 
       const badgeArea = document.getElementById("userBadgeArea");
@@ -281,6 +585,7 @@
     renderSharedHeader_(curPage);
     renderSharedSidebar_(curPage);
     renderSharedFooter_(curPage);
+    ensureRegisterModalDom_();
     syncSharedAuthUI_();
   }
 

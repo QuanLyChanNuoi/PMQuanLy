@@ -2,7 +2,7 @@
  * KHUNG GIAO DIỆN DÙNG CHUNG TOÀN HỆ THỐNG (HEADER + SIDEBAR TRÁI + FOOTER)
  * CHI CỤC CHĂN NUÔI VÀ THÚ Y THÀNH PHỐ HỒ CHÍ MINH - PHÒNG QUẢN LÝ CHĂN NUÔI
  * Quy định tập trung 1 nơi, tự động đồng bộ sang index.html, dieutra.html, tongdan.html
- * Kết nối trực tiếp API loginUser & registerUser trong Code.gs (Web App 1)
+ * Kết nối trực tiếp API loginUser, registerUser, loginFacilityUser, registerFacilityUser trong Code.gs
  */
 (function initSharedPortalLayout() {
   const SHARED_ORG_CONFIG = {
@@ -74,6 +74,7 @@
   ];
 
   let registerModalBS_ = null;
+  let diaBanLoaded_ = false;
 
   function getSessionStorageKey_() {
     return (typeof PM_HUB_CONFIG !== "undefined" && PM_HUB_CONFIG.sessionKey)
@@ -84,6 +85,22 @@
   function getCurrentPageName_() {
     const path = (window.location.pathname || "").split("/").pop().toLowerCase();
     return path || "index.html";
+  }
+
+  function getCurrentSessionUser_() {
+    try {
+      const raw = localStorage.getItem(getSessionStorageKey_()) || sessionStorage.getItem("PMQL_CURRENT_USER");
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function isFacilityAccount_(user) {
+    if (!user) return false;
+    const accType = String(user.accountType || "").trim().toUpperCase();
+    const roleStr = String(user.role || "").trim().toLowerCase();
+    return accType === "FACILITY" || roleStr.indexOf("cơ sở") !== -1;
   }
 
   function resolveAuthGasUrl_() {
@@ -107,9 +124,6 @@
     return SHARED_ORG_CONFIG.defaultAuthExecUrl;
   }
 
-  /**
-   * Gọi trực tiếp hàm trong Code.gs (Web App 1: loginUser, registerUser) qua doPost(e)
-   */
   async function callAuthCodeGs_(fnName, args) {
     const endpoint = resolveAuthGasUrl_();
     if (!endpoint || endpoint.indexOf("/exec") === -1) {
@@ -136,6 +150,28 @@
     return (payload && Object.prototype.hasOwnProperty.call(payload, "data")) ? payload.data : payload;
   }
 
+  function injectFacilityIsolationStyles_() {
+    if (document.getElementById("sharedFacilityIsolationCss")) return;
+    const styleEl = document.createElement("style");
+    styleEl.id = "sharedFacilityIsolationCss";
+    styleEl.textContent =
+      'body[data-portal-mode="facility"] .portal-left-sidebar,' +
+      'body[data-portal-mode="facility"] #sharedSidebarMount,' +
+      'body[data-portal-mode="facility"] [data-staff-only="true"],' +
+      'body[data-portal-mode="facility"] .staff-only-section,' +
+      'body[data-portal-mode="facility"] .chi-cuc-report-panel,' +
+      'body[data-portal-mode="facility"] .station-dashboard-panel,' +
+      'body[data-portal-mode="facility"] .admin-only {' +
+      '  display: none !important;' +
+      '}' +
+      'body[data-portal-mode="facility"] .portal-main-content {' +
+      '  width: 100% !important;' +
+      '  max-width: 100% !important;' +
+      '  flex: 0 0 100% !important;' +
+      '}';
+    document.head.appendChild(styleEl);
+  }
+
   function formatVietnameseDate_() {
     const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
     const now = new Date();
@@ -151,13 +187,13 @@
     const logoutExpr = "sharedPortalLogout('" + curPage + "')";
 
     const rightControlsHtml = isDieuTra
-      ? '<a href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
+      ? '<a id="btnHeaderHome" href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
         '<div id="userBadgeArea" class="d-none text-end">' +
           '<span id="badgeStation" class="badge bg-light text-dark d-block d-sm-inline mb-1 mb-sm-0">KV1</span>' +
-          '<button type="button" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" onclick="openPasswordModal()" title="Đổi mật khẩu">🔑 Đổi MK</button>' +
+          '<button type="button" id="btnHeaderChangePwd" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" onclick="openPasswordModal()" title="Đổi mật khẩu">🔑 Đổi MK</button>' +
           '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' + logoutExpr + '">Thoát</button>' +
         '</div>'
-      : '<a href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
+      : '<a id="btnHeaderHome" href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
         '<div id="userBadgeArea" class="d-none text-end">' +
           '<span id="badgeStation" class="badge bg-light text-dark d-block d-sm-inline mb-1 mb-sm-0">ALL</span>' +
           '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' + logoutExpr + '">Thoát</button>' +
@@ -168,7 +204,7 @@
         '<div class="main-container py-0 d-flex justify-content-between align-items-center flex-wrap gap-1">' +
           '<span id="govCurrentDate">' + formatVietnameseDate_() + '</span>' +
           '<div class="d-flex align-items-center gap-3 flex-wrap">' +
-            '<a href="' + SHARED_ORG_CONFIG.homeHref + '">🏠 Trang chủ Hệ thống</a>' +
+            '<a id="topLinkHome" href="' + SHARED_ORG_CONFIG.homeHref + '">🏠 Trang chủ Hệ thống</a>' +
             '<a href="' + SHARED_ORG_CONFIG.govPortalUrl + '" target="_blank" rel="noopener">🌐 Cổng TTĐT chicuccntyhcm.gov.vn</a>' +
             '<button type="button" id="btnSharedClearCache" ' +
               'class="btn btn-sm btn-warning text-dark fw-bold py-0 px-2" ' +
@@ -245,11 +281,11 @@
 
     const authBoxHtml =
       '<div id="sidebarAuthActionsBox" class="mt-3 p-2 rounded-3 bg-primary-subtle border border-primary">' +
-        '<div class="small fw-bold text-primary mb-2">🔐 Tài khoản Trạm / Phòng:</div>' +
+        '<div class="small fw-bold text-primary mb-2">🔐 Đăng nhập Hệ thống:</div>' +
         '<form id="sidebarQuickLoginForm" onsubmit="sharedSidebarQuickLogin(event)">' +
           '<div class="mb-2">' +
             '<input type="text" id="sbQuickUser" name="username" class="form-control form-control-sm bg-white" ' +
-              'placeholder="Tài khoản (SĐT/Mã NV)" autocomplete="username" required />' +
+              'placeholder="SĐT / Gmail / Mã NV" autocomplete="username" required />' +
           '</div>' +
           '<div class="mb-2">' +
             '<div class="input-group input-group-sm">' +
@@ -282,8 +318,44 @@
         '<div class="portal-sidebar-title">🗂️ DANH MỤC CÔNG CỤ</div>' +
         '<nav class="portal-nav-list">' + navHtml + '</nav>' +
         authBoxHtml +
-        '<div class="portal-sidebar-note mt-2">🔗 Dùng chung tài khoản 9 Trạm KV &amp; Phòng QLCN.</div>' +
+        '<div class="portal-sidebar-note mt-2">🔗 Dùng chung cho Cơ sở chăn nuôi, 9 Trạm KV &amp; Phòng QLCN.</div>' +
       '</div>';
+  }
+
+  function populateDiaBanSelect_(list) {
+    const sel = document.getElementById("sharedRegXaPhuong");
+    if (!sel || !Array.isArray(list) || list.length === 0) return;
+    const currentVal = sel.value;
+    const optsHtml = ['<option value="">-- Chọn Xã / Phường / Đặc khu --</option>'].concat(
+      list.map(function(item) {
+        const ward = String(item.xaPhuong || item[1] || "").trim();
+        const kv = String(item.maTram || item[2] || "").trim();
+        if (!ward) return "";
+        return '<option value="' + ward.replace(/"/g, "&quot;") + '">' + ward + (kv ? " (" + kv + ")" : "") + "</option>";
+      })
+    ).join("");
+    sel.innerHTML = optsHtml;
+    if (currentVal) sel.value = currentVal;
+    diaBanLoaded_ = true;
+  }
+
+  async function ensureDiaBanOptionsLoaded_() {
+    if (diaBanLoaded_) return;
+    try {
+      const cached = sessionStorage.getItem("PMQL_DIABAN_168");
+      if (cached) {
+        populateDiaBanSelect_(JSON.parse(cached));
+        return;
+      }
+    } catch (e) {}
+
+    try {
+      const list = await callAuthCodeGs_("getDiaBanList", []);
+      if (Array.isArray(list) && list.length > 0) {
+        populateDiaBanSelect_(list);
+        try { sessionStorage.setItem("PMQL_DIABAN_168", JSON.stringify(list)); } catch (e) {}
+      }
+    } catch (err) {}
   }
 
   function ensureRegisterModalDom_() {
@@ -295,16 +367,71 @@
         '<div class="modal-dialog modal-dialog-centered">' +
           '<div class="modal-content">' +
             '<div class="modal-header bg-primary text-white py-2">' +
-              '<h6 class="modal-title fw-bold mb-0" id="sharedRegisterModalTitle">📝 Đăng ký tài khoản Trạm / Phòng</h6>' +
+              '<h6 class="modal-title fw-bold mb-0" id="sharedRegisterModalTitle">📝 Đăng ký tài khoản mới</h6>' +
               '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" ' +
                 'aria-label="Đóng" onclick="closeSharedRegisterModal()"></button>' +
             '</div>' +
             '<form id="sharedRegisterAccountForm" onsubmit="sharedSubmitRegisterAccount(event)">' +
               '<div class="modal-body">' +
-                '<div class="row g-2">' +
+                '<div class="mb-2">' +
+                  '<label class="form-label small fw-bold mb-1">Đối tượng đăng ký</label>' +
+                  '<div class="btn-group w-100 btn-group-sm" role="group">' +
+                    '<input type="radio" class="btn-check" name="sharedRegType" id="regTypeFacility" value="FACILITY" checked onchange="sharedSwitchRegisterType()">' +
+                    '<label class="btn btn-outline-primary fw-bold" for="regTypeFacility">🏡 Cơ sở chăn nuôi (Tự kê khai)</label>' +
+                    '<input type="radio" class="btn-check" name="sharedRegType" id="regTypeStaff" value="STAFF" onchange="sharedSwitchRegisterType()">' +
+                    '<label class="btn btn-outline-primary fw-bold" for="regTypeStaff">🏢 Cán bộ Trạm / Phòng</label>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div id="regFieldsFacility" class="row g-2">' +
+                  '<div class="col-12">' +
+                    '<label for="sharedRegOwnerName" class="form-label small fw-bold mb-1">Họ tên người cung cấp / Chủ cơ sở (*)</label>' +
+                    '<input type="text" id="sharedRegOwnerName" class="form-control form-control-sm" placeholder="Nhập họ và tên" />' +
+                  '</div>' +
                   '<div class="col-md-6">' +
-                    '<label for="sharedRegStation" class="form-label small fw-bold mb-1">Đơn vị (Trạm / Phòng)</label>' +
-                    '<select id="sharedRegStation" class="form-select form-select-sm" required>' +
+                    '<label for="sharedRegFacilityName" class="form-label small fw-bold mb-1">Tên đơn vị / cơ sở</label>' +
+                    '<input type="text" id="sharedRegFacilityName" class="form-control form-control-sm" placeholder="Mặc định lấy theo họ tên" />' +
+                  '</div>' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegLoaiHinh" class="form-label small fw-bold mb-1">Loại hình hoạt động</label>' +
+                    '<select id="sharedRegLoaiHinh" class="form-select form-select-sm">' +
+                      '<option value="Hộ/Cá nhân">Hộ / Cá nhân</option>' +
+                      '<option value="Trang trại">Trang trại</option>' +
+                      '<option value="Doanh nghiệp/HTX">Doanh nghiệp / HTX</option>' +
+                    '</select>' +
+                  '</div>' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegPhone" class="form-label small fw-bold mb-1">Số điện thoại (*)</label>' +
+                    '<input type="text" id="sharedRegPhone" class="form-control form-control-sm" placeholder="VD: 0909123456" />' +
+                  '</div>' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegEmail" class="form-label small fw-bold mb-1">Gmail (nếu có)</label>' +
+                    '<input type="email" id="sharedRegEmail" class="form-control form-control-sm" placeholder="ten@gmail.com" />' +
+                  '</div>' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegXaPhuong" class="form-label small fw-bold mb-1">Xã / Phường / Đặc khu (*)</label>' +
+                    '<select id="sharedRegXaPhuong" class="form-select form-select-sm">' +
+                      '<option value="">-- Đang tải 168 địa bàn... --</option>' +
+                    '</select>' +
+                  '</div>' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegApDiaChi" class="form-label small fw-bold mb-1">Ấp/Khu phố, Số nhà, Đường</label>' +
+                    '<input type="text" id="sharedRegApDiaChi" class="form-control form-control-sm" placeholder="VD: Ấp 2, số 15..." />' +
+                  '</div>' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegMaSoHo" class="form-label small fw-bold mb-1">Mã số hộ (Chi cục)</label>' +
+                    '<input type="text" id="sharedRegMaSoHo" class="form-control form-control-sm" placeholder="Nếu đã có" />' +
+                  '</div>' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegMaCSCN" class="form-label small fw-bold mb-1">Mã định danh CSCN</label>' +
+                    '<input type="text" id="sharedRegMaCSCN" class="form-control form-control-sm" placeholder="Nếu đã có" />' +
+                  '</div>' +
+                '</div>' +
+
+                '<div id="regFieldsStaff" class="row g-2 d-none">' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegStation" class="form-label small fw-bold mb-1">Đơn vị (Trạm / Phòng) (*)</label>' +
+                    '<select id="sharedRegStation" class="form-select form-select-sm">' +
                       '<option value="">-- Chọn đơn vị --</option>' +
                       '<option value="QLCN">Phòng Quản lý chăn nuôi (QLCN)</option>' +
                       '<option value="KV1">Trạm CNTY Khu vực 1 (KV1)</option>' +
@@ -319,8 +446,8 @@
                     '</select>' +
                   '</div>' +
                   '<div class="col-md-6">' +
-                    '<label for="sharedRegRole" class="form-label small fw-bold mb-1">Chức vụ / Quyền hạn</label>' +
-                    '<select id="sharedRegRole" class="form-select form-select-sm" required>' +
+                    '<label for="sharedRegRole" class="form-label small fw-bold mb-1">Chức vụ / Quyền hạn (*)</label>' +
+                    '<select id="sharedRegRole" class="form-select form-select-sm">' +
                       '<option value="Chuyên viên trạm Khu vực">Chuyên viên trạm Khu vực</option>' +
                       '<option value="Lãnh đạo trạm Khu vực">Lãnh đạo trạm Khu vực</option>' +
                       '<option value="Nhân viên thú y">Nhân viên thú y</option>' +
@@ -328,33 +455,31 @@
                     '</select>' +
                   '</div>' +
                   '<div class="col-12">' +
-                    '<label for="sharedRegFullName" class="form-label small fw-bold mb-1">Họ và tên cán bộ</label>' +
-                    '<input type="text" id="sharedRegFullName" class="form-control form-control-sm" ' +
-                      'placeholder="Nhập họ và tên đầy đủ" required />' +
-                  '</div>' +
-                  '<div class="col-md-6">' +
-                    '<label for="sharedRegUser" class="form-label small fw-bold mb-1">Tài khoản (SĐT / Mã NV)</label>' +
-                    '<input type="text" id="sharedRegUser" class="form-control form-control-sm" ' +
-                      'placeholder="VD: 0909123456 hoặc kv5_nv1" required />' +
-                  '</div>' +
-                  '<div class="col-md-6">' +
-                    '<label for="sharedRegPass" class="form-label small fw-bold mb-1">Mật khẩu</label>' +
-                    '<input type="password" id="sharedRegPass" class="form-control form-control-sm" ' +
-                      'placeholder="Tối thiểu 4 ký tự" minlength="4" required />' +
+                    '<label for="sharedRegFullName" class="form-label small fw-bold mb-1">Họ và tên cán bộ (*)</label>' +
+                    '<input type="text" id="sharedRegFullName" class="form-control form-control-sm" placeholder="Nhập họ và tên đầy đủ" />' +
                   '</div>' +
                   '<div class="col-12">' +
-                    '<label for="sharedRegPassConfirm" class="form-label small fw-bold mb-1">Nhập lại mật khẩu</label>' +
-                    '<input type="password" id="sharedRegPassConfirm" class="form-control form-control-sm" ' +
-                      'placeholder="Nhập lại mật khẩu" minlength="4" required />' +
+                    '<label for="sharedRegUser" class="form-label small fw-bold mb-1">Tài khoản (SĐT / Mã NV) (*)</label>' +
+                    '<input type="text" id="sharedRegUser" class="form-control form-control-sm" placeholder="VD: 0909123456 hoặc kv5_nv1" />' +
                   '</div>' +
                 '</div>' +
+
+                '<div class="row g-2 mt-1">' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegPass" class="form-label small fw-bold mb-1">Mật khẩu (*)</label>' +
+                    '<input type="password" id="sharedRegPass" class="form-control form-control-sm" placeholder="Tối thiểu 4 ký tự" minlength="4" required />' +
+                  '</div>' +
+                  '<div class="col-md-6">' +
+                    '<label for="sharedRegPassConfirm" class="form-label small fw-bold mb-1">Nhập lại mật khẩu (*)</label>' +
+                    '<input type="password" id="sharedRegPassConfirm" class="form-control form-control-sm" placeholder="Nhập lại mật khẩu" minlength="4" required />' +
+                  '</div>' +
+                '</div>' +
+
                 '<div id="sharedRegAlert" class="alert alert-danger py-2 px-3 small mt-3 mb-0 d-none"></div>' +
               '</div>' +
               '<div class="modal-footer py-2">' +
-                '<button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" ' +
-                  'onclick="closeSharedRegisterModal()">Hủy</button>' +
-                '<button type="submit" id="btnSharedSubmitRegister" class="btn btn-primary btn-sm fw-bold">' +
-                  'Gửi đăng ký</button>' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" onclick="closeSharedRegisterModal()">Hủy</button>' +
+                '<button type="submit" id="btnSharedSubmitRegister" class="btn btn-primary btn-sm fw-bold">Gửi đăng ký</button>' +
               '</div>' +
             '</form>' +
           '</div>' +
@@ -362,7 +487,17 @@
       '</div>';
 
     document.body.insertAdjacentHTML("beforeend", modalHtml);
+    window.sharedSwitchRegisterType();
   }
+
+  window.sharedSwitchRegisterType = function() {
+    const isStaff = Boolean(document.getElementById("regTypeStaff")?.checked);
+    const facBox = document.getElementById("regFieldsFacility");
+    const stfBox = document.getElementById("regFieldsStaff");
+    if (facBox) facBox.classList.toggle("d-none", isStaff);
+    if (stfBox) stfBox.classList.toggle("d-none", !isStaff);
+    if (!isStaff) ensureDiaBanOptionsLoaded_();
+  };
 
   window.sharedTogglePass = function(inputId, btnEl) {
     const inp = document.getElementById(inputId);
@@ -386,6 +521,41 @@
     el.classList.remove("d-none");
   }
 
+  function applyFacilityIsolationMode_(user) {
+    const isFac = isFacilityAccount_(user);
+    document.body.setAttribute("data-portal-mode", isFac ? "facility" : "staff");
+
+    const curPage = getCurrentPageName_();
+    if (isFac && curPage === "tongdan.html") {
+      window.location.replace("./dieutra.html");
+      return;
+    }
+
+    const sidebarEl =
+      document.querySelector(".portal-page-shell > aside.portal-left-sidebar") ||
+      document.getElementById("sharedSidebarMount");
+    const authActionsBox = document.getElementById("sidebarAuthActionsBox");
+    const loggedBox = document.getElementById("sidebarUserStatusBox");
+    const headerSub = document.getElementById("headerSub");
+    const btnHome = document.getElementById("btnHeaderHome");
+    const btnPwd = document.getElementById("btnHeaderChangePwd");
+
+    if (isFac) {
+      if (sidebarEl) sidebarEl.style.display = "none";
+      if (authActionsBox) authActionsBox.classList.add("d-none");
+      if (loggedBox) loggedBox.classList.add("d-none");
+      if (btnHome) btnHome.classList.add("d-none");
+      if (btnPwd) btnPwd.classList.add("d-none");
+      if (headerSub) {
+        headerSub.textContent = "Cổng Tự Kê Khai Thông Tin Chăn Nuôi Dành Cho Cơ Sở";
+      }
+    } else {
+      if (sidebarEl) sidebarEl.style.display = "";
+      if (btnHome) btnHome.classList.remove("d-none");
+      if (btnPwd) btnPwd.classList.remove("d-none");
+    }
+  }
+
   function persistAndNotifyLogin_(userObj, passwordInputEl) {
     try {
       localStorage.setItem(getSessionStorageKey_(), JSON.stringify(userObj));
@@ -403,6 +573,11 @@
     syncSharedAuthUI_();
     if (passwordInputEl) passwordInputEl.value = "";
     setSidebarQuickMsg_("");
+
+    // Nếu Cơ sở đăng nhập từ Trang chủ, đưa thẳng vào trang tự kê khai dieutra.html
+    if (isFacilityAccount_(userObj) && getCurrentPageName_() !== "dieutra.html") {
+      window.location.href = "./dieutra.html";
+    }
   }
 
   window.sharedSidebarQuickLogin = async function(event) {
@@ -427,11 +602,23 @@
     }
 
     try {
-      // Gọi trực tiếp hàm loginUser(username, password) có sẵn trong Code.gs
-      const res = await callAuthCodeGs_("loginUser", [username, password]);
+      let res = null;
+      const looksLikeEmail = username.indexOf("@") !== -1;
+
+      if (looksLikeEmail) {
+        res = await callAuthCodeGs_("loginFacilityUser", [username, password]);
+      } else {
+        res = await callAuthCodeGs_("loginUser", [username, password]);
+        if (!res || !res.success || !res.user) {
+          const facRes = await callAuthCodeGs_("loginFacilityUser", [username, password]);
+          if (facRes && facRes.success && facRes.user) {
+            res = facRes;
+          }
+        }
+      }
 
       if (!res || !res.success || !res.user) {
-        setSidebarQuickMsg_(res && res.message ? res.message : "Sai tên đăng nhập hoặc mật khẩu!");
+        setSidebarQuickMsg_(res && res.message ? res.message : "Sai tài khoản hoặc mật khẩu!");
         return;
       }
 
@@ -448,6 +635,8 @@
 
   window.openSharedRegisterModal = function() {
     ensureRegisterModalDom_();
+    ensureDiaBanOptionsLoaded_();
+
     const alertEl = document.getElementById("sharedRegAlert");
     if (alertEl) {
       alertEl.textContent = "";
@@ -495,18 +684,11 @@
     };
     if (alertEl) alertEl.classList.add("d-none");
 
-    const stationCode = String(document.getElementById("sharedRegStation")?.value || "").trim();
-    const role = String(document.getElementById("sharedRegRole")?.value || "").trim();
-    const fullName = String(document.getElementById("sharedRegFullName")?.value || "").trim();
-    const username = String(document.getElementById("sharedRegUser")?.value || "").trim();
+    const isStaff = Boolean(document.getElementById("regTypeStaff")?.checked);
     const password = String(document.getElementById("sharedRegPass")?.value || "").trim();
     const confirmPass = String(document.getElementById("sharedRegPassConfirm")?.value || "").trim();
 
-    if (!stationCode || !fullName || !username || !password) {
-      showErr("Vui lòng điền đầy đủ thông tin bắt buộc!");
-      return;
-    }
-    if (password.length < 4) {
+    if (!password || password.length < 4) {
       showErr("Mật khẩu phải có ít nhất 4 ký tự!");
       return;
     }
@@ -515,14 +697,53 @@
       return;
     }
 
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "Đang gửi...";
-    }
+    let fnName = "registerFacilityUser";
+    let payload = {};
+    let loginAccountHint = "";
 
-    try {
-      // Khớp tham số hàm registerUser(payload) trong Code.gs
-      const payload = {
+    if (!isStaff) {
+      const ownerName = String(document.getElementById("sharedRegOwnerName")?.value || "").trim();
+      const facilityName = String(document.getElementById("sharedRegFacilityName")?.value || "").trim();
+      const loaiHinh = String(document.getElementById("sharedRegLoaiHinh")?.value || "Hộ/Cá nhân").trim();
+      const phone = String(document.getElementById("sharedRegPhone")?.value || "").trim();
+      const email = String(document.getElementById("sharedRegEmail")?.value || "").trim();
+      const xaPhuong = String(document.getElementById("sharedRegXaPhuong")?.value || "").trim();
+      const apDiaChi = String(document.getElementById("sharedRegApDiaChi")?.value || "").trim();
+      const maSoHo = String(document.getElementById("sharedRegMaSoHo")?.value || "").trim();
+      const maCSCN = String(document.getElementById("sharedRegMaCSCN")?.value || "").trim();
+
+      if (!ownerName || !phone || !xaPhuong) {
+        showErr("Vui lòng nhập đầy đủ Họ tên, Số điện thoại và Xã/Phường/Đặc khu!");
+        return;
+      }
+
+      fnName = "registerFacilityUser";
+      payload = {
+        ownerName: ownerName,
+        facilityName: facilityName || ownerName,
+        loaiHinh: loaiHinh,
+        phone: phone,
+        email: email,
+        xaPhuong: xaPhuong,
+        apDiaChi: apDiaChi,
+        maSoHo: maSoHo,
+        maCSCN: maCSCN,
+        password: password
+      };
+      loginAccountHint = email || phone;
+    } else {
+      const stationCode = String(document.getElementById("sharedRegStation")?.value || "").trim();
+      const role = String(document.getElementById("sharedRegRole")?.value || "").trim();
+      const fullName = String(document.getElementById("sharedRegFullName")?.value || "").trim();
+      const username = String(document.getElementById("sharedRegUser")?.value || "").trim();
+
+      if (!stationCode || !fullName || !username) {
+        showErr("Vui lòng điền đầy đủ Đơn vị, Họ tên và Tài khoản!");
+        return;
+      }
+
+      fnName = "registerUser";
+      payload = {
         username: username,
         password: password,
         fullName: fullName,
@@ -530,24 +751,31 @@
         role: role,
         signature: ""
       };
+      loginAccountHint = username;
+    }
 
-      const res = await callAuthCodeGs_("registerUser", [payload]);
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Đang gửi...";
+    }
 
+    try {
+      const res = await callAuthCodeGs_(fnName, [payload]);
       if (!res || !res.success) {
         showErr(res && res.message ? res.message : "Đăng ký tài khoản không thành công.");
         return;
       }
 
       document.getElementById("sharedRegisterAccountForm")?.reset();
+      window.sharedSwitchRegisterType();
       window.closeSharedRegisterModal();
 
-      // Code.gs registerUser trả về sẵn res.user ở trạng thái "Đang hoạt động" -> tự đăng nhập luôn
       if (res.user && res.user.username) {
         persistAndNotifyLogin_(res.user, document.getElementById("sbQuickPass"));
       } else {
         const quickUser = document.getElementById("sbQuickUser");
-        if (quickUser) quickUser.value = username;
-        setSidebarQuickMsg_(res.message || "Đăng ký tài khoản thành công!", true);
+        if (quickUser && loginAccountHint) quickUser.value = loginAccountHint;
+        setSidebarQuickMsg_(res.message || "Đăng ký thành công!", true);
       }
     } catch (err) {
       showErr("Lỗi đăng ký: " + (err.message || err));
@@ -675,8 +903,8 @@
 
   function syncSharedAuthUI_() {
     try {
-      const raw = localStorage.getItem(getSessionStorageKey_());
-      const user = raw ? JSON.parse(raw) : null;
+      const user = getCurrentSessionUser_();
+      applyFacilityIsolationMode_(user);
 
       const badgeArea = document.getElementById("userBadgeArea");
       const badgeText = document.getElementById("badgeStation");
@@ -685,12 +913,19 @@
       const sideBadge = document.getElementById("sidebarBadgeStation");
 
       if (user && user.username) {
-        const label = (user.stationCode || "") + " - " + (user.fullName || user.username);
+        const isFac = isFacilityAccount_(user);
+        const label = isFac
+          ? ("CS: " + (user.facilityName || user.fullName || user.username) + (user.xaPhuong ? " (" + user.xaPhuong + ")" : ""))
+          : ((user.stationCode || "") + " - " + (user.fullName || user.username));
+
         if (badgeArea) badgeArea.classList.remove("d-none");
         if (badgeText) badgeText.innerText = "🏢 " + label;
-        if (authBox) authBox.classList.add("d-none");
-        if (loggedBox) loggedBox.classList.remove("d-none");
-        if (sideBadge) sideBadge.innerText = "🏢 " + label;
+
+        if (!isFac) {
+          if (authBox) authBox.classList.add("d-none");
+          if (loggedBox) loggedBox.classList.remove("d-none");
+          if (sideBadge) sideBadge.innerText = "🏢 " + label;
+        }
       } else {
         if (badgeArea) badgeArea.classList.add("d-none");
         if (authBox) authBox.classList.remove("d-none");
@@ -700,6 +935,7 @@
   }
 
   function bootstrapSharedLayout() {
+    injectFacilityIsolationStyles_();
     const curPage = getCurrentPageName_();
     renderSharedHeader_(curPage);
     renderSharedSidebar_(curPage);

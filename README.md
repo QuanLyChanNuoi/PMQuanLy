@@ -110,6 +110,17 @@ Sau đó truy cập: `http://localhost:8080/`
 
 Một số chức năng xác thực, truy xuất Sheet và tổng hợp dữ liệu yêu cầu kết nối Internet đến Google Apps Script và Google Sheets.
 
+## Chạy trên Windows
+
+Sau khi cài Node.js 20 trở lên:
+
+```bash
+npm install
+npm run build:win
+```
+
+Tệp thực thi Windows dạng portable sẽ được tạo tại thư mục `dist/`.
+
 ## Triển khai
 
 Nội dung repository được thiết kế để triển khai bằng GitHub Pages:

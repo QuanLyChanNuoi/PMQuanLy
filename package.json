@@ -1,0 +1,41 @@
+{
+  "name": "pmquanly",
+  "version": "1.0.0",
+  "description": "Phan mem Quan ly Chan nuoi",
+  "main": "main.js",
+  "author": "Chi cuc Chan nuoi va Thu y TP.HCM",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "vn.hcmc.qlcn.pmquanly",
+    "productName": "PM Quan Ly Chan Nuoi",
+    "asar": true,
+    "files": [
+      "**/*",
+      "!dist",
+      "!node_modules"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "PMQuanLy-Windows-x64-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "PMQuanLy-Windows-x64-${version}.exe"
+    }
+  }
+}

@@ -3,7 +3,7 @@
  * CHI CỤC CHĂN NUÔI VÀ THÚ Y THÀNH PHỐ HỒ CHÍ MINH - PHÒNG QUẢN LÝ CHĂN NUÔI
  * Quy định tập trung 1 nơi, tự động đồng bộ sang index.html, dieutra.html, tongdan.html
  * - Lớp phủ chào mừng toàn màn hình khi chưa đăng nhập, bật popup riêng cho Cơ sở hoặc Trạm/Phòng
- * - Đăng nhập nhanh ở sidebar & popup đăng ký 2 đối tượng (Cơ sở chăn nuôi / Cán bộ Trạm & Phòng)
+ * - Popup đăng nhập có sẵn Quên mật khẩu; thanh Header có nút Đổi MK cạnh nút Thoát
  * - Cô lập hoàn toàn tài khoản Cơ sở (FACILITY) vào luồng tự kê khai, ẩn nội dung quản lý nội bộ
  */
 (function initSharedPortalLayout() {
@@ -76,6 +76,7 @@
   ];
 
   let authActionModalBS_ = null;
+  let changePwdModalBS_ = null;
   let activeAuthAccountType_ = "FACILITY";
   let activeAuthTabMode_ = "login";
   let diaBanLoaded_ = false;
@@ -222,21 +223,16 @@
 
   function renderSharedHeader_(curPage) {
     const meta = PAGE_META_MAP[curPage] || PAGE_META_MAP["index.html"];
-    const isDieuTra = (curPage === "dieutra.html");
     const logoutExpr = "sharedPortalLogout('" + curPage + "')";
 
-    const rightControlsHtml = isDieuTra
-      ? '<a id="btnHeaderHome" href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
-        '<div id="userBadgeArea" class="d-none text-end">' +
-          '<span id="badgeStation" class="badge bg-light text-dark d-block d-sm-inline mb-1 mb-sm-0">KV1</span>' +
-          '<button type="button" id="btnHeaderChangePwd" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" onclick="openPasswordModal()" title="Đổi mật khẩu">🔑 Đổi MK</button>' +
-          '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' + logoutExpr + '">Thoát</button>' +
-        '</div>'
-      : '<a id="btnHeaderHome" href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
-        '<div id="userBadgeArea" class="d-none text-end">' +
-          '<span id="badgeStation" class="badge bg-light text-dark d-block d-sm-inline mb-1 mb-sm-0">ALL</span>' +
-          '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' + logoutExpr + '">Thoát</button>' +
-        '</div>';
+    // Hiển thị thống nhất nút Đổi MK ngay cạnh nút Thoát trên mọi trang khi đã đăng nhập
+    const rightControlsHtml =
+      '<a id="btnHeaderHome" href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
+      '<div id="userBadgeArea" class="d-none text-end">' +
+        '<span id="badgeStation" class="badge bg-light text-dark d-block d-sm-inline mb-1 mb-sm-0">ALL</span>' +
+        '<button type="button" id="btnHeaderChangePwd" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" onclick="openSharedChangePasswordModal()" title="Đổi mật khẩu">🔑 Đổi MK</button>' +
+        '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' + logoutExpr + '">Thoát</button>' +
+      '</div>';
 
     const headerHtml =
       '<div class="gov-topbar">' +
@@ -316,7 +312,6 @@
         '<span class="portal-nav-sub">' + item.sub + '</span></div></a>';
     }).join("");
 
-    const isDieuTra = (curPage === "dieutra.html");
     const logoutExpr = "sharedPortalLogout('" + curPage + "')";
 
     const authBoxHtml =
@@ -338,17 +333,19 @@
           '<div id="sbQuickAuthMsg" class="small text-danger mb-2 d-none" style="font-size:11.5px;"></div>' +
           '<div class="d-grid gap-1">' +
             '<button type="submit" id="btnSideQuickLogin" class="btn btn-sm btn-primary fw-bold">🔑 Đăng nhập</button>' +
-            '<button type="button" id="btnSideOpenRegister" class="btn btn-sm btn-outline-primary bg-white fw-bold" ' +
-              'onclick="openSharedAuthPopup(\'FACILITY\', \'register\')">📝 Đăng ký mới</button>' +
+            '<div class="d-flex gap-1">' +
+              '<button type="button" id="btnSideOpenRegister" class="btn btn-sm btn-outline-primary bg-white fw-bold flex-fill" ' +
+                'onclick="openSharedAuthPopup(\'FACILITY\', \'register\')">📝 Đăng ký</button>' +
+              '<button type="button" id="btnSideForgotPwd" class="btn btn-sm btn-outline-secondary bg-white fw-bold" ' +
+                'onclick="openSharedAuthPopup(\'STAFF\', \'forgot\')" title="Khôi phục mật khẩu">❓ Quên MK</button>' +
+            '</div>' +
           '</div>' +
         '</form>' +
       '</div>' +
       '<div id="sidebarUserStatusBox" class="d-none mt-3 p-2 rounded-3 bg-success-subtle border border-success">' +
         '<div class="small fw-bold text-success mb-2" id="sidebarBadgeStation">🏢 Đã đăng nhập</div>' +
         '<div class="d-flex gap-1">' +
-          (isDieuTra && typeof openPasswordModal === "function"
-            ? '<button type="button" class="btn btn-sm btn-outline-primary flex-fill py-0 fw-bold" onclick="openPasswordModal()">🔑 Đổi MK</button>'
-            : "") +
+          '<button type="button" class="btn btn-sm btn-outline-primary flex-fill py-0 fw-bold" onclick="openSharedChangePasswordModal()">🔑 Đổi MK</button>' +
           '<button type="button" class="btn btn-sm btn-outline-danger flex-fill py-0 fw-bold" onclick="' + logoutExpr + '">Thoát</button>' +
         '</div>' +
       '</div>';
@@ -459,21 +456,30 @@
               '<div class="btn-group w-100 btn-group-sm mb-3" role="group">' +
                 '<button type="button" id="tabAuthLogin" class="btn btn-primary fw-bold" onclick="switchSharedAuthTab(\'login\')">🔑 Đăng nhập</button>' +
                 '<button type="button" id="tabAuthRegister" class="btn btn-outline-primary fw-bold" onclick="switchSharedAuthTab(\'register\')">📝 Đăng ký mới</button>' +
+                '<button type="button" id="tabAuthForgot" class="btn btn-outline-primary fw-bold" onclick="switchSharedAuthTab(\'forgot\')">❓ Quên mật khẩu</button>' +
               '</div>' +
 
+              // 1. FORM ĐĂNG NHẬP
               '<form id="sharedPopupLoginForm" onsubmit="sharedSubmitAuthPopupLogin(event)">' +
                 '<div class="mb-2">' +
                   '<label id="lblPopupLoginUser" for="popLoginUser" class="form-label small fw-bold mb-1">Tài khoản</label>' +
                   '<input type="text" id="popLoginUser" class="form-control form-control-sm" required />' +
                 '</div>' +
-                '<div class="mb-3">' +
-                  '<label for="popLoginPass" class="form-label small fw-bold mb-1">Mật khẩu</label>' +
-                  '<input type="password" id="popLoginPass" class="form-control form-control-sm" required />' +
+                '<div class="mb-2">' +
+                  '<div class="d-flex justify-content-between align-items-center mb-1">' +
+                    '<label for="popLoginPass" class="form-label small fw-bold mb-0">Mật khẩu</label>' +
+                    '<a href="javascript:void(0)" class="small text-decoration-none fw-semibold" onclick="switchSharedAuthTab(\'forgot\')">Quên mật khẩu?</a>' +
+                  '</div>' +
+                  '<div class="input-group input-group-sm">' +
+                    '<input type="password" id="popLoginPass" class="form-control" required />' +
+                    '<button type="button" class="btn btn-outline-secondary" onclick="sharedTogglePass(\'popLoginPass\', this)">👁</button>' +
+                  '</div>' +
                 '</div>' +
-                '<div id="popAuthAlert" class="alert alert-danger py-2 px-3 small mb-2 d-none"></div>' +
-                '<button type="submit" id="btnPopLoginSubmit" class="btn btn-primary btn-sm w-100 fw-bold">Đăng nhập ngay</button>' +
+                '<div id="popAuthAlert" class="alert alert-danger py-2 px-3 small mb-2 mt-2 d-none"></div>' +
+                '<button type="submit" id="btnPopLoginSubmit" class="btn btn-primary btn-sm w-100 fw-bold mt-2">Đăng nhập ngay</button>' +
               '</form>' +
 
+              // 2. FORM ĐĂNG KÝ MỚI
               '<form id="sharedPopupRegisterForm" class="d-none" onsubmit="sharedSubmitAuthPopupRegister(event)">' +
                 '<div id="popRegFacFields" class="row g-2">' +
                   '<div class="col-12">' +
@@ -560,6 +566,47 @@
                 '<div id="popRegAlert" class="alert alert-danger py-2 px-3 small mt-2 mb-0 d-none"></div>' +
                 '<button type="submit" id="btnPopRegSubmit" class="btn btn-primary btn-sm w-100 fw-bold mt-3">Gửi đăng ký</button>' +
               '</form>' +
+
+              // 3. FORM QUÊN MẬT KHẨU
+              '<form id="sharedPopupForgotForm" class="d-none" onsubmit="sharedSubmitForgotPassword(event)">' +
+                '<div id="popForgotFacHint" class="alert alert-info py-2 px-3 small mb-2">' +
+                  'Đối với <b>Cơ sở chăn nuôi</b>, nếu quên mật khẩu vui lòng liên hệ Cán bộ Trạm CNTY phụ trách địa bàn hoặc Phòng Quản lý chăn nuôi (ĐT: <b>0932818832</b>) để được kiểm tra và cấp lại.' +
+                '</div>' +
+                '<div id="popForgotStaffFields">' +
+                  '<div class="mb-2">' +
+                    '<label for="popForgotUser" class="form-label small fw-bold mb-1">Tài khoản cán bộ cần khôi phục (*)</label>' +
+                    '<input type="text" id="popForgotUser" class="form-control form-control-sm" placeholder="VD: kv1 hoặc SĐT đăng ký" />' +
+                  '</div>' +
+                  '<div class="row g-2 mb-2">' +
+                    '<div class="col-md-6">' +
+                      '<label for="popForgotFullName" class="form-label small fw-bold mb-1">Họ tên cán bộ xác minh (*)</label>' +
+                      '<input type="text" id="popForgotFullName" class="form-control form-control-sm" placeholder="Nhập đúng họ tên đã ĐK" />' +
+                    '</div>' +
+                    '<div class="col-md-6">' +
+                      '<label for="popForgotStation" class="form-label small fw-bold mb-1">Đơn vị / Trạm KV (*)</label>' +
+                      '<select id="popForgotStation" class="form-select form-select-sm">' +
+                        '<option value="">-- Chọn đơn vị --</option>' +
+                        '<option value="QLCN">Phòng QLCN</option>' +
+                        '<option value="KV1">KV1</option><option value="KV2">KV2</option><option value="KV3">KV3</option>' +
+                        '<option value="KV4">KV4</option><option value="KV5">KV5</option><option value="KV6">KV6</option>' +
+                        '<option value="KV7">KV7</option><option value="KV8">KV8</option><option value="KV9">KV9</option>' +
+                      '</select>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="row g-2 mb-2">' +
+                    '<div class="col-md-6">' +
+                      '<label for="popForgotNewPass" class="form-label small fw-bold mb-1">Mật khẩu mới (*)</label>' +
+                      '<input type="password" id="popForgotNewPass" class="form-control form-control-sm" minlength="4" placeholder="Tối thiểu 4 ký tự" />' +
+                    '</div>' +
+                    '<div class="col-md-6">' +
+                      '<label for="popForgotConfirmPass" class="form-label small fw-bold mb-1">Nhập lại mật khẩu mới (*)</label>' +
+                      '<input type="password" id="popForgotConfirmPass" class="form-control form-control-sm" minlength="4" />' +
+                    '</div>' +
+                  '</div>' +
+                  '<div id="popForgotAlert" class="alert alert-danger py-2 px-3 small mt-2 mb-2 d-none"></div>' +
+                  '<button type="submit" id="btnPopForgotSubmit" class="btn btn-warning text-dark btn-sm w-100 fw-bold">Khôi phục mật khẩu</button>' +
+                '</div>' +
+              '</form>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -568,46 +615,206 @@
     document.body.insertAdjacentHTML("beforeend", modalHtml);
   }
 
+  /**
+   * Modal Đổi mật khẩu dùng chung (mở khi bấm nút 🔑 Đổi MK cạnh nút Thoát)
+   */
+  function ensureChangePasswordModalDom_() {
+    if (document.getElementById("sharedChangePasswordModal")) return;
+
+    const modalHtml =
+      '<div class="modal fade" id="sharedChangePasswordModal" tabindex="-1" aria-labelledby="sharedChangePwdTitle" aria-hidden="true" style="z-index: 1065;">' +
+        '<div class="modal-dialog modal-dialog-centered">' +
+          '<div class="modal-content">' +
+            '<div class="modal-header bg-primary text-white py-2">' +
+              '<h6 class="modal-title fw-bold mb-0" id="sharedChangePwdTitle">🔑 Đổi mật khẩu tài khoản</h6>' +
+              '<button type="button" class="btn-close btn-close-white" onclick="closeSharedChangePasswordModal()" aria-label="Đóng"></button>' +
+            '</div>' +
+            '<form id="sharedChangePwdForm" onsubmit="sharedSubmitChangePassword(event)">' +
+              '<div class="modal-body">' +
+                '<div class="mb-2">' +
+                  '<label for="chgPwdUsername" class="form-label small fw-bold mb-1">Tài khoản đang đăng nhập</label>' +
+                  '<input type="text" id="chgPwdUsername" class="form-control form-control-sm bg-light" readonly />' +
+                '</div>' +
+                '<div class="mb-2">' +
+                  '<label for="chgPwdOld" class="form-label small fw-bold mb-1">Mật khẩu hiện tại (*)</label>' +
+                  '<input type="password" id="chgPwdOld" class="form-control form-control-sm" required />' +
+                '</div>' +
+                '<div class="mb-2">' +
+                  '<label for="chgPwdNew" class="form-label small fw-bold mb-1">Mật khẩu mới (*)</label>' +
+                  '<input type="password" id="chgPwdNew" class="form-control form-control-sm" minlength="4" placeholder="Tối thiểu 4 ký tự" required />' +
+                '</div>' +
+                '<div class="mb-2">' +
+                  '<label for="chgPwdConfirm" class="form-label small fw-bold mb-1">Nhập lại mật khẩu mới (*)</label>' +
+                  '<input type="password" id="chgPwdConfirm" class="form-control form-control-sm" minlength="4" required />' +
+                '</div>' +
+                '<div id="chgPwdAlert" class="alert alert-danger py-2 px-3 small mt-2 mb-0 d-none"></div>' +
+              '</div>' +
+              '<div class="modal-footer py-2">' +
+                '<button type="button" class="btn btn-secondary btn-sm" onclick="closeSharedChangePasswordModal()">Hủy</button>' +
+                '<button type="submit" id="btnChgPwdSubmit" class="btn btn-primary btn-sm fw-bold">Lưu mật khẩu mới</button>' +
+              '</div>' +
+            '</form>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.body.insertAdjacentHTML("beforeend", modalHtml);
+  }
+
+  window.openSharedChangePasswordModal = function() {
+    // Nếu trang hiện tại (VD dieutra.html) đã có hàm openPasswordModal riêng thì ưu tiên dùng hoặc mở modal chung
+    if (typeof openPasswordModal === "function" && document.getElementById("passwordModal")) {
+      openPasswordModal();
+      return;
+    }
+    ensureChangePasswordModalDom_();
+    const user = getCurrentSessionUser_();
+    if (!user || !user.username) return;
+
+    const uInp = document.getElementById("chgPwdUsername");
+    const alertEl = document.getElementById("chgPwdAlert");
+    if (uInp) uInp.value = user.username;
+    if (alertEl) { alertEl.textContent = ""; alertEl.classList.add("d-none"); }
+    document.getElementById("sharedChangePwdForm")?.reset();
+    if (uInp) uInp.value = user.username;
+
+    const modalEl = document.getElementById("sharedChangePasswordModal");
+    if (!modalEl) return;
+    if (window.bootstrap && window.bootstrap.Modal) {
+      changePwdModalBS_ = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+      changePwdModalBS_.show();
+    } else {
+      modalEl.classList.add("show");
+      modalEl.style.display = "block";
+      modalEl.removeAttribute("aria-hidden");
+    }
+  };
+
+  window.closeSharedChangePasswordModal = function() {
+    const modalEl = document.getElementById("sharedChangePasswordModal");
+    if (!modalEl) return;
+    if (changePwdModalBS_) {
+      changePwdModalBS_.hide();
+    } else if (window.bootstrap && window.bootstrap.Modal) {
+      const inst = window.bootstrap.Modal.getInstance(modalEl);
+      if (inst) inst.hide();
+    } else {
+      modalEl.classList.remove("show");
+      modalEl.style.display = "none";
+      modalEl.setAttribute("aria-hidden", "true");
+    }
+  };
+
+  window.sharedSubmitChangePassword = async function(event) {
+    if (event) event.preventDefault();
+    const alertEl = document.getElementById("chgPwdAlert");
+    const btn = document.getElementById("btnChgPwdSubmit");
+    const showMsg = function(msg, isOk) {
+      if (!alertEl) return;
+      alertEl.textContent = msg;
+      alertEl.className = "alert py-2 px-3 small mt-2 mb-0 " + (isOk ? "alert-success" : "alert-danger");
+      alertEl.classList.remove("d-none");
+    };
+
+    const user = getCurrentSessionUser_();
+    if (!user || !user.username) {
+      showMsg("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.", false);
+      return;
+    }
+
+    const oldPass = String(document.getElementById("chgPwdOld")?.value || "").trim();
+    const newPass = String(document.getElementById("chgPwdNew")?.value || "").trim();
+    const confirmPass = String(document.getElementById("chgPwdConfirm")?.value || "").trim();
+
+    if (!oldPass || !newPass || newPass.length < 4) {
+      showMsg("Mật khẩu mới phải có ít nhất 4 ký tự!", false);
+      return;
+    }
+    if (newPass !== confirmPass) {
+      showMsg("Mật khẩu nhập lại không khớp!", false);
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = "Đang cập nhật..."; }
+    try {
+      const res = await callAuthCodeGs_("changeUserPassword", [{
+        actorUsername: user.username,
+        actorPassword: oldPass,
+        targetUsername: user.username,
+        newPassword: newPass
+      }]);
+
+      if (!res || !res.success) {
+        showMsg(res && res.message ? res.message : "Đổi mật khẩu không thành công.", false);
+        return;
+      }
+
+      showMsg(res.message || "Đã đổi mật khẩu thành công!", true);
+      setTimeout(function() {
+        window.closeSharedChangePasswordModal();
+      }, 1100);
+    } catch (err) {
+      showMsg("Lỗi đổi mật khẩu: " + (err.message || err), false);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Lưu mật khẩu mới"; }
+    }
+  };
+
   window.switchSharedAuthTab = function(mode) {
-    activeAuthTabMode_ = (mode === "register") ? "register" : "login";
+    activeAuthTabMode_ = (mode === "register" || mode === "forgot") ? mode : "login";
     const isReg = activeAuthTabMode_ === "register";
+    const isForgot = activeAuthTabMode_ === "forgot";
+    const isLogin = activeAuthTabMode_ === "login";
+
     const btnLogin = document.getElementById("tabAuthLogin");
     const btnReg = document.getElementById("tabAuthRegister");
+    const btnForgot = document.getElementById("tabAuthForgot");
+
     const formLogin = document.getElementById("sharedPopupLoginForm");
     const formReg = document.getElementById("sharedPopupRegisterForm");
+    const formForgot = document.getElementById("sharedPopupForgotForm");
+
     const facFields = document.getElementById("popRegFacFields");
     const staffFields = document.getElementById("popRegStaffFields");
+    const forgotFacHint = document.getElementById("popForgotFacHint");
+    const forgotStaffFields = document.getElementById("popForgotStaffFields");
+
     const titleEl = document.getElementById("sharedAuthActionTitle");
     const lblUser = document.getElementById("lblPopupLoginUser");
     const inpUser = document.getElementById("popLoginUser");
 
-    if (btnLogin) btnLogin.className = isReg ? "btn btn-outline-primary fw-bold" : "btn btn-primary fw-bold";
+    if (btnLogin) btnLogin.className = isLogin ? "btn btn-primary fw-bold" : "btn btn-outline-primary fw-bold";
     if (btnReg) btnReg.className = isReg ? "btn btn-primary fw-bold" : "btn btn-outline-primary fw-bold";
-    if (formLogin) formLogin.classList.toggle("d-none", isReg);
+    if (btnForgot) btnForgot.className = isForgot ? "btn btn-primary fw-bold" : "btn btn-outline-primary fw-bold";
+
+    if (formLogin) formLogin.classList.toggle("d-none", !isLogin);
     if (formReg) formReg.classList.toggle("d-none", !isReg);
+    if (formForgot) formForgot.classList.toggle("d-none", !isForgot);
 
     const isFacility = activeAuthAccountType_ === "FACILITY";
     if (facFields) facFields.classList.toggle("d-none", !isFacility);
     if (staffFields) staffFields.classList.toggle("d-none", isFacility);
+    if (forgotFacHint) forgotFacHint.classList.toggle("d-none", !isFacility);
+    if (forgotStaffFields) forgotStaffFields.classList.toggle("d-none", isFacility);
 
     if (titleEl) {
-      titleEl.textContent = (isReg ? "📝 Đăng ký — " : "🔑 Đăng nhập — ") +
-        (isFacility ? "Cơ sở chăn nuôi" : "Cán bộ Trạm / Phòng");
+      const prefix = isForgot ? "❓ Quên mật khẩu — " : (isReg ? "📝 Đăng ký — " : "🔑 Đăng nhập — ");
+      titleEl.textContent = prefix + (isFacility ? "Cơ sở chăn nuôi" : "Cán bộ Trạm / Phòng");
     }
     if (lblUser) lblUser.textContent = isFacility ? "Số điện thoại hoặc Gmail (*)" : "Tài khoản SĐT / Mã NV (*)";
     if (inpUser) inpUser.placeholder = isFacility ? "VD: 0909123456 hoặc ten@gmail.com" : "VD: kv1 hoặc admin";
 
-    if (isFacility) ensureDiaBanOptionsLoaded_();
+    if (isFacility && isReg) ensureDiaBanOptionsLoaded_();
   };
 
   window.openSharedAuthPopup = function(accountType, initialMode) {
     ensureAuthActionModalDom_();
     activeAuthAccountType_ = (accountType === "STAFF") ? "STAFF" : "FACILITY";
 
-    const pAlert = document.getElementById("popAuthAlert");
-    const rAlert = document.getElementById("popRegAlert");
-    if (pAlert) { pAlert.textContent = ""; pAlert.classList.add("d-none"); }
-    if (rAlert) { rAlert.textContent = ""; rAlert.classList.add("d-none"); }
+    ["popAuthAlert", "popRegAlert", "popForgotAlert"].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = ""; el.classList.add("d-none"); }
+    });
 
     window.switchSharedAuthTab(initialMode || "login");
 
@@ -696,6 +903,7 @@
       if (authActionsBox) authActionsBox.classList.add("d-none");
       if (loggedBox) loggedBox.classList.add("d-none");
       if (btnHome) btnHome.classList.add("d-none");
+      // Ẩn nút đổi mật khẩu cán bộ đối với tài khoản cơ sở (dùng Tai_Khoan_Co_So)
       if (btnPwd) btnPwd.classList.add("d-none");
       if (headerSub) headerSub.textContent = "Cổng Tự Kê Khai Thông Tin Chăn Nuôi Dành Cho Cơ Sở";
     } else {
@@ -894,6 +1102,64 @@
     }
   };
 
+  window.sharedSubmitForgotPassword = async function(event) {
+    if (event) event.preventDefault();
+    const alertEl = document.getElementById("popForgotAlert");
+    const btn = document.getElementById("btnPopForgotSubmit");
+    const showMsg = function(msg, isOk) {
+      if (!alertEl) return;
+      alertEl.textContent = msg;
+      alertEl.className = "alert py-2 px-3 small mt-2 mb-2 " + (isOk ? "alert-success" : "alert-danger");
+      alertEl.classList.remove("d-none");
+    };
+
+    const username = String(document.getElementById("popForgotUser")?.value || "").trim();
+    const fullName = String(document.getElementById("popForgotFullName")?.value || "").trim();
+    const stationCode = String(document.getElementById("popForgotStation")?.value || "").trim();
+    const newPassword = String(document.getElementById("popForgotNewPass")?.value || "").trim();
+    const confirmPassword = String(document.getElementById("popForgotConfirmPass")?.value || "").trim();
+
+    if (!username || !fullName || !stationCode || !newPassword) {
+      showMsg("Vui lòng nhập đầy đủ Tài khoản, Họ tên cán bộ, Đơn vị và Mật khẩu mới!", false);
+      return;
+    }
+    if (newPassword.length < 4) {
+      showMsg("Mật khẩu mới phải có ít nhất 4 ký tự!", false);
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showMsg("Mật khẩu nhập lại không khớp!", false);
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = "Đang khôi phục..."; }
+    try {
+      const res = await callAuthCodeGs_("resetForgotPassword", [{
+        username: username,
+        fullName: fullName,
+        stationCode: stationCode,
+        newPassword: newPassword
+      }]);
+
+      if (!res || !res.success) {
+        showMsg(res && res.message ? res.message : "Khôi phục mật khẩu không thành công.", false);
+        return;
+      }
+
+      showMsg(res.message || "Khôi phục mật khẩu thành công!", true);
+      document.getElementById("sharedPopupForgotForm")?.reset();
+      setTimeout(function() {
+        const loginU = document.getElementById("popLoginUser");
+        if (loginU) loginU.value = username;
+        window.switchSharedAuthTab("login");
+      }, 1200);
+    } catch (err) {
+      showMsg("Lỗi khôi phục mật khẩu: " + (err.message || err), false);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Khôi phục mật khẩu"; }
+    }
+  };
+
   window.sharedPortalLogout = function(pageName) {
     try {
       localStorage.removeItem(getSessionStorageKey_());
@@ -1048,6 +1314,7 @@
     renderGuestWelcomeBanner_(curPage);
     renderSharedFooter_(curPage);
     ensureAuthActionModalDom_();
+    ensureChangePasswordModalDom_();
     syncSharedAuthUI_();
   }
 

@@ -2,6 +2,7 @@
  * KHUNG GIAO DIỆN DÙNG CHUNG TOÀN HỆ THỐNG (HEADER + SIDEBAR TRÁI + FOOTER)
  * CHI CỤC CHĂN NUÔI VÀ THÚ Y THÀNH PHỐ HỒ CHÍ MINH - PHÒNG QUẢN LÝ CHĂN NUÔI
  * Quy định tập trung 1 nơi, tự động đồng bộ sang index.html, dieutra.html, tongdan.html
+ * Kết nối trực tiếp API loginUser & registerUser trong Code.gs (Web App 1)
  */
 (function initSharedPortalLayout() {
   const SHARED_ORG_CONFIG = {
@@ -14,7 +15,8 @@
     contactPerson: "Nguyễn Luật Định",
     contactPhone: "0932818832",
     copyrightOwner: "© Bản quyền thuộc Phòng Quản lý chăn nuôi.",
-    copyrightNote: "Phát triển phục vụ công tác thống kê, quản lý nhà nước về chăn nuôi và thú y."
+    copyrightNote: "Phát triển phục vụ công tác thống kê, quản lý nhà nước về chăn nuôi và thú y.",
+    defaultAuthExecUrl: "https://script.google.com/macros/s/AKfycbyjXvllZ_8hW2NjE27xtnTvs-HtjOAWVlw3dwtbuigFp_AWC67milLvXffbIEKkz1ml/exec"
   };
 
   const PAGE_META_MAP = {
@@ -84,6 +86,56 @@
     return path || "index.html";
   }
 
+  function resolveAuthGasUrl_() {
+    if (typeof PM_HUB_CONFIG !== "undefined") {
+      if (PM_HUB_CONFIG.dieuTraExecUrl) return String(PM_HUB_CONFIG.dieuTraExecUrl).trim();
+      if (PM_HUB_CONFIG.gasExecUrl) return String(PM_HUB_CONFIG.gasExecUrl).trim();
+      if (PM_HUB_CONFIG.execUrl) return String(PM_HUB_CONFIG.execUrl).trim();
+    }
+    if (typeof DIEU_TRA_CONFIG !== "undefined" && DIEU_TRA_CONFIG.gasExecUrl) {
+      return String(DIEU_TRA_CONFIG.gasExecUrl).trim();
+    }
+    if (typeof APP_CONFIG !== "undefined" && APP_CONFIG.gasExecUrl) {
+      return String(APP_CONFIG.gasExecUrl).trim();
+    }
+    if (typeof PORTAL_CONFIG !== "undefined" && PORTAL_CONFIG.DIEU_TRA_WEBAPP_URL) {
+      return String(PORTAL_CONFIG.DIEU_TRA_WEBAPP_URL).trim();
+    }
+    if (typeof GAS_EXEC_URL !== "undefined" && GAS_EXEC_URL) {
+      return String(GAS_EXEC_URL).trim();
+    }
+    return SHARED_ORG_CONFIG.defaultAuthExecUrl;
+  }
+
+  /**
+   * Gọi trực tiếp hàm trong Code.gs (Web App 1: loginUser, registerUser) qua doPost(e)
+   */
+  async function callAuthCodeGs_(fnName, args) {
+    const endpoint = resolveAuthGasUrl_();
+    if (!endpoint || endpoint.indexOf("/exec") === -1) {
+      throw new Error("Chưa cấu hình URL /exec của Web App Điều tra.");
+    }
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        fn: fnName,
+        args: Array.isArray(args) ? args : []
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error("Lỗi kết nối máy chủ (HTTP " + response.status + ").");
+    }
+
+    const payload = await response.json();
+    if (payload && payload.__apiError) {
+      throw new Error(payload.message || ("Lỗi thực thi hàm " + fnName));
+    }
+    return (payload && Object.prototype.hasOwnProperty.call(payload, "data")) ? payload.data : payload;
+  }
+
   function formatVietnameseDate_() {
     const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
     const now = new Date();
@@ -96,10 +148,7 @@
   function renderSharedHeader_(curPage) {
     const meta = PAGE_META_MAP[curPage] || PAGE_META_MAP["index.html"];
     const isDieuTra = (curPage === "dieutra.html");
-
-    const logoutExpr = curPage === "tongdan.html"
-      ? "sharedPortalLogout('tongdan.html')"
-      : (curPage === "dieutra.html" ? "sharedPortalLogout('dieutra.html')" : "sharedPortalLogout('index.html')");
+    const logoutExpr = "sharedPortalLogout('" + curPage + "')";
 
     const rightControlsHtml = isDieuTra
       ? '<a href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
@@ -200,12 +249,12 @@
         '<form id="sidebarQuickLoginForm" onsubmit="sharedSidebarQuickLogin(event)">' +
           '<div class="mb-2">' +
             '<input type="text" id="sbQuickUser" name="username" class="form-control form-control-sm bg-white" ' +
-              'placeholder="Tên đăng nhập (user)" autocomplete="username" required />' +
+              'placeholder="Tài khoản (SĐT/Mã NV)" autocomplete="username" required />' +
           '</div>' +
           '<div class="mb-2">' +
             '<div class="input-group input-group-sm">' +
               '<input type="password" id="sbQuickPass" name="password" class="form-control bg-white" ' +
-                'placeholder="Mật khẩu (pass)" autocomplete="current-password" required />' +
+                'placeholder="Mật khẩu" autocomplete="current-password" required />' +
               '<button type="button" class="btn btn-outline-secondary bg-white" ' +
                 'onclick="sharedTogglePass(\'sbQuickPass\', this)" title="Hiện / Ẩn mật khẩu">👁</button>' +
             '</div>' +
@@ -270,7 +319,7 @@
                     '</select>' +
                   '</div>' +
                   '<div class="col-md-6">' +
-                    '<label for="sharedRegRole" class="form-label small fw-bold mb-1">Vai trò / Chức danh</label>' +
+                    '<label for="sharedRegRole" class="form-label small fw-bold mb-1">Chức vụ / Quyền hạn</label>' +
                     '<select id="sharedRegRole" class="form-select form-select-sm" required>' +
                       '<option value="Chuyên viên trạm Khu vực">Chuyên viên trạm Khu vực</option>' +
                       '<option value="Lãnh đạo trạm Khu vực">Lãnh đạo trạm Khu vực</option>' +
@@ -279,24 +328,24 @@
                     '</select>' +
                   '</div>' +
                   '<div class="col-12">' +
-                    '<label for="sharedRegFullName" class="form-label small fw-bold mb-1">Họ và tên</label>' +
+                    '<label for="sharedRegFullName" class="form-label small fw-bold mb-1">Họ và tên cán bộ</label>' +
                     '<input type="text" id="sharedRegFullName" class="form-control form-control-sm" ' +
-                      'placeholder="Nhập họ và tên cán bộ" required />' +
+                      'placeholder="Nhập họ và tên đầy đủ" required />' +
                   '</div>' +
                   '<div class="col-md-6">' +
-                    '<label for="sharedRegUser" class="form-label small fw-bold mb-1">Tên đăng nhập (user)</label>' +
+                    '<label for="sharedRegUser" class="form-label small fw-bold mb-1">Tài khoản (SĐT / Mã NV)</label>' +
                     '<input type="text" id="sharedRegUser" class="form-control form-control-sm" ' +
-                      'placeholder="Viết liền, không dấu" required />' +
+                      'placeholder="VD: 0909123456 hoặc kv5_nv1" required />' +
                   '</div>' +
                   '<div class="col-md-6">' +
-                    '<label for="sharedRegPass" class="form-label small fw-bold mb-1">Mật khẩu (pass)</label>' +
+                    '<label for="sharedRegPass" class="form-label small fw-bold mb-1">Mật khẩu</label>' +
                     '<input type="password" id="sharedRegPass" class="form-control form-control-sm" ' +
-                      'placeholder="Tối thiểu 6 ký tự" minlength="6" required />' +
+                      'placeholder="Tối thiểu 4 ký tự" minlength="4" required />' +
                   '</div>' +
                   '<div class="col-12">' +
                     '<label for="sharedRegPassConfirm" class="form-label small fw-bold mb-1">Nhập lại mật khẩu</label>' +
                     '<input type="password" id="sharedRegPassConfirm" class="form-control form-control-sm" ' +
-                      'placeholder="Nhập lại mật khẩu" minlength="6" required />' +
+                      'placeholder="Nhập lại mật khẩu" minlength="4" required />' +
                   '</div>' +
                 '</div>' +
                 '<div id="sharedRegAlert" class="alert alert-danger py-2 px-3 small mt-3 mb-0 d-none"></div>' +
@@ -337,6 +386,25 @@
     el.classList.remove("d-none");
   }
 
+  function persistAndNotifyLogin_(userObj, passwordInputEl) {
+    try {
+      localStorage.setItem(getSessionStorageKey_(), JSON.stringify(userObj));
+      sessionStorage.setItem("PMQL_CURRENT_USER", JSON.stringify(userObj));
+    } catch (e) {}
+
+    if (typeof applyLoggedInUser === "function") {
+      applyLoggedInUser(userObj);
+    } else if (typeof onPortalLoggedIn === "function") {
+      onPortalLoggedIn(userObj);
+    } else if (typeof onUserLoggedIn === "function") {
+      onUserLoggedIn(userObj);
+    }
+
+    syncSharedAuthUI_();
+    if (passwordInputEl) passwordInputEl.value = "";
+    setSidebarQuickMsg_("");
+  }
+
   window.sharedSidebarQuickLogin = async function(event) {
     if (event) event.preventDefault();
     setSidebarQuickMsg_("");
@@ -349,7 +417,7 @@
     const password = String(pEl ? pEl.value : "").trim();
 
     if (!username || !password) {
-      setSidebarQuickMsg_("Vui lòng nhập tên đăng nhập và mật khẩu.");
+      setSidebarQuickMsg_("Vui lòng nhập tài khoản và mật khẩu.");
       return;
     }
 
@@ -359,36 +427,15 @@
     }
 
     try {
-      let res = null;
-      if (typeof callGasApi === "function") {
-        res = await callGasApi("loginPortalUser", [username, password, false]);
-      } else if (typeof loginPortalUser === "function") {
-        res = await loginPortalUser(username, password, false);
-      } else {
-        throw new Error("Không tìm thấy cầu nối API đăng nhập.");
-      }
+      // Gọi trực tiếp hàm loginUser(username, password) có sẵn trong Code.gs
+      const res = await callAuthCodeGs_("loginUser", [username, password]);
 
       if (!res || !res.success || !res.user) {
-        setSidebarQuickMsg_(res && res.message ? res.message : "Sai tài khoản hoặc mật khẩu.");
+        setSidebarQuickMsg_(res && res.message ? res.message : "Sai tên đăng nhập hoặc mật khẩu!");
         return;
       }
 
-      try {
-        localStorage.setItem(getSessionStorageKey_(), JSON.stringify(res.user));
-        sessionStorage.setItem("PMQL_CURRENT_USER", JSON.stringify(res.user));
-      } catch (e) {}
-
-      if (typeof applyLoggedInUser === "function") {
-        applyLoggedInUser(res.user);
-      } else if (typeof onPortalLoggedIn === "function") {
-        onPortalLoggedIn(res.user);
-      } else if (typeof onUserLoggedIn === "function") {
-        onUserLoggedIn(res.user);
-      }
-
-      syncSharedAuthUI_();
-      if (pEl) pEl.value = "";
-      setSidebarQuickMsg_("");
+      persistAndNotifyLogin_(res.user, pEl);
     } catch (err) {
       setSidebarQuickMsg_("Lỗi đăng nhập: " + (err.message || err));
     } finally {
@@ -452,15 +499,19 @@
     const role = String(document.getElementById("sharedRegRole")?.value || "").trim();
     const fullName = String(document.getElementById("sharedRegFullName")?.value || "").trim();
     const username = String(document.getElementById("sharedRegUser")?.value || "").trim();
-    const password = String(document.getElementById("sharedRegPass")?.value || "");
-    const confirmPass = String(document.getElementById("sharedRegPassConfirm")?.value || "");
+    const password = String(document.getElementById("sharedRegPass")?.value || "").trim();
+    const confirmPass = String(document.getElementById("sharedRegPassConfirm")?.value || "").trim();
 
     if (!stationCode || !fullName || !username || !password) {
-      showErr("Vui lòng nhập đầy đủ các thông tin bắt buộc.");
+      showErr("Vui lòng điền đầy đủ thông tin bắt buộc!");
+      return;
+    }
+    if (password.length < 4) {
+      showErr("Mật khẩu phải có ít nhất 4 ký tự!");
       return;
     }
     if (password !== confirmPass) {
-      showErr("Mật khẩu nhập lại không khớp.");
+      showErr("Mật khẩu nhập lại không khớp!");
       return;
     }
 
@@ -470,38 +521,36 @@
     }
 
     try {
+      // Khớp tham số hàm registerUser(payload) trong Code.gs
       const payload = {
+        username: username,
+        password: password,
+        fullName: fullName,
         stationCode: stationCode,
         role: role,
-        fullName: fullName,
-        username: username,
-        password: password
+        signature: ""
       };
 
-      let res = null;
-      if (typeof callGasApi === "function") {
-        res = await callGasApi("registerPortalAccount", [payload]);
-      } else if (typeof registerPortalAccount === "function") {
-        res = await registerPortalAccount(payload);
-      } else {
-        throw new Error("Chưa cấu hình hàm đăng ký tài khoản trên máy chủ.");
-      }
+      const res = await callAuthCodeGs_("registerUser", [payload]);
 
       if (!res || !res.success) {
         showErr(res && res.message ? res.message : "Đăng ký tài khoản không thành công.");
         return;
       }
 
-      const quickUser = document.getElementById("sbQuickUser");
-      const quickPass = document.getElementById("sbQuickPass");
-      if (quickUser) quickUser.value = username;
-      if (quickPass) quickPass.value = "";
-      setSidebarQuickMsg_(res.message || "Đã đăng ký tài khoản. Vui lòng nhập mật khẩu để đăng nhập.", true);
-
       document.getElementById("sharedRegisterAccountForm")?.reset();
       window.closeSharedRegisterModal();
+
+      // Code.gs registerUser trả về sẵn res.user ở trạng thái "Đang hoạt động" -> tự đăng nhập luôn
+      if (res.user && res.user.username) {
+        persistAndNotifyLogin_(res.user, document.getElementById("sbQuickPass"));
+      } else {
+        const quickUser = document.getElementById("sbQuickUser");
+        if (quickUser) quickUser.value = username;
+        setSidebarQuickMsg_(res.message || "Đăng ký tài khoản thành công!", true);
+      }
     } catch (err) {
-      showErr("Lỗi gửi đăng ký: " + (err.message || err));
+      showErr("Lỗi đăng ký: " + (err.message || err));
     } finally {
       if (btn) {
         btn.disabled = false;

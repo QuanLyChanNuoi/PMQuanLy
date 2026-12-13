@@ -118,9 +118,16 @@
       '<div class="gov-topbar">' +
         '<div class="main-container py-0 d-flex justify-content-between align-items-center flex-wrap gap-1">' +
           '<span id="govCurrentDate">' + formatVietnameseDate_() + '</span>' +
-          '<div class="d-flex align-items-center gap-3">' +
+          '<div class="d-flex align-items-center gap-3 flex-wrap">' +
             '<a href="' + SHARED_ORG_CONFIG.homeHref + '">🏠 Trang chủ Hệ thống</a>' +
             '<a href="' + SHARED_ORG_CONFIG.govPortalUrl + '" target="_blank" rel="noopener">🌐 Cổng TTĐT chicuccntyhcm.gov.vn</a>' +
+            '<button type="button" id="btnSharedClearCache" ' +
+              'class="btn btn-sm btn-warning text-dark fw-bold py-0 px-2" ' +
+              'style="font-size:11.5px; line-height:1.4;" ' +
+              'onclick="sharedClearCacheAndRefresh(this)" ' +
+              'title="Xóa cache trình duyệt và tải lại số liệu mới">' +
+              '🔄 Xóa cache' +
+            '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -518,6 +525,69 @@
     }
 
     syncSharedAuthUI_();
+  };
+
+  window.sharedClearCacheAndRefresh = async function(btnEl) {
+    const originalText = btnEl ? btnEl.innerHTML : "🔄 Xóa cache";
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerHTML = "⏳ Đang xóa...";
+    }
+
+    try {
+      const keepSessionKey = getSessionStorageKey_();
+
+      try {
+        Object.keys(localStorage).forEach(function(k) {
+          if (k === keepSessionKey) return;
+          if (/cache|bundle|portal|tongdan|dieutra|ward|station|stats|csdl/i.test(k)) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (e) {}
+
+      try {
+        Object.keys(sessionStorage).forEach(function(k) {
+          if (k === "PMQL_CURRENT_USER") return;
+          if (/cache|bundle|portal|tongdan|dieutra|ward|station|stats|csdl/i.test(k)) {
+            sessionStorage.removeItem(k);
+          }
+        });
+      } catch (e) {}
+
+      if (window.caches && typeof window.caches.keys === "function") {
+        try {
+          const cacheNames = await window.caches.keys();
+          await Promise.all(cacheNames.map(function(name) {
+            return window.caches.delete(name);
+          }));
+        } catch (e) {}
+      }
+
+      if (typeof refreshPortalData === "function") {
+        await refreshPortalData(true);
+        return;
+      }
+      if (typeof loadConsolidatedPortalBundle === "function") {
+        await loadConsolidatedPortalBundle(true);
+        return;
+      }
+      if (typeof reloadDashboardData === "function") {
+        await reloadDashboardData(true);
+        return;
+      }
+
+      const url = new URL(window.location.href);
+      url.searchParams.set("_refresh", String(Date.now()));
+      window.location.replace(url.toString());
+    } catch (err) {
+      window.location.reload(true);
+    } finally {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = originalText;
+      }
+    }
   };
 
   function renderSharedFooter_(curPage) {

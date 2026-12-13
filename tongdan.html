@@ -107,9 +107,14 @@
 
           <!-- TAB 0: TỔNG ĐÀN 168 XÃ / PHƯỜNG / ĐẶC KHU & CHẠY ĐỒNG BỘ BÁO CÁO TRẠM -->
           <div id="paneTongDan168XaPhuong" class="sub-tab-pane">
-            <!-- BỘ ĐIỀU KHIỂN QUÉT THƯ MỤC NĂM/THÁNG & CẬP NHẬT CSDL -->
-            <div class="p-3 mb-3 rounded-3 bg-light border border-primary-subtle">
-              <div class="fw-bold text-primary small mb-2">⚡ TỔNG HỢP TỰ ĐỘNG TỪ BÁO CÁO 9 TRẠM KHU VỰC</div>
+            <!-- BỘ ĐIỀU KHIỂN QUÉT THƯ MỤC NĂM/THÁNG & CẬP NHẬT CSDL (CHỈ QLCN / ADMIN) -->
+            <div id="stationScanControlCard" class="p-3 mb-3 rounded-3 bg-light border border-primary-subtle">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <div class="fw-bold text-primary small">⚡ TỔNG HỢP TỰ ĐỘNG TỪ BÁO CÁO 9 TRẠM KHU VỰC (SAO LƯU EXCEL → XÓA CŨ → QUÉT LẠI)</div>
+                <a href="https://drive.google.com/drive/folders/1fuuGscb3S7wIAjsZ3XxUubHP5rNNTTkD" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary py-0 px-2 fw-bold" style="font-size: 12px;">
+                  📂 Mở Thư mục Drive Báo cáo &amp; Backup Excel
+                </a>
+              </div>
               <div class="row g-2 align-items-end">
                 <div class="col-6 col-md-2">
                   <label class="form-label small fw-bold mb-1">Năm thư mục:</label>
@@ -135,12 +140,15 @@
                   <input type="text" id="aggPeriodInput" class="form-control form-control-sm fw-bold" value="11/2026" placeholder="VD: 11/2026 hoặc 12/2026">
                 </div>
                 <div class="col-12 col-md-5">
-                  <button type="button" id="btnRunStationAggregator" class="btn btn-sm btn-primary fw-bold w-100 py-2" onclick="runStationAggregatorFromTab0()">
-                    ⚡ Quét Thư mục / ZIP &amp; Cập nhật CSDL
+                  <button type="button" id="btnRunStationAggregator" class="btn btn-sm btn-primary fw-bold w-100 py-2" onclick="runStationAggregatorFromTab0()" disabled>
+                    🔒 Chỉ tài khoản Phòng QLCN / Admin được quét CSDL
                   </button>
                 </div>
               </div>
-              <div id="boxAggregatorRunLog" class="d-none mt-2 p-2 rounded bg-white border small" style="max-height: 180px; overflow-y: auto;"></div>
+              <div id="boxScanPermissionNotice" class="mt-2 p-2 rounded bg-warning-subtle border border-warning-subtle text-dark small">
+                🔒 <b>Yêu cầu phân quyền:</b> Vui lòng đăng nhập bằng tài khoản <b>Phòng Quản lý chăn nuôi (QLCN)</b> hoặc <b>Quản trị viên (Admin)</b> để mở khóa nút quét thư mục, sao lưu Excel và cập nhật CSDL.
+              </div>
+              <div id="boxAggregatorRunLog" class="d-none mt-2 p-2 rounded bg-white border small" style="max-height: 200px; overflow-y: auto;"></div>
             </div>
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -149,6 +157,22 @@
                 <div class="small text-muted" id="lblWard168Hint">Đồng bộ theo từng Xã / Phường / Đặc khu &amp; Trạm Khu vực (KV1–KV9)</div>
               </div>
               <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="d-flex align-items-center gap-1">
+                  <label for="selWard168HistoryPeriod" class="small fw-bold text-primary text-nowrap mb-0">📅 Kỳ tổng hợp:</label>
+                  <select id="selWard168HistoryPeriod" class="form-select form-select-sm w-auto fw-bold border-primary text-primary" onchange="onChangeWard168HistoryPeriod()">
+                    <option value="">Kỳ hiện tại trên CSDL</option>
+                    <option value="12/2026">Tháng 12/2026</option>
+                    <option value="11/2026">Tháng 11/2026</option>
+                    <option value="10/2026">Tháng 10/2026</option>
+                    <option value="09/2026">Tháng 09/2026</option>
+                    <option value="08/2026">Tháng 08/2026</option>
+                    <option value="07/2026">Tháng 07/2026</option>
+                    <option value="06/2026">Tháng 06/2026</option>
+                    <option value="05/2026">Tháng 05/2026</option>
+                    <option value="04/2026">Tháng 04/2026</option>
+                    <option value="03/2026">Tháng 03/2026</option>
+                  </select>
+                </div>
                 <select id="selWard168StatusFilter" class="form-select form-select-sm w-auto fw-bold" onchange="renderWard168Table()">
                   <option value="ALL" selected>Tất cả địa bàn</option>
                   <option value="HAS_DATA">✅ Đã có báo cáo đàn</option>
@@ -836,7 +860,59 @@
       .toLowerCase();
   }
 
+  function canScanStationAggregator_(user) {
+    if (!user || typeof user !== "object") return false;
+    const u = String(user.username || "").trim().toLowerCase();
+    const st = String(user.stationCode || "").trim().toUpperCase();
+    const r = removeDiacriticsLower_(user.role || "");
+    return (
+      u === "admin" ||
+      st === "ALL" ||
+      st === "QLCN" ||
+      r.indexOf("quan tri") !== -1 ||
+      r.indexOf("phong quan ly chan nuoi") !== -1 ||
+      r.indexOf("qlcn") !== -1
+    );
+  }
+
+  function updateStationAggregatorPermissionUI_(user) {
+    const btn = document.getElementById("btnRunStationAggregator");
+    const notice = document.getElementById("boxScanPermissionNotice");
+    const allowed = canScanStationAggregator_(user);
+
+    if (btn) {
+      btn.disabled = !allowed;
+      if (allowed) {
+        btn.classList.remove("btn-secondary");
+        btn.classList.add("btn-primary");
+        btn.innerHTML = '⚡ Quét Thư mục / ZIP &amp; Cập nhật CSDL';
+      } else {
+        btn.classList.remove("btn-primary");
+        btn.classList.add("btn-secondary");
+        btn.innerHTML = '🔒 Chỉ tài khoản Phòng QLCN / Admin được quét CSDL';
+      }
+    }
+
+    if (notice) {
+      if (allowed) {
+        notice.classList.add("d-none");
+      } else {
+        notice.classList.remove("d-none");
+        if (user && user.username) {
+          notice.innerHTML =
+            '🔒 <b>Hạn chế phân quyền (' + user.stationCode + ' - ' + user.fullName + '):</b> ' +
+            'Chỉ tài khoản <b>Phòng Quản lý chăn nuôi (QLCN)</b> hoặc <b>Quản trị viên (Admin)</b> mới được nhấn nút quét thư mục, sao lưu Excel và cập nhật CSDL.';
+        } else {
+          notice.innerHTML =
+            '🔒 <b>Yêu cầu phân quyền:</b> Vui lòng đăng nhập bằng tài khoản <b>Phòng Quản lý chăn nuôi (QLCN)</b> hoặc <b>Quản trị viên (Admin)</b> để mở khóa nút quét thư mục, sao lưu Excel và cập nhật CSDL.';
+        }
+      }
+    }
+  }
+
   window.addEventListener("DOMContentLoaded", function() {
+    updateStationAggregatorPermissionUI_(null);
+
     let savedUser = null;
     try {
       const globalKey = (typeof PM_HUB_CONFIG !== "undefined" && PM_HUB_CONFIG.sessionKey) ? PM_HUB_CONFIG.sessionKey : "QLCN_GLOBAL_SESSION_V1";
@@ -867,6 +943,8 @@
 
   function applyPortalUser(user) {
     PORTAL_USER = user;
+    updateStationAggregatorPermissionUI_(user);
+
     try {
       const globalKey = (typeof PM_HUB_CONFIG !== "undefined" && PM_HUB_CONFIG.sessionKey) ? PM_HUB_CONFIG.sessionKey : "QLCN_GLOBAL_SESSION_V1";
       localStorage.setItem(globalKey, JSON.stringify(user));
@@ -917,6 +995,8 @@
 
   function logoutPortal() {
     PORTAL_USER = null;
+    updateStationAggregatorPermissionUI_(null);
+
     try {
       const globalKey = (typeof PM_HUB_CONFIG !== "undefined" && PM_HUB_CONFIG.sessionKey) ? PM_HUB_CONFIG.sessionKey : "QLCN_GLOBAL_SESSION_V1";
       localStorage.removeItem(globalKey);
@@ -993,13 +1073,41 @@
     if (target) target.classList.remove("d-none");
   }
 
+  function populateHistoryPeriodDropdown_(availablePeriods, selectedPeriod) {
+    const sel = document.getElementById("selWard168HistoryPeriod");
+    if (!sel) return;
+
+    const currentVal = selectedPeriod !== undefined ? selectedPeriod : sel.value;
+    if (Array.isArray(availablePeriods) && availablePeriods.length > 0) {
+      const opts = ['<option value="">Kỳ mới nhất trên CSDL</option>'];
+      availablePeriods.forEach(function(p) {
+        opts.push('<option value="' + p + '">Tháng ' + p + '</option>');
+      });
+      sel.innerHTML = opts.join("");
+      sel.value = currentVal || "";
+    }
+  }
+
+  function onChangeWard168HistoryPeriod() {
+    loadPortalData();
+  }
+
   function loadPortalData() {
     const st = document.getElementById("filterStationPortal") ? document.getElementById("filterStationPortal").value : "ALL";
-    showPortalLoading("Đang đồng bộ số liệu từ các tệp Google Sheets...");
+    const histPeriodEl = document.getElementById("selWard168HistoryPeriod");
+    const histPeriod = histPeriodEl ? histPeriodEl.value : "";
+
+    showPortalLoading(
+      histPeriod
+        ? ("Đang tải số liệu tổng hợp kỳ Tháng " + histPeriod + "...")
+        : "Đang đồng bộ số liệu từ các tệp Google Sheets..."
+    );
+
     google.script.run
       .withSuccessHandler(function(bundle) {
         hidePortalLoading();
         PORTAL_BUNDLE = bundle;
+        populateHistoryPeriodDropdown_(bundle && bundle.availablePeriods, histPeriod);
         renderPortalBundle(bundle);
         renderWard168Table();
         syncPeriodEditorFromBundle();
@@ -1009,11 +1117,11 @@
         hidePortalLoading();
         alert("Lỗi tải dữ liệu tổng hợp: " + err.message);
       })
-      .getConsolidatedPortalBundle(st);
+      .getConsolidatedPortalBundle(st, histPeriod);
   }
 
   // ============================================================================
-  // TAB 0: CHẠY STATIONFOLDERAGGREGATOR.GS & TỔNG ĐÀN 168 XÃ / PHƯỜNG / ĐẶC KHU
+  // TAB 0: CHẠY STATIONFOLDERAGGREGATOR.GS (KHÓA QUYỀN QLCN/ADMIN + BACKUP EXCEL)
   // ============================================================================
   function syncAggPeriodDefault() {
     const yEl = document.getElementById("aggYearSelect");
@@ -1027,14 +1135,15 @@
 
   function resetAggregatorUiState() {
     AGGREGATOR_RUNNING = false;
-    const btn = document.getElementById("btnRunStationAggregator");
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = '⚡ Quét Thư mục / ZIP &amp; Cập nhật CSDL';
-    }
+    updateStationAggregatorPermissionUI_(PORTAL_USER);
   }
 
   function runStationAggregatorFromTab0() {
+    if (!canScanStationAggregator_(PORTAL_USER)) {
+      alert("🔒 Chỉ tài khoản Phòng Quản lý chăn nuôi (QLCN) hoặc Quản trị viên (Admin) mới được phép nhấn nút quét thư mục và cập nhật CSDL!");
+      return;
+    }
+
     if (AGGREGATOR_RUNNING) {
       alert("Tiến trình quét dữ liệu các Trạm đang chạy, vui lòng chờ hoàn tất!");
       return;
@@ -1046,20 +1155,29 @@
       ? document.getElementById("aggPeriodInput").value.trim()
       : (String(mVal).padStart(2, "0") + "/" + yVal);
 
+    const confirmed = confirm(
+      "Xác nhận quy trình cập nhật CSDL kỳ " + pVal + ":\n" +
+      "1. Tự động tải bản sao lưu Excel (.xlsx) của CSDL hiện tại vào thư mục Nam_" + yVal + "/Thang_" + mVal + ";\n" +
+      "2. Xóa toàn bộ dữ liệu cũ trên 7 sheet CSDL;\n" +
+      "3. Quét lại toàn bộ báo cáo trạm và đổ dữ liệu mới.\n\n" +
+      "Bạn có muốn tiếp tục?"
+    );
+    if (!confirmed) return;
+
     const btn = document.getElementById("btnRunStationAggregator");
     const logBox = document.getElementById("boxAggregatorRunLog");
 
     AGGREGATOR_RUNNING = true;
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang quét &amp; tổng hợp kỳ ' + pVal + '...';
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang sao lưu Excel, xóa cũ &amp; quét kỳ ' + pVal + '...';
     }
 
     if (logBox) {
       logBox.classList.remove("d-none");
       logBox.innerHTML =
         '<div class="d-flex justify-content-between align-items-center mb-1">' +
-        '  <span class="text-primary fw-bold">⏳ Đang quét thư mục Nam_' + yVal + ' / Thang_' + mVal + ' (kỳ ' + pVal + ')... Bạn vẫn có thể thao tác các tab khác bình thường.</span>' +
+        '  <span class="text-primary fw-bold">⏳ Đang sao lưu Excel vào Nam_' + yVal + '/Thang_' + mVal + ', xóa dữ liệu cũ và quét báo cáo kỳ ' + pVal + '...</span>' +
         '  <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="resetAggregatorUiState(); document.getElementById(\'boxAggregatorRunLog\').classList.add(\'d-none\');">Đóng</button>' +
         '</div>';
     }
@@ -1090,6 +1208,13 @@
           return;
         }
 
+        const backupHtml = res.backupFile
+          ? '<div class="mb-1 p-1 px-2 rounded bg-success-subtle text-success border border-success-subtle">' +
+            '📦 <b>Đã lưu bản sao lưu Excel trước khi xóa:</b> ' +
+            '<a href="' + res.backupFile.fileUrl + '" target="_blank" rel="noopener" class="fw-bold text-decoration-underline">' + res.backupFile.fileName + '</a> ' +
+            '(Thư mục: <b>' + res.backupFile.folderName + '</b>)</div>'
+          : "";
+
         const logsHtml = (res.processedLogs || []).map(function(it) {
           if (it.error) {
             return '<div>• <b>' + it.fileName + '</b> (' + it.station + '): <span class="text-danger">' + it.error + '</span></div>';
@@ -1098,7 +1223,7 @@
         }).join("");
 
         const summaryHtml = res.writeSummary
-          ? '<div class="small text-secondary mt-1">Ghi vào CSDL: ' +
+          ? '<div class="small text-secondary mt-1">Ghi mới vào CSDL: ' +
             Object.keys(res.writeSummary).map(function(k) {
               return k.replace("CSDL_", "") + ": <b>" + res.writeSummary[k] + "</b>";
             }).join(" • ") + '</div>'
@@ -1108,6 +1233,7 @@
           logBox.classList.remove("d-none");
           logBox.innerHTML =
             '<div class="text-success fw-bold mb-1">✅ Hoàn tất quét thư mục [' + (res.scannedFolder || "") + '] — Kỳ ' + (res.period || pVal) + ' (' + (res.filesScanned || 0) + ' tệp)</div>' +
+            backupHtml +
             summaryHtml +
             (logsHtml || '<div class="text-muted">Không tìm thấy tệp báo cáo phù hợp trong thư mục này.</div>');
         }
@@ -1123,7 +1249,7 @@
         }
         alert("Lỗi gọi tổng hợp báo cáo Trạm: " + errMsg);
       })
-      .syncAllStationReportsFromDrive(yVal, mVal, pVal);
+      .syncAllStationReportsFromDrive(yVal, mVal, pVal, PORTAL_USER);
   }
 
   function getWard168RowsFromBundle_(b) {
@@ -1162,6 +1288,18 @@
   function renderWard168Table() {
     const tbody = document.getElementById("tblWard168Body");
     if (!tbody) return;
+
+    const hintEl = document.getElementById("lblWard168Hint");
+    const histPeriodEl = document.getElementById("selWard168HistoryPeriod");
+    const activePeriod = (histPeriodEl && histPeriodEl.value)
+      ? histPeriodEl.value
+      : ((PORTAL_BUNDLE && PORTAL_BUNDLE.selectedPeriod) || "");
+
+    if (hintEl) {
+      hintEl.innerHTML = activePeriod
+        ? ('Đang hiển thị số liệu tổng hợp kỳ <b>Tháng ' + activePeriod + '</b> theo từng Xã / Phường / Đặc khu &amp; Trạm Khu vực (KV1–KV9)')
+        : 'Đồng bộ theo từng Xã / Phường / Đặc khu &amp; Trạm Khu vực (KV1–KV9)';
+    }
 
     const allWards = getWard168RowsFromBundle_(PORTAL_BUNDLE);
     const stFilter = document.getElementById("filterStationPortal")

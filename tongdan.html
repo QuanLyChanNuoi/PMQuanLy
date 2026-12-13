@@ -2,7 +2,7 @@
 <html lang="vi">
   <head>
   <meta charset="UTF-8">
-  <title>Quản lý Tổng đàn &amp; Thống kê Chăn nuôi | Chi cục Chăn nuôi và Thú y TP.HCM</title>
+  <title>Tổng hợp Chăn nuôi &amp; Thống kê 168 Xã/Phường | Chi cục Chăn nuôi và Thú y TP.HCM</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <link rel="icon" type="image/x-icon" href="https://chicuccntyhcm.gov.vn/favicon.ico">
   <link rel="shortcut icon" href="https://chicuccntyhcm.gov.vn/favicon.ico">
@@ -25,7 +25,7 @@
 <!-- KHUNG HEADER DÙNG CHUNG (TỰ ĐỘNG ĐỒNG BỘ TỪ shared-layout.js) -->
 <div id="sharedHeaderMount"></div>
 
-<!-- KHUNG BỌC NGANG CHỨA THANH TAB DỌC BÊN TRÁI + PHÂN HỆ TỔNG ĐÀN BÊN PHẢI -->
+<!-- KHUNG BỌC NGANG CHỨA THANH TAB DỌC BÊN TRÁI + PHÂN HỆ TỔNG HỢP BÊN PHẢI -->
 <div class="portal-page-shell">
   <aside id="sharedSidebarMount" class="portal-left-sidebar" aria-label="Phân hệ nghiệp vụ"></aside>
 
@@ -43,7 +43,7 @@
               ↗ Mở cửa sổ riêng
             </a>
             <button type="button" class="btn btn-sm btn-outline-dark fw-bold" onclick="returnToTongDanTab(document.getElementById('navTabTongDan'))">
-              ← Quay lại Quản lý tổng đàn
+              ← Quay lại Tổng hợp chăn nuôi
             </button>
           </div>
         </div>
@@ -60,7 +60,7 @@
       </div>
     </div>
 
-    <!-- ================= KHỐI CHÍNH CỦA PHÂN HỆ QUẢN LÝ TỔNG ĐÀN ================= -->
+    <!-- ================= KHỐI CHÍNH CỦA PHÂN HỆ TỔNG HỢP CHĂN NUÔI ================= -->
     <div id="tongDanMainWrapper">
       <!-- CẢNH BÁO CẤU HÌNH -->
       <div id="portalErrorAlert" class="alert alert-warning d-none small mb-3"></div>
@@ -148,7 +148,7 @@
               <div id="boxScanPermissionNotice" class="mt-2 p-2 rounded bg-warning-subtle border border-warning-subtle text-dark small">
                 🔒 <b>Yêu cầu phân quyền:</b> Vui lòng đăng nhập bằng tài khoản <b>Phòng Quản lý chăn nuôi (QLCN)</b> hoặc <b>Quản trị viên (Admin)</b> để mở khóa nút quét thư mục, sao lưu Excel và cập nhật CSDL.
               </div>
-              <div id="boxAggregatorRunLog" class="d-none mt-2 p-2 rounded bg-white border small" style="max-height: 200px; overflow-y: auto;"></div>
+              <div id="boxAggregatorRunLog" class="d-none mt-2 p-2 rounded bg-white border small" style="max-height: 240px; overflow-y: auto;"></div>
             </div>
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -853,6 +853,7 @@
   let CURRENT_SHEET_META = null;
   let DIRTY_CELLS_MAP = {};
   let AGGREGATOR_RUNNING = false;
+  let STEP_SIM_TIMER_ = null;
 
   function fmtNum(n) {
     if (n === null || n === undefined || isNaN(n)) return "0";
@@ -1147,7 +1148,7 @@
   }
 
   // ============================================================================
-  // TAB 0: CHẠY STATIONFOLDERAGGREGATOR.GS (KHÓA QUYỀN QLCN/ADMIN + BACKUP EXCEL)
+  // TAB 0: QUÉT THƯ MỤC TRẠM VỚI TIẾN TRÌNH % TỪNG BƯỚC (SAO LƯU % -> XÓA % -> CẬP NHẬT %)
   // ============================================================================
   function syncAggPeriodDefault() {
     const yEl = document.getElementById("aggYearSelect");
@@ -1164,12 +1165,97 @@
     updateStationAggregatorPermissionUI_(PORTAL_USER);
   }
 
-  function runStationAggregatorFromTab0() {
+  function callGasStepPromise_(fnName, args) {
+    return new Promise(function(resolve, reject) {
+      google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(reject)[fnName].apply(null, args);
+    });
+  }
+
+  function startSmoothStepTimer_(stagePct, stepKey, maxCap, onTick) {
+    if (STEP_SIM_TIMER_) clearInterval(STEP_SIM_TIMER_);
+    stagePct[stepKey] = 5;
+    onTick();
+    STEP_SIM_TIMER_ = setInterval(function() {
+      if (stagePct[stepKey] < maxCap) {
+        const inc = stagePct[stepKey] < 50 ? 7 : (stagePct[stepKey] < 80 ? 3 : 1);
+        stagePct[stepKey] = Math.min(maxCap, stagePct[stepKey] + inc);
+        onTick();
+      }
+    }, 350);
+  }
+
+  function stopSmoothStepTimer_() {
+    if (STEP_SIM_TIMER_) {
+      clearInterval(STEP_SIM_TIMER_);
+      STEP_SIM_TIMER_ = null;
+    }
+  }
+
+  function renderAggregatorStageBoard_(logBox, stagePct, stageNote, summaryHtml, isAllDone) {
+    if (!logBox) return;
+
+    const rows = [
+      {
+        key: "backup",
+        label: "Đang sao lưu file Excel tổng hợp",
+        pct: stagePct.backup,
+        note: stageNote.backup
+      },
+      {
+        key: "clear",
+        label: "Xóa dữ liệu cũ trên 7 sheet CSDL",
+        pct: stagePct.clear,
+        note: stageNote.clear
+      },
+      {
+        key: "update",
+        label: "Cập nhật dữ liệu mới (Quét & đồng bộ)",
+        pct: stagePct.update,
+        note: stageNote.update
+      }
+    ];
+
+    const itemsHtml = rows.map(function(r) {
+      const p = Math.round(r.pct || 0);
+      const isDone = p >= 100;
+      const isRunning = p > 0 && p < 100;
+      const icon = isDone ? "✅" : (isRunning ? "⏳" : "⚪");
+      const textCls = isDone ? "text-success fw-bold" : (isRunning ? "text-primary fw-bold" : "text-muted");
+      const barCls = isDone ? "bg-success" : "progress-bar-striped progress-bar-animated bg-primary";
+
+      return (
+        '<div class="mb-2">' +
+        '  <div class="d-flex justify-content-between align-items-center ' + textCls + '" style="font-size: 13px;">' +
+        '    <span>' + icon + ' ' + r.label + ': <b>' + p + '%</b>' + (r.note ? (' <span class="fw-normal text-secondary">(' + r.note + ')</span>') : '') + '</span>' +
+        '  </div>' +
+        '  <div class="progress mt-1" style="height: 7px;">' +
+        '    <div class="progress-bar ' + barCls + '" style="width: ' + p + '%"></div>' +
+        '  </div>' +
+        '</div>'
+      );
+    }).join("");
+
+    logBox.classList.remove("d-none");
+    logBox.innerHTML =
+      '<div class="d-flex justify-content-between align-items-center mb-2">' +
+      '  <span class="fw-bold text-dark" style="font-size: 13px;">' +
+      '    📊 Tiến độ: Đang sao lưu: <b>' + Math.round(stagePct.backup) + '%</b> • Xóa: <b>' + Math.round(stagePct.clear) + '%</b> • Cập nhật: <b>' + Math.round(stagePct.update) + '%</b>' +
+      '  </span>' +
+      (isAllDone
+        ? '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="document.getElementById(\'boxAggregatorRunLog\').classList.add(\'d-none\')">Đóng</button>'
+        : '') +
+      '</div>' +
+      itemsHtml +
+      (summaryHtml || "");
+  }
+
+  async function runStationAggregatorFromTab0() {
     if (!canScanStationAggregator_(PORTAL_USER)) {
       alert("🔒 Chỉ tài khoản Phòng Quản lý chăn nuôi (QLCN) hoặc Quản trị viên (Admin) mới được phép nhấn nút quét thư mục và cập nhật CSDL!");
       return;
     }
-
     if (AGGREGATOR_RUNNING) {
       alert("Tiến trình quét dữ liệu các Trạm đang chạy, vui lòng chờ hoàn tất!");
       return;
@@ -1183,9 +1269,9 @@
 
     const confirmed = confirm(
       "Xác nhận quy trình cập nhật CSDL kỳ " + pVal + ":\n" +
-      "1. Tự động tải bản sao lưu Excel (.xlsx) của CSDL hiện tại vào thư mục Nam_" + yVal + "/Thang_" + mVal + ";\n" +
+      "1. Sao lưu file Excel (.xlsx) vào thư mục Nam_" + yVal + "/Thang_" + mVal + ";\n" +
       "2. Xóa toàn bộ dữ liệu cũ trên 7 sheet CSDL;\n" +
-      "3. Quét lại toàn bộ báo cáo trạm và đổ dữ liệu mới.\n\n" +
+      "3. Quét lại toàn bộ báo cáo trạm và cập nhật dữ liệu mới.\n\n" +
       "Bạn có muốn tiếp tục?"
     );
     if (!confirmed) return;
@@ -1193,89 +1279,80 @@
     const btn = document.getElementById("btnRunStationAggregator");
     const logBox = document.getElementById("boxAggregatorRunLog");
 
-    AGGREGATOR_RUNNING = true;
-    if (btn) {
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang sao lưu Excel, xóa cũ &amp; quét kỳ ' + pVal + '...';
-    }
+    const stagePct = { backup: 0, clear: 0, update: 0 };
+    const stageNote = { backup: "", clear: "", update: "" };
+    let summaryHtml = "";
 
-    if (logBox) {
-      logBox.classList.remove("d-none");
-      logBox.innerHTML =
-        '<div class="d-flex justify-content-between align-items-center mb-1">' +
-        '  <span class="text-primary fw-bold">⏳ Đang sao lưu Excel vào Nam_' + yVal + '/Thang_' + mVal + ', xóa dữ liệu cũ và quét báo cáo kỳ ' + pVal + '...</span>' +
-        '  <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="resetAggregatorUiState(); document.getElementById(\'boxAggregatorRunLog\').classList.add(\'d-none\');">Đóng</button>' +
-        '</div>';
-    }
-
-    const safetyTimer = setTimeout(function() {
-      if (AGGREGATOR_RUNNING) {
-        resetAggregatorUiState();
-        if (logBox) {
-          logBox.classList.remove("d-none");
-          logBox.innerHTML =
-            '<div class="text-warning fw-bold">⚠️ Tác vụ quét kéo dài (nhiều file Excel/ZIP nặng). Hãy kiểm tra lại bảng CSDL hoặc chia nhỏ số file trong thư mục tháng rồi thử lại.</div>';
-        }
+    const refreshBoard = function(doneFlag) {
+      if (btn && !doneFlag) {
+        btn.innerHTML =
+          '<span class="spinner-border spinner-border-sm me-1"></span> ' +
+          'Đang sao lưu: ' + Math.round(stagePct.backup) + '% | Xóa: ' + Math.round(stagePct.clear) + '% | Cập nhật: ' + Math.round(stagePct.update) + '%';
       }
-    }, 240000);
+      renderAggregatorStageBoard_(logBox, stagePct, stageNote, summaryHtml, Boolean(doneFlag));
+    };
 
-    google.script.run
-      .withSuccessHandler(function(res) {
-        clearTimeout(safetyTimer);
-        resetAggregatorUiState();
+    AGGREGATOR_RUNNING = true;
+    if (btn) btn.disabled = true;
 
-        if (!res || !res.success) {
-          const msg = res ? res.message : "Không chạy được tổng hợp báo cáo Trạm";
-          if (logBox) {
-            logBox.classList.remove("d-none");
-            logBox.innerHTML = '<div class="text-danger fw-bold">⚠️ ' + msg + '</div>';
-          }
-          alert("⚠️ " + msg);
-          return;
-        }
+    try {
+      // GIAI ĐOẠN 1: ĐANG SAO LƯU (%)
+      startSmoothStepTimer_(stagePct, "backup", 92, function() { refreshBoard(false); });
+      const res1 = await callGasStepPromise_("step1BackupCsdlExcel", [yVal, mVal, pVal, PORTAL_USER]);
+      stopSmoothStepTimer_();
+      if (!res1 || !res1.success) throw new Error((res1 && res1.message) || "Lỗi sao lưu Excel.");
+      stagePct.backup = 100;
+      stageNote.backup = '<a href="' + res1.backupFile.fileUrl + '" target="_blank" rel="noopener">' + res1.backupFile.fileName + '</a>';
+      refreshBoard(false);
 
-        const backupHtml = res.backupFile
-          ? '<div class="mb-1 p-1 px-2 rounded bg-success-subtle text-success border border-success-subtle">' +
-            '📦 <b>Đã lưu bản sao lưu Excel trước khi xóa:</b> ' +
-            '<a href="' + res.backupFile.fileUrl + '" target="_blank" rel="noopener" class="fw-bold text-decoration-underline">' + res.backupFile.fileName + '</a> ' +
-            '(Thư mục: <b>' + res.backupFile.folderName + '</b>)</div>'
-          : "";
+      // GIAI ĐOẠN 2: XÓA (%)
+      startSmoothStepTimer_(stagePct, "clear", 92, function() { refreshBoard(false); });
+      const res2 = await callGasStepPromise_("step2ClearAllCsdlSheets", [PORTAL_USER]);
+      stopSmoothStepTimer_();
+      if (!res2 || !res2.success) throw new Error((res2 && res2.message) || "Lỗi xóa dữ liệu cũ.");
+      const totalCleared = Object.values(res2.clearedSummary || {}).reduce(function(a, b) { return a + Number(b || 0); }, 0);
+      stagePct.clear = 100;
+      stageNote.clear = "Đã xóa " + fmtNum(totalCleared) + " dòng cũ";
+      refreshBoard(false);
 
-        const logsHtml = (res.processedLogs || []).map(function(it) {
-          if (it.error) {
-            return '<div>• <b>' + it.fileName + '</b> (' + it.station + '): <span class="text-danger">' + it.error + '</span></div>';
-          }
-          return '<div>• <b>' + it.fileName + '</b> [' + it.station + ']: bóc tách <b>' + (it.extractedRows || 0) + '</b> dòng</div>';
-        }).join("");
+      // GIAI ĐOẠN 3: CẬP NHẬT (%)
+      startSmoothStepTimer_(stagePct, "update", 90, function() { refreshBoard(false); });
+      const res3 = await callGasStepPromise_("step3ScanAndPopulateCsdl", [yVal, mVal, pVal, PORTAL_USER]);
+      stopSmoothStepTimer_();
+      if (!res3 || !res3.success) throw new Error((res3 && res3.message) || "Lỗi quét và cập nhật dữ liệu mới.");
 
-        const summaryHtml = res.writeSummary
-          ? '<div class="small text-secondary mt-1">Ghi mới vào CSDL: ' +
-            Object.keys(res.writeSummary).map(function(k) {
-              return k.replace("CSDL_", "") + ": <b>" + res.writeSummary[k] + "</b>";
-            }).join(" • ") + '</div>'
-          : "";
+      stagePct.update = 95;
+      stageNote.update = "Đang đồng bộ bảng 168 xã/phường...";
+      refreshBoard(false);
 
-        if (logBox) {
-          logBox.classList.remove("d-none");
-          logBox.innerHTML =
-            '<div class="text-success fw-bold mb-1">✅ Hoàn tất quét thư mục [' + (res.scannedFolder || "") + '] — Kỳ ' + (res.period || pVal) + ' (' + (res.filesScanned || 0) + ' tệp)</div>' +
-            backupHtml +
-            summaryHtml +
-            (logsHtml || '<div class="text-muted">Không tìm thấy tệp báo cáo phù hợp trong thư mục này.</div>');
-        }
-        loadPortalData();
-      })
-      .withFailureHandler(function(err) {
-        clearTimeout(safetyTimer);
-        resetAggregatorUiState();
-        const errMsg = (err && err.message) ? err.message : String(err);
-        if (logBox) {
-          logBox.classList.remove("d-none");
-          logBox.innerHTML = '<div class="text-danger fw-bold">⚠️ Lỗi gọi tổng hợp: ' + errMsg + '</div>';
-        }
-        alert("Lỗi gọi tổng hợp báo cáo Trạm: " + errMsg);
-      })
-      .syncAllStationReportsFromDrive(yVal, mVal, pVal, PORTAL_USER);
+      const logsHtml = (res3.processedLogs || []).map(function(it) {
+        if (it.error) return '<div>• <b>' + it.fileName + '</b> (' + it.station + '): <span class="text-danger">' + it.error + '</span></div>';
+        return '<div>• <b>' + it.fileName + '</b> [' + it.station + ']: bóc tách <b>' + (it.extractedRows || 0) + '</b> dòng</div>';
+      }).join("");
+
+      summaryHtml = res3.writeSummary
+        ? '<hr class="my-2"><div class="small text-secondary mb-1">Kết quả ghi mới: ' +
+          Object.keys(res3.writeSummary).map(function(k) {
+            return k.replace("CSDL_", "") + ": <b>" + res3.writeSummary[k] + "</b>";
+          }).join(" • ") + '</div>' + logsHtml
+        : logsHtml;
+
+      loadPortalData();
+      stagePct.update = 100;
+      stageNote.update = "Hoàn tất " + (res3.filesScanned || 0) + " tệp kỳ " + (res3.period || pVal);
+      refreshBoard(true);
+    } catch (err) {
+      stopSmoothStepTimer_();
+      const errMsg = (err && err.message) ? err.message : String(err);
+      if (logBox) {
+        logBox.classList.remove("d-none");
+        logBox.innerHTML += '<div class="mt-2 p-2 rounded bg-danger-subtle text-danger fw-bold">⚠️ Dừng tiến trình: ' + errMsg + '</div>';
+      }
+      alert("⚠️ Lỗi: " + errMsg);
+    } finally {
+      stopSmoothStepTimer_();
+      resetAggregatorUiState();
+    }
   }
 
   function getWard168RowsFromBundle_(b) {

@@ -216,3 +216,39 @@ main.main-content-wrap { flex: 1 0 auto; width: 100%; display: flex; flex-direct
   align-items: center !important;
   justify-content: center !important;
 }
+
+/* ĐỒNG BỘ CHIỀU CAO CÁC NÚT TRÊN THANH HEADER */
+.gov-header-actions {
+  height: 36px !important;
+  min-height: 36px !important;
+}
+
+#btnHeaderHome,
+#btnHeaderChangePwd,
+#userBadgeArea > button {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  line-height: 36px !important;
+}
+
+#userBadgeArea {
+  height: 36px !important;
+  min-height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+#badgeStation {
+  height: 36px !important;
+  min-height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-bottom: 0 !important;
+}

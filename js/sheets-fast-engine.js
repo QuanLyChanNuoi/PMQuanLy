@@ -1,6 +1,6 @@
 /**
  * ENGINE ĐỌC & TỔNG HỢP DỮ LIỆU GOOGLE SHEETS SIÊU TỐC TRÊN GITHUB PAGES
- * Thay thế getConsolidatedPortalBundle() của Apps Script bằng xử lý song song tại trình duyệt (~0.6 - 1.2s)
+ * Fix lỗi lệch chỉ số dòng do Google Visualization API tự cắt dòng trống đầu trang
  */
 (function (global) {
   const MEM_CACHE = {};
@@ -23,7 +23,14 @@
   }
 
   function normKey_(str) {
-    return String(str || "").trim().replace(/\s+/g, " ").toLowerCase();
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D")
+      .trim()
+      .replace(/\s+/g, " ")
+      .toLowerCase();
   }
 
   function normLabel_(str) {
@@ -71,11 +78,10 @@
   }
 
   /**
-   * Đọc một sheet dưới dạng mảng 2 chiều (giống hệt sheet.getRange(...).getValues())
-   * Sử dụng tham số headers=0 của Google Visualization API để giữ nguyên chỉ số dòng 1-based của Excel/Sheets
+   * Đọc một sheet dưới dạng mảng 2 chiều (giữ nguyên chỉ số dòng 1-based nếu có range A1:AZ200)
    */
-  async function fetchSheetGridFast(spreadsheetId, sheetName, bypassCache = false) {
-    const key = spreadsheetId + "::" + sheetName;
+  async function fetchSheetGridFast(spreadsheetId, sheetName, bypassCache = false, rangeA1 = "A1:AZ200") {
+    const key = spreadsheetId + "::" + sheetName + "::" + rangeA1;
     if (!bypassCache && MEM_CACHE[key]) {
       return MEM_CACHE[key];
     }
@@ -83,7 +89,9 @@
     const url =
       "https://docs.google.com/spreadsheets/d/" +
       encodeURIComponent(spreadsheetId) +
-      "/gviz/tq?tqx=out:json&headers=0&sheet=" +
+      "/gviz/tq?tqx=out:json&headers=0&range=" +
+      encodeURIComponent(rangeA1) +
+      "&sheet=" +
       encodeURIComponent(sheetName) +
       "&_t=" + Math.floor(Date.now() / 15000);
 
@@ -145,9 +153,50 @@
     } catch (e) {}
   }
 
-  /**
-   * Tổng hợp toàn bộ dữ liệu cho index.html và tongdan.html trực tiếp trên trình duyệt
-   */
+  // Tìm dòng theo từ khóa ở cột A hoặc cột B (tránh lệch dòng khi gviz bỏ qua dòng trống)
+  function findRowByMarker_(displays, markerKeywords, startIdx = 0) {
+    const kws = Array.isArray(markerKeywords) ? markerKeywords : [markerKeywords];
+    for (let i = startIdx; i < displays.length; i++) {
+      const c0 = normKey_(displays[i][0]);
+      const c1 = normKey_(displays[i][1]);
+      for (let k = 0; k < kws.length; k++) {
+        const kw = normKey_(kws[k]);
+        if (c0 === kw || c1 === kw || c0.indexOf(kw) === 0 || c1.indexOf(kw) === 0) {
+          return i;
+        }
+      }
+    }
+    return -1;
+  }
+
+  // Tìm 9 dòng KV1..KV9 thuộc khu vực I (Hộ chăn nuôi) hoặc khu vực II (XNCN/DN)
+  function extractStationSectionRows_(values, displays, sectionKeyword) {
+    const out = {};
+    let inSection = !sectionKeyword;
+    for (let i = 0; i < displays.length; i++) {
+      const colA = normKey_(displays[i][0]);
+      const colB = normKey_(displays[i][1]);
+      const combined = colA + " " + colB;
+
+      if (sectionKeyword) {
+        if (combined.indexOf(normKey_(sectionKeyword)) !== -1) {
+          inSection = true;
+          continue;
+        }
+        if (inSection && (colA === "ii" || colA.indexOf("ii/") === 0 || combined.indexOf("xncn") !== -1 || combined.indexOf("doanh nghiep") !== -1) && normKey_(sectionKeyword).indexOf("ho") !== -1) {
+          break;
+        }
+      }
+
+      if (!inSection) continue;
+      const kv = parseKvCode_(displays[i][0]) || parseKvCode_(displays[i][1]);
+      if (kv && !out[kv]) {
+        out[kv] = { val: values[i], disp: displays[i], rowIdx: i };
+      }
+    }
+    return out;
+  }
+
   async function buildPortalBundleOnClient(stationFilter, periodFilter) {
     const ids = getSheetIds_();
     const rawFilter = String(stationFilter || "ALL").trim().toUpperCase();
@@ -170,34 +219,33 @@
       costMarketSummary: null
     };
 
-    // Tải song song tất cả các sheet cần thiết cùng một lúc
     const tasks = {
-      dmDiaBan: fetchSheetGridFast(ids.SYSTEM_SPREADSHEET_ID, "Danh_Muc_Dia_Ban").catch(e => ({ err: e.message })),
-      csdlHeo: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_Heo").catch(e => ({ err: e.message })),
-      csdlTb: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_Trau_Bo").catch(e => ({ err: e.message })),
-      csdlDc: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_De_Cuu").catch(e => ({ err: e.message })),
-      csdlGc: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_Gia_Cam").catch(e => ({ err: e.message })),
-      csdlCm: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_Cho_Meo").catch(e => ({ err: e.message })),
-      csdlCy: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_Chim_Yen").catch(e => ({ err: e.message })),
-      csdlDvk: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_Dong_Vat_Khac").catch(e => ({ err: e.message })),
+      dmDiaBan: fetchSheetGridFast(ids.SYSTEM_SPREADSHEET_ID, "Danh_Muc_Dia_Ban", false, "A1:E180").catch(e => ({ err: e.message })),
+      csdlHeo: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_Heo", false, "A1:Z500").catch(e => ({ err: e.message })),
+      csdlTb: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_Trau_Bo", false, "A1:Z500").catch(e => ({ err: e.message })),
+      csdlDc: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_De_Cuu", false, "A1:Z500").catch(e => ({ err: e.message })),
+      csdlGc: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_Gia_Cam", false, "A1:Z500").catch(e => ({ err: e.message })),
+      csdlCm: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_Cho_Meo", false, "A1:Z500").catch(e => ({ err: e.message })),
+      csdlCy: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_Chim_Yen", false, "A1:Z500").catch(e => ({ err: e.message })),
+      csdlDvk: fetchSheetGridFast(ids.CSDL_TONG_DAN_ID, "CSDL_Dong_Vat_Khac", false, "A1:AK500").catch(e => ({ err: e.message })),
 
-      tkHeo: fetchSheetGridFast(ids.THONG_KE_3CS_ID, "HEO Gộp").catch(e => ({ err: e.message })),
-      tkTb: fetchSheetGridFast(ids.THONG_KE_3CS_ID, "TRÂU, BÒ, DÊ, CỪU GỘP").catch(e => ({ err: e.message })),
-      tkGc: fetchSheetGridFast(ids.THONG_KE_3CS_ID, "GIA CẦM GỘP").catch(e => ({ err: e.message })),
-      tkCm: fetchSheetGridFast(ids.THONG_KE_3CS_ID, "CHÓ, MÈO GỘP").catch(e => ({ err: e.message })),
-      tkYen: fetchSheetGridFast(ids.THONG_KE_3CS_ID, "CHIM YẾN").catch(e => ({ err: e.message })),
-      tkKhac: fetchSheetGridFast(ids.THONG_KE_3CS_ID, "ĐV KHÁC").catch(e => ({ err: e.message })),
+      tkHeo: fetchSheetGridFast(ids.THONG_KE_3CS_ID, "HEO Gộp", false, "A1:T35").catch(e => ({ err: e.message })),
+      tkTb: fetchSheetGridFast(ids.THONG_KE_3CS_ID, "TRÂU, BÒ, DÊ, CỪU GỘP", false, "A1:X35").catch(e => ({ err: e.message })),
+      tkGc: fetchSheetGridFast(ids.THONG_KE_3CS_ID, "GIA CẦM GỘP", false, "A1:V35").catch(e => ({ err: e.message })),
+      tkCm: fetchSheetGridFast(ids.THONG_KE_3CS_ID, "CHÓ, MÈO GỘP", false, "A1:P25").catch(e => ({ err: e.message })),
+      tkYen: fetchSheetGridFast(ids.THONG_KE_3CS_ID, "CHIM YẾN", false, "A1:J25").catch(e => ({ err: e.message })),
+      tkKhac: fetchSheetGridFast(ids.THONG_KE_3CS_ID, "ĐV KHÁC", false, "A1:AG35").catch(e => ({ err: e.message })),
 
-      qmSheet: fetchSheetGridFast(ids.QUY_MO_ID, "PL QUY MÔ CHĂN NUÔI").catch(e => ({ err: e.message })),
-      cncSheet: fetchSheetGridFast(ids.CNC_3CS_ID, "CNC GỘP").catch(e => ({ err: e.message })),
-      vgSheet: fetchSheetGridFast(ids.VIETGAHP_ID, "Rà soát cập nhật VietGAHP").catch(e => ({ err: e.message })),
-      gtTrai1: fetchSheetGridFast(ids.GIA_THANH_ID, "TRẠI 1").catch(e => ({ err: e.message })),
-      gtPrev: fetchSheetGridFast(ids.GIA_THANH_ID, "TRẠI 1 (Tháng trước)").catch(e => ({ err: e.message })),
-      gtW1: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 1").catch(() => ({ err: "" })),
-      gtW2: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 2").catch(() => ({ err: "" })),
-      gtW3: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 3").catch(() => ({ err: "" })),
-      gtW4: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 4").catch(() => ({ err: "" })),
-      gtW4p: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 4+").catch(() => ({ err: "" }))
+      qmSheet: fetchSheetGridFast(ids.QUY_MO_ID, "PL QUY MÔ CHĂN NUÔI", false, "A1:AQ15").catch(e => ({ err: e.message })),
+      cncSheet: fetchSheetGridFast(ids.CNC_3CS_ID, "CNC GỘP", false, "A1:P25").catch(e => ({ err: e.message })),
+      vgSheet: fetchSheetGridFast(ids.VIETGAHP_ID, "Rà soát cập nhật VietGAHP", false, "A1:R500").catch(e => ({ err: e.message })),
+      gtTrai1: fetchSheetGridFast(ids.GIA_THANH_ID, "TRẠI 1", false, "A1:Z75").catch(e => ({ err: e.message })),
+      gtPrev: fetchSheetGridFast(ids.GIA_THANH_ID, "TRẠI 1 (Tháng trước)", false, "A1:Z75").catch(e => ({ err: e.message })),
+      gtW1: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 1", false, "A1:F25").catch(() => ({ err: "" })),
+      gtW2: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 2", false, "A1:F25").catch(() => ({ err: "" })),
+      gtW3: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 3", false, "A1:F25").catch(() => ({ err: "" })),
+      gtW4: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 4", false, "A1:F25").catch(() => ({ err: "" })),
+      gtW4p: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 4+", false, "A1:F25").catch(() => ({ err: "" }))
     };
 
     const keys = Object.keys(tasks);
@@ -241,8 +289,8 @@
       if (data.dmDiaBan && !data.dmDiaBan.err && data.dmDiaBan.values.length >= 2) {
         const rows = data.dmDiaBan.values;
         const hdr = rows[0].map(h => normKey_(h));
-        let wCol = hdr.findIndex(h => h.includes("phường") || h.includes("xã") || h.includes("địa bàn") || h.includes("đặc khu"));
-        let kvCol = hdr.findIndex(h => h.includes("trạm") || h.includes("khu vực") || h === "kv" || h.includes("mã trạm"));
+        let wCol = hdr.findIndex(h => h.includes("phuong") || h.includes("xa") || h.includes("dia ban") || h.includes("dac khu"));
+        let kvCol = hdr.findIndex(h => h.includes("tram") || h.includes("khu vuc") || h === "kv" || h.includes("ma tram"));
 
         for (let i = 1; i < rows.length; i++) {
           const r = rows[i];
@@ -302,16 +350,16 @@
       scanCsdl(data.csdlDc, (w, r) => { w.deCuuTotal += toNumFast_(r[5]); w.totalFarms += toNumFast_(r[6]); });
       scanCsdl(data.csdlGc, (w, r) => { w.giaCamTotal += toNumFast_(r[5]); w.totalFarms += toNumFast_(r[6]); });
       scanCsdl(data.csdlCm, (w, r, hdr) => {
-        let cHo = hdr.findIndex(h => h.includes("tổng số hộ") || h.includes("hộ nuôi chó mèo"));
-        let cTd = hdr.findIndex(h => h.includes("tổng đàn chó mèo"));
+        let cHo = hdr.findIndex(h => h.includes("tong so ho") || h.includes("ho nuoi cho meo"));
+        let cTd = hdr.findIndex(h => h.includes("tong dan cho meo"));
         if (cHo === -1) cHo = 4;
         if (cTd === -1) cTd = 5;
         w.choMeoTotal += toNumFast_(r[cTd]);
         w.totalFarms += toNumFast_(r[cHo]);
       });
       scanCsdl(data.csdlCy, (w, r, hdr) => {
-        let cChu = hdr.findIndex(h => h.includes("chủ nhà yến") && !h.includes("cùng kỳ"));
-        let cNha = hdr.findIndex(h => (h.includes("nhà nuôi") || h.includes("số nhà yến")) && !h.includes("cùng kỳ"));
+        let cChu = hdr.findIndex(h => h.includes("chu nha yen") && !h.includes("cung ky"));
+        let cNha = hdr.findIndex(h => (h.includes("nha nuoi") || h.includes("so nha yen")) && !h.includes("cung ky"));
         if (cChu === -1) cChu = 4;
         if (cNha === -1) cNha = 5;
         w.chimYenHouses += toNumFast_(r[cNha]);
@@ -329,31 +377,55 @@
       result.errors.push("CSDL 168 Xã/Phường: " + e0.message);
     }
 
-    // --- 2. TỔNG ĐÀN 6 NHÓM & ĐV KHÁC (TỆP 3CS) ---
+    // --- 2. TỔNG ĐÀN 6 NHÓM & ĐV KHÁC (DÒ THEO NHÃN DÒNG CHỐNG LỆCH INDEX) ---
     try {
       if (data.tkHeo.err || data.tkTb.err || data.tkGc.err) {
         throw new Error(data.tkHeo.err || data.tkTb.err || data.tkGc.err);
       }
-      const hv = data.tkHeo.values;
-      const tbv = data.tkTb.values;
-      const gcv = data.tkGc.values;
+
+      const hv = data.tkHeo.values, hd = data.tkHeo.displays;
+      const tbv = data.tkTb.values, tbd = data.tkTb.displays;
+      const gcv = data.tkGc.values, gcd = data.tkGc.displays;
       const cmv = (!data.tkCm.err && data.tkCm.values) ? data.tkCm.values : [];
+      const cmd = (!data.tkCm.err && data.tkCm.displays) ? data.tkCm.displays : [];
       const yenv = (!data.tkYen.err && data.tkYen.values) ? data.tkYen.values : [];
+      const yend = (!data.tkYen.err && data.tkYen.displays) ? data.tkYen.displays : [];
       const khacv = (!data.tkKhac.err && data.tkKhac.values) ? data.tkKhac.values : [];
       const khacd = (!data.tkKhac.err && data.tkKhac.displays) ? data.tkKhac.displays : [];
 
-      result.periodLabel = String((data.tkHeo.displays[1] && data.tkHeo.displays[1][0]) || "").trim() ||
-        "Tuần thứ: 47 (từ ngày 18/11/2026 đến ngày 24/11/2026)";
+      for (let i = 0; i < Math.min(4, hd.length); i++) {
+        const pTxt = String(hd[i][0] || "").trim();
+        if (pTxt.toLowerCase().includes("tuần") || pTxt.toLowerCase().includes("từ ngày")) {
+          result.periodLabel = pTxt;
+          break;
+        }
+      }
+      if (!result.periodLabel) result.periodLabel = "Tuần thứ: 47 (từ ngày 18/11/2026 đến ngày 24/11/2026)";
 
-      const hRow5 = hv[4] || [], hHo = hv[5] || [], hDn = hv[15] || [];
-      const tbRow6 = tbv[5] || [];
-      const gcRow6 = gcv[5] || [];
-      const cmRow17 = cmv[16] || [];
-      const yenRow17 = yenv[16] || [];
+      const idxHeoTot = findRowByMarker_(hd, ["tc", "tong cong", "tong so"], 2);
+      const idxHeoHo = findRowByMarker_(hd, ["i/.", "i. ho chan nuoi", "ho chan nuoi"], 2);
+      const idxHeoDn = findRowByMarker_(hd, ["ii/", "ii. xncn", "xncn"], 2);
+      const hRow5 = (idxHeoTot >= 0 ? hv[idxHeoTot] : hv[4]) || [];
+      const hHo = (idxHeoHo >= 0 ? hv[idxHeoHo] : hv[5]) || [];
+      const hDn = (idxHeoDn >= 0 ? hv[idxHeoDn] : hv[15]) || [];
 
-      // ĐV khác
+      const idxTbTot = findRowByMarker_(tbd, ["tc", "tong cong", "tong so"], 2);
+      const tbRow6 = (idxTbTot >= 0 ? tbv[idxTbTot] : tbv[5]) || [];
+
+      const idxGcTot = findRowByMarker_(gcd, ["tc", "tong cong", "tong so"], 2);
+      const gcRow6 = (idxGcTot >= 0 ? gcv[idxGcTot] : gcv[5]) || [];
+
+      const idxCmTot = findRowByMarker_(cmd, ["tong cong", "tong so", "tc"], 4);
+      const cmRow17 = (idxCmTot >= 0 ? cmv[idxCmTot] : cmv[cmv.length - 1]) || [];
+
+      const idxYenTot = findRowByMarker_(yend, ["tong cong", "tong so", "tc"], 4);
+      const yenRow17 = (idxYenTot >= 0 ? yenv[idxYenTot] : yenv[yenv.length - 1]) || [];
+
+      // ĐV khác (dò động theo KV1..KV9 ở từng mục I và II)
       let dvKhacObj = null;
-      if (khacv.length >= 26) {
+      if (khacv.length >= 10) {
+        const khacHoMap = extractStationSectionRows_(khacv, khacd, "ho chan nuoi");
+        const khacDnMap = extractStationSectionRows_(khacv, khacd, "xncn");
         const spDefs = [
           { key: "huouSao", name: "Hươu sao", unit: "con", hc: 1, fc: 2, phc: 19, pfc: 20 },
           { key: "ngua", name: "Ngựa", unit: "con", hc: 3, fc: 4, phc: 21, pfc: 22 },
@@ -367,16 +439,18 @@
         ];
         const speciesList = spDefs.map(sp => {
           let hoH = 0, hoF = 0, dnH = 0, dnF = 0, pH = 0, pF = 0;
-          for (let i = 0; i < 9; i++) {
-            const code = "KV" + (i + 1);
+          for (let i = 1; i <= 9; i++) {
+            const code = "KV" + i;
             if (stFilter !== "ALL" && stFilter !== code) continue;
-            hoH += toNumFast_(khacv[7 + i][sp.hc]);
-            hoF += toNumFast_(khacv[7 + i][sp.fc]);
-            dnH += toNumFast_(khacv[17 + i][sp.hc]);
-            dnF += toNumFast_(khacv[17 + i][sp.fc]);
+            const rH = khacHoMap[code] ? khacHoMap[code].val : [];
+            const rD = khacDnMap[code] ? khacDnMap[code].val : [];
+            hoH += toNumFast_(rH[sp.hc]);
+            hoF += toNumFast_(rH[sp.fc]);
+            dnH += toNumFast_(rD[sp.hc]);
+            dnF += toNumFast_(rD[sp.fc]);
             if (sp.phc >= 0) {
-              pH += toNumFast_(khacv[7 + i][sp.phc]) + toNumFast_(khacv[17 + i][sp.phc]);
-              pF += toNumFast_(khacv[7 + i][sp.pfc]) + toNumFast_(khacv[17 + i][sp.pfc]);
+              pH += toNumFast_(rH[sp.phc]) + toNumFast_(rD[sp.phc]);
+              pF += toNumFast_(rH[sp.pfc]) + toNumFast_(rD[sp.pfc]);
             }
           }
           return {
@@ -386,13 +460,16 @@
           };
         });
         const bySt = [];
-        for (let i = 0; i < 9; i++) {
-          const code = "KV" + (i + 1);
+        for (let i = 1; i <= 9; i++) {
+          const code = "KV" + i;
           if (stFilter !== "ALL" && stFilter !== code) continue;
-          const rHo = khacv[7 + i] || [], rDn = khacv[17 + i] || [];
-          const prog = String((khacd[7 + i] && khacd[7 + i][31]) || (khacd[17 + i] && khacd[17 + i][31]) || "").trim();
+          const rHo = khacHoMap[code] ? khacHoMap[code].val : [];
+          const rDn = khacDnMap[code] ? khacDnMap[code].val : [];
+          const dHo = khacHoMap[code] ? khacHoMap[code].disp : [];
+          const dDn = khacDnMap[code] ? khacDnMap[code].disp : [];
+          const prog = String(dHo[31] || dDn[31] || "").trim();
           bySt.push({
-            stationCode: code, stationName: "Trạm CNTY Khu vực " + (i + 1),
+            stationCode: code, stationName: "Trạm CNTY Khu vực " + i,
             huouSao: toNumFast_(rHo[1]) + toNumFast_(rDn[1]),
             ngua: toNumFast_(rHo[3]) + toNumFast_(rDn[3]),
             tho: toNumFast_(rHo[5]) + toNumFast_(rDn[5]),
@@ -407,8 +484,12 @@
         }
         const mSp = {};
         speciesList.forEach(x => { mSp[x.key] = x; });
+        let dateLbl = "";
+        for (let i = 0; i < Math.min(4, khacd.length); i++) {
+          if (String(khacd[i][0] || "").includes("Tính đến")) { dateLbl = String(khacd[i][0]).trim(); break; }
+        }
         dvKhacObj = {
-          dateLabel: String((khacd[1] && khacd[1][0]) || "").trim(),
+          dateLabel: dateLbl,
           huouSao: mSp.huouSao.totalHerd, ngua: mSp.ngua.totalHerd, tho: mSp.tho.totalHerd,
           khi: mSp.khi.totalHerd, vet: mSp.vet.totalHerd, ongMat: mSp.ongMat.totalHerd,
           ongDu: mSp.ongDu.totalHerd, ruoiLinhDen: mSp.ruoiLinhDen.totalHerd, chon: mSp.chon.totalHerd,
@@ -450,17 +531,29 @@
         dvKhac: dvKhacObj
       };
 
-      for (let i = 0; i < 9; i++) {
-        const code = "KV" + (i + 1);
+      const heoHoMap = extractStationSectionRows_(hv, hd, "ho chan nuoi");
+      const heoDnMap = extractStationSectionRows_(hv, hd, "xncn");
+      const tbHoMap = extractStationSectionRows_(tbv, tbd, "ho chan nuoi");
+      const tbDnMap = extractStationSectionRows_(tbv, tbd, "xncn");
+      const gcHoMap = extractStationSectionRows_(gcv, gcd, "ho chan nuoi");
+      const gcDnMap = extractStationSectionRows_(gcv, gcd, "xncn");
+
+      for (let i = 1; i <= 9; i++) {
+        const code = "KV" + i;
         if (stFilter !== "ALL" && stFilter !== code) continue;
-        const cs = i < 3 ? "CS1" : (i < 6 ? "CS2" : "CS3");
-        const rH = hv[6 + i] || [], rD = hv[16 + i] || [];
-        const rTbH = tbv[7 + i] || [], rTbD = tbv[17 + i] || [];
-        const rGcH = gcv[7 + i] || [], rGcD = gcv[17 + i] || [];
-        const prog = String(rH[17] || rD[17] || "").trim();
+        const cs = i <= 3 ? "CS1" : (i <= 6 ? "CS2" : "CS3");
+        const rH = heoHoMap[code] ? heoHoMap[code].val : [];
+        const rD = heoDnMap[code] ? heoDnMap[code].val : [];
+        const dH = heoHoMap[code] ? heoHoMap[code].disp : [];
+        const dD = heoDnMap[code] ? heoDnMap[code].disp : [];
+        const rTbH = tbHoMap[code] ? tbHoMap[code].val : [];
+        const rTbD = tbDnMap[code] ? tbDnMap[code].val : [];
+        const rGcH = gcHoMap[code] ? gcHoMap[code].val : [];
+        const rGcD = gcDnMap[code] ? gcDnMap[code].val : [];
+        const prog = String(dH[17] || dD[17] || "").trim();
 
         result.stationBreakdown.push({
-          stationCode: code, cs, stationName: "Trạm CNTY Khu vực " + (i + 1),
+          stationCode: code, cs, stationName: "Trạm CNTY Khu vực " + i,
           heoHo: toNumFast_(rH[1]), heoDn: toNumFast_(rD[1]),
           heoTotal: toNumFast_(rH[1]) + toNumFast_(rD[1]),
           trauBoTotal: toNumFast_(rTbH[1]) + toNumFast_(rTbD[1]),
@@ -477,10 +570,11 @@
     try {
       if (data.qmSheet.err) throw new Error(data.qmSheet.err);
       const qmv = data.qmSheet.values;
-      for (let i = 3; i <= 7; i++) {
+      const targetSpecies = ["heo", "trau, bo", "ga", "vit", "de+cuu"];
+      for (let i = 0; i < qmv.length; i++) {
         const r = qmv[i] || [];
         const sp = String(r[1] || "").trim();
-        if (!sp) continue;
+        if (!sp || targetSpecies.indexOf(normKey_(sp)) === -1) continue;
         result.scaleSummary.push({
           species: sp,
           nongHoFarms: toNumFast_(r[32]), nongHoHerd: toNumFast_(r[33]),
@@ -498,12 +592,16 @@
     try {
       if (data.cncSheet.err) throw new Error(data.cncSheet.err);
       const cv = data.cncSheet.values;
-      const tot = cv[14] || [];
+      const cd = data.cncSheet.displays;
+      const cncMap = extractStationSectionRows_(cv, cd, "");
+      const idxTotCnc = findRowByMarker_(cd, ["tong cong", "tong so", "tc"], 3);
+      const tot = (idxTotCnc >= 0 ? cv[idxTotCnc] : cv[cv.length - 1]) || [];
+
       const bySt = [];
-      for (let i = 0; i < 9; i++) {
-        const code = "KV" + (i + 1);
+      for (let i = 1; i <= 9; i++) {
+        const code = "KV" + i;
         if (stFilter !== "ALL" && stFilter !== code) continue;
-        const r = cv[5 + i] || [];
+        const r = cncMap[code] ? cncMap[code].val : [];
         bySt.push({
           stationCode: code,
           heoFarms: toNumFast_(r[2]), heoHerd: toNumFast_(r[3]),
@@ -540,10 +638,10 @@
       let expiringSoonCount = 0, expiredCount = 0;
       const alertList = [];
 
-      for (let i = 4; i < vgv.length; i++) {
+      for (let i = 3; i < vgv.length; i++) {
         const r = vgv[i] || [];
         const name = String(r[2] || "").trim();
-        if (!name) continue;
+        if (!name || normKey_(name).includes("ten co so")) continue;
         const kvRaw = String(r[6] || "").trim();
         const mKv = kvRaw.match(/([0-9]+)/);
         const kvCode = mKv ? ("KV" + mKv[1]) : "";
@@ -656,7 +754,6 @@
       result.errors.push("Tệp Giá thành heo hơi: " + e5.message);
     }
 
-    // Lưu bản chụp vào localStorage để chuyển qua lại giữa index.html và tongdan.html tức thì
     try {
       const bKey = (PM_HUB_CONFIG.apps && PM_HUB_CONFIG.apps.TONG_DAN && PM_HUB_CONFIG.apps.TONG_DAN.bundleCacheKey) || "QLCN_TONGDAN_BUNDLE_V1";
       localStorage.setItem(bKey, JSON.stringify({ ts: Date.now(), st: stFilter, period: cleanPeriod, data: result }));

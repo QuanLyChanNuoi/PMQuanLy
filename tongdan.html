@@ -1136,14 +1136,43 @@
         hidePortalLoading();
         PORTAL_BUNDLE = bundle;
         populateHistoryPeriodDropdown_(bundle && bundle.availablePeriods, histPeriod);
-        renderPortalBundle(bundle);
-        renderWard168Table();
+        try {
+          renderPortalBundle(bundle);
+        } catch (renderErr) {
+          console.error("[TONG_DAN] Lỗi render một phần dữ liệu:", renderErr);
+          const errBox = document.getElementById("portalErrorAlert");
+          if (errBox) {
+            errBox.innerHTML = "⚠️ <b>Một phần dữ liệu không thể hiển thị:</b> " + (renderErr.message || String(renderErr));
+            errBox.classList.remove("d-none");
+          }
+        }
+        try {
+          renderWard168Table();
+        } catch (wardErr) {
+          console.error("[TONG_DAN] Lỗi render bảng 168 địa bàn:", wardErr);
+          const wardBody = document.getElementById("tblWard168Body");
+          if (wardBody) {
+            wardBody.innerHTML = '<tr><td colspan="12" class="text-center text-danger py-3">Không thể hiển thị dữ liệu 168 địa bàn.</td></tr>';
+          }
+        }
         syncPeriodEditorFromBundle();
         initEditableSheetsCatalog();
       })
       .withFailureHandler(function(err) {
         hidePortalLoading();
-        alert("Lỗi tải dữ liệu tổng hợp: " + err.message);
+        const msg = "Không thể tải dữ liệu tổng hợp: " + (err && err.message ? err.message : "Kết nối Google Sheets thất bại.");
+        const errBox = document.getElementById("portalErrorAlert");
+        if (errBox) {
+          errBox.innerHTML = "⚠️ <b>" + msg + "</b> Vui lòng thử nút Làm mới.";
+          errBox.classList.remove("d-none");
+        }
+        const wardBody = document.getElementById("tblWard168Body");
+        if (wardBody) wardBody.innerHTML = '<tr><td colspan="12" class="text-center text-danger py-3">Không thể tải dữ liệu 168 địa bàn.</td></tr>';
+        const dvSpBody = document.getElementById("tblDvKhacSpeciesBody");
+        if (dvSpBody) dvSpBody.innerHTML = '<tr><td colspan="11" class="text-center text-danger py-3">Không thể tải dữ liệu Động vật khác.</td></tr>';
+        const dvStBody = document.getElementById("tblDvKhacStationBody");
+        if (dvStBody) dvStBody.innerHTML = '<tr><td colspan="12" class="text-center text-danger py-3">Không thể tải dữ liệu phân bổ theo trạm.</td></tr>';
+        alert(msg);
       })
       .getConsolidatedPortalBundle(st, histPeriod);
   }
@@ -1598,6 +1627,11 @@
               '</tr>';
           }).join("");
         }
+      } else {
+        const tbDvSp = document.getElementById("tblDvKhacSpeciesBody");
+        if (tbDvSp) tbDvSp.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-3">Chưa có dữ liệu Động vật khác.</td></tr>';
+        const tbDvSt = document.getElementById("tblDvKhacStationBody");
+        if (tbDvSt) tbDvSt.innerHTML = '<tr><td colspan="12" class="text-center text-muted py-3">Chưa có dữ liệu phân bổ theo trạm.</td></tr>';
       }
     }
 

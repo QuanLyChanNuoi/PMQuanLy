@@ -10,6 +10,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
   <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+  <script>if (typeof QRCodeStyling === "undefined") { document.write('<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"><\/script>'); }</script>
   <style>
     /* Trang Tạo mã QR dùng chung hệ giao diện PMQuanLy (Bootstrap + css/style.css) */
     .hidden { display: none !important; }
@@ -422,6 +423,10 @@
     }
 
     // Instance xem trước cố định 300px trên màn hình cho sắc nét và nhẹ
+    if (typeof QRCodeStyling === "undefined") {
+      qrPreviewMount.innerHTML = '<div class="alert alert-danger mb-0">Không tải được thư viện tạo mã QR. Kiểm tra kết nối mạng rồi tải lại trang (Ctrl+F5).</div>';
+      throw new Error("QRCodeStyling failed to load");
+    }
     const previewQR = new QRCodeStyling(getQROptions(300));
     previewQR.append(qrPreviewMount);
 
@@ -444,6 +449,7 @@
     qrColorInput.addEventListener("input", renderQRCode);
     bgColorInput.addEventListener("input", renderQRCode);
     logoScaleSlider.addEventListener("input", renderQRCode);
+    renderQRCode();
 
     // =========================================================================
     // 5. KÉO THẢ & TẢI LÊN LOGO GIỮA MÃ QR
@@ -481,7 +487,11 @@
       reader.readAsDataURL(file);
     }
 
-    logoDropzone.addEventListener("click", () => logoFileInput.click());
+    logoFileInput.addEventListener("click", (e) => e.stopPropagation());
+    logoDropzone.addEventListener("click", (e) => {
+      if (e.target === logoFileInput) return;
+      logoFileInput.click();
+    });
     logoDropzone.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();

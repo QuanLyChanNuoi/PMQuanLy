@@ -41,7 +41,7 @@ jobs:
         with:
           name: windows-${{ github.run_id }}
           path: |
-            dist/PMQuanLy-Windows-x64-*-Setup.exe
+            dist/PMQuanLy-Windows-x64-*
             dist/PMQuanLy-Windows-x64-*-Setup.exe.blockmap
             dist/latest.yml
           if-no-files-found: error

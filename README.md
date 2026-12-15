@@ -119,7 +119,7 @@ npm install
 npm run build:win
 ```
 
-Bộ cài đặt Windows sẽ được tạo tại thư mục `dist/`. Cài bộ cài này một lần; ứng dụng sẽ tự kiểm tra bản mới khi mở, tải bản mới từ GitHub Releases và hỏi bạn khởi động lại để cài đặt. Máy tính cần kết nối Internet để cập nhật.
+Bộ cài Windows sẽ gồm `.exe` (NSIS) và `.msi`; ngoài ra có bản `.exe` portable, tất cả được tạo tại `dist/`. Bản NSIS tự kiểm tra bản mới khi mở, tải bản mới từ GitHub Releases và hỏi bạn khởi động lại để cài đặt. Máy tính cần kết nối Internet để cập nhật. MSI và portable không tự cập nhật; cần tải bản mới thủ công.
 
 Mỗi lần có thay đổi được đẩy lên nhánh `main`, GitHub Actions tự tạo phiên bản và phát hành bộ cài mới. Người đang dùng bản portable cũ cần cài bộ cài mới này một lần để chuyển sang cơ chế tự cập nhật.
 

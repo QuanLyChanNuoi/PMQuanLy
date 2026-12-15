@@ -11,7 +11,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win nsis --x64 --publish never"
+    "build:win": "electron-builder --win --x64 --publish never"
   },
   "dependencies": {
     "electron-updater": "^6.6.2"
@@ -36,6 +36,18 @@
           "arch": [
             "x64"
           ]
+        },
+        {
+          "target": "msi",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "artifactName": "PMQuanLy-Windows-x64-${version}-Setup.exe"
@@ -43,7 +55,14 @@
     "nsis": {
       "oneClick": false,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "PMQuanLy-Windows-x64-${version}-Setup.exe"
+    },
+    "msi": {
+      "artifactName": "PMQuanLy-Windows-x64-${version}.msi"
+    },
+    "portable": {
+      "artifactName": "PMQuanLy-Windows-x64-${version}-Portable.exe"
     },
     "publish": {
       "provider": "github",

@@ -563,6 +563,13 @@
         const rGcD = gcDnMap[code] ? gcDnMap[code].val : [];
         const prog = String(dH[17] || dD[17] || "").trim();
 
+        const sum2 = (x, y, idx) => toNumFast_(x[idx]) + toNumFast_(y[idx]);
+        const cmRow = cmv.find(r => normKey_(r[1]) === normKey_("Khu vực " + i)) || [];
+        const yenRow = yenv.find(r => normKey_(r[1]) === normKey_("Khu vực " + i)) || [];
+        const yenConDao = (i === 9) ? (yenv.find(r => normKey_(r[1]).indexOf("con dao") !== -1) || []) : [];
+        const dvSt = (dvKhacObj && dvKhacObj.byStation)
+          ? (dvKhacObj.byStation.find(x => x.stationCode === code) || {}) : {};
+
         result.stationBreakdown.push({
           stationCode: code, cs, stationName: "Trạm CNTY Khu vực " + i,
           heoHo: toNumFast_(rH[1]), heoDn: toNumFast_(rD[1]),
@@ -570,6 +577,43 @@
           trauBoTotal: toNumFast_(rTbH[1]) + toNumFast_(rTbD[1]),
           deCuuTotal: toNumFast_(rTbH[17]) + toNumFast_(rTbD[17]),
           giaCamTotal: toNumFast_(rGcH[1]) + toNumFast_(rGcD[1]),
+          detail: {
+            heo: {
+              farms: sum2(rH, rD, 3), caiSua: sum2(rH, rD, 4),
+              duc: sum2(rH, rD, 5) + sum2(rH, rD, 7), hauBiCai: sum2(rH, rD, 6),
+              heoThit: sum2(rH, rD, 8), naiSinhSan: sum2(rH, rD, 9), theoMe: sum2(rH, rD, 10)
+            },
+            trauBo: {
+              farms: sum2(rTbH, rTbD, 2), trau: sum2(rTbH, rTbD, 6),
+              boSuaCai: sum2(rTbH, rTbD, 7), boSuaDuc: sum2(rTbH, rTbD, 8),
+              boLaiSind: sum2(rTbH, rTbD, 9), boThit: sum2(rTbH, rTbD, 10),
+              boTotal: sum2(rTbH, rTbD, 11)
+            },
+            deCuu: {
+              farms: sum2(rTbH, rTbD, 16), de: sum2(rTbH, rTbD, 14), cuu: sum2(rTbH, rTbD, 15)
+            },
+            giaCam: {
+              farms: sum2(rGcH, rGcD, 2), boCau: sum2(rGcH, rGcD, 3),
+              ga: sum2(rGcH, rGcD, 4) + sum2(rGcH, rGcD, 5) + sum2(rGcH, rGcD, 6) + sum2(rGcH, rGcD, 7) + sum2(rGcH, rGcD, 8),
+              vit: sum2(rGcH, rGcD, 9) + sum2(rGcH, rGcD, 10) + sum2(rGcH, rGcD, 11),
+              nganNgong: sum2(rGcH, rGcD, 12), cut: sum2(rGcH, rGcD, 13)
+            },
+            choMeo: {
+              farms: toNumFast_(cmRow[2]), total: toNumFast_(cmRow[3]),
+              choFarms: toNumFast_(cmRow[4]), cho: toNumFast_(cmRow[5]),
+              meoFarms: toNumFast_(cmRow[6]), meo: toNumFast_(cmRow[7])
+            },
+            chimYen: {
+              owners: toNumFast_(yenRow[2]) + toNumFast_(yenConDao[2]),
+              houses: toNumFast_(yenRow[3]) + toNumFast_(yenConDao[3]),
+              yieldKg: toNumFast_(yenRow[4]) + toNumFast_(yenConDao[4])
+            },
+            dvKhac: {
+              huouSao: dvSt.huouSao || 0, ngua: dvSt.ngua || 0, tho: dvSt.tho || 0,
+              khi: dvSt.khi || 0, vet: dvSt.vet || 0, ongMat: dvSt.ongMat || 0,
+              ongDu: dvSt.ongDu || 0, ruoiLinhDen: dvSt.ruoiLinhDen || 0, chon: dvSt.chon || 0
+            }
+          },
           progress: prog || "Đang cập nhật"
         });
       }

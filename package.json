@@ -59,6 +59,8 @@
       "artifactName": "PMQuanLy-Windows-x64-${version}-Setup.exe"
     },
     "msi": {
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": false,
       "artifactName": "PMQuanLy-Windows-x64-${version}.msi"
     },
     "portable": {

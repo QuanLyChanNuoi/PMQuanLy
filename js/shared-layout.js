@@ -6,6 +6,11 @@
  * - Lớp phủ chào mừng toàn màn hình khi chưa đăng nhập; tách biệt Cơ sở (FACILITY) & Cán bộ (STAFF)
  */
 (function initSharedPortalLayout() {
+  // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
+  const PM_SOFTWARE_VERSION = "2026.12.16.1";
+  const PM_SOFTWARE_UPDATED = "16/12/2026";
+  window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
+
   const SHARED_ORG_CONFIG = {
     parentOrg: "CHI CỤC CHĂN NUÔI VÀ THÚ Y THÀNH PHỐ HỒ CHÍ MINH",
     mainOrg: "PHÒNG QUẢN LÝ CHĂN NUÔI",
@@ -1450,12 +1455,14 @@
             '</div>' +
             '<div class="col-md-4 text-md-end">' +
               '<div class="badge bg-warning text-dark px-3 py-2 fw-bold mb-2" style="font-size:12.5px;">' + meta.footerBadge + '</div>' +
+              '<div class="mb-2"><span class="badge bg-light text-dark px-3 py-2 fw-bold" style="font-size:12.5px;" title="Nếu số phiên bản trên máy bạn thấp hơn bản mới nhất được thông báo, hãy nhấn Ctrl+F5 để tải bản mới">🧩 Phiên bản phần mềm: v' + PM_SOFTWARE_VERSION + ' (cập nhật ' + PM_SOFTWARE_UPDATED + ')</span></div>' +
               '<div class="small text-light opacity-75">Phụ lục 1 &amp; Phụ lục 2: Biểu mẫu điều tra Heo (01-Heo), Gia cầm (02-GiaCầm), Trâu Bò Dê Cừu &amp; Vật nuôi khác (03-TrauBo).</div>' +
             '</div>' +
           '</div>' +
           '<div class="gov-footer-bottom d-flex justify-content-between flex-wrap gap-1">' +
             '<span>' + SHARED_ORG_CONFIG.copyrightOwner + '</span>' +
             '<span>' + SHARED_ORG_CONFIG.copyrightNote + '</span>' +
+            '<span>Phiên bản: v' + PM_SOFTWARE_VERSION + '</span>' +
           '</div>' +
         '</div>' +
       '</footer>';

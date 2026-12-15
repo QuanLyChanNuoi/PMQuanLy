@@ -1,408 +1,1314 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Công Cụ Tạo Mã QR Chèn Logo</title>
+  <title>Tạo Mã QR - Phòng Quản lý chăn nuôi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
   <!-- Thư viện QR Code Styling -->
   <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
   <style>
-    :root {
-      --primary: #1a73e8;
-      --primary-hover: #1557b0;
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1f2937;
-      --border: #d1d5db;
+    :root,
+    [data-theme="light"] {
+      --band-bg: #0f172a;
+      --band-bg-footer: #0b1120;
+      --band-ink: 248 250 252;
+      --pg-bg: #ffffff;
+      --pg-surface: #ffffff;
+      --pg-surface-2: #f8fafc;
+      --pg-text: #111827;
+      --pg-text-2: #374151;
+      --pg-text-3: #6b7280;
+      --pg-border: #e5e7eb;
+      --pg-input-bg: #ffffff;
+      --pg-shadow: rgba(15, 23, 42, 0.08);
+      --brand-text: #2563eb;
+      --brand-soft: rgba(37, 99, 235, 0.1);
+      --brand-grad: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+      --qr-accent: #16a34a;
+    }
+
+    [data-theme="dark"] {
+      --band-bg: #070b14;
+      --band-bg-footer: #050811;
+      --band-ink: 248 250 252;
+      --pg-bg: #0f172a;
+      --pg-surface: #1e293b;
+      --pg-surface-2: #0b1120;
+      --pg-text: #f1f5f9;
+      --pg-text-2: #cbd5e1;
+      --pg-text-3: #94a3b8;
+      --pg-border: #334155;
+      --pg-input-bg: #0f172a;
+      --pg-shadow: rgba(0, 0, 0, 0.45);
+      --brand-text: #60a5fa;
+      --brand-soft: rgba(96, 165, 250, 0.15);
+      --brand-grad: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+      --qr-accent: #4ade80;
     }
 
     * {
       box-sizing: border-box;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
       margin: 0;
-      padding: 24px 16px;
-      background-color: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--pg-bg);
+      color: var(--pg-text);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    .container {
-      background: var(--card);
-      width: 100%;
-      max-width: 860px;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      padding: 28px;
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 28px;
+    h1, h2, h3, h4, .brand-font {
+      font-family: 'Poppins', 'Inter', sans-serif;
     }
 
-    @media (max-width: 720px) {
-      .container {
-        grid-template-columns: 1fr;
-      }
+    .surface-card {
+      background-color: var(--pg-surface);
+      border: 1px solid var(--pg-border);
+      box-shadow: 0 8px 32px var(--pg-shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    h1 {
-      grid-column: 1 / -1;
-      margin: 0 0 8px 0;
-      font-size: 1.4rem;
-      color: #111827;
-      border-bottom: 1px solid #e5e7eb;
-      padding-bottom: 12px;
+    .type-card:hover {
+      transform: translateY(-3px);
+      border-color: #22c55e;
+      box-shadow: 0 12px 28px rgba(34, 197, 94, 0.12);
     }
 
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    .field-input {
+      background-color: var(--pg-input-bg);
+      color: var(--pg-text);
+      border: 1px solid var(--pg-border);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
     }
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    label {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #374151;
-    }
-
-    input[type="text"],
-    select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
+    .field-input:focus {
       outline: none;
-      transition: border-color 0.2s;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
 
-    input[type="text"]:focus,
-    select:focus {
-      border-color: var(--primary);
+    .btn-primary-pill {
+      background: var(--brand-grad);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
     }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    .btn-primary-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.42);
     }
 
-    .color-picker-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 8px;
+    .btn-primary-pill:active {
+      transform: translateY(0);
     }
 
-    input[type="color"] {
-      border: none;
-      width: 28px;
-      height: 28px;
-      cursor: pointer;
-      background: transparent;
-      padding: 0;
+    .btn-secondary-tool {
+      background-color: var(--pg-surface);
+      color: var(--pg-text);
+      border: 1px solid var(--pg-border);
+      transition: all 0.18s ease;
     }
 
-    .file-upload-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .btn-secondary-tool:hover {
+      border-color: #2563eb;
+      color: var(--brand-text);
+      background-color: var(--brand-soft);
     }
 
-    input[type="file"] {
-      font-size: 0.85rem;
-      flex: 1;
+    .dropzone-area {
+      border: 1.5px dashed var(--pg-border);
+      background-color: var(--pg-surface-2);
+      transition: all 0.2s ease;
     }
 
-    .btn-clear {
-      padding: 6px 10px;
-      background: #ef4444;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.8rem;
-      display: none;
+    .dropzone-area:hover,
+    .dropzone-area.drag-over {
+      border-color: #2563eb;
+      background-color: var(--brand-soft);
     }
 
-    .preview-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: #f9fafb;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 24px;
-      gap: 20px;
-    }
-
-    #canvas-container {
-      background: #ffffff;
-      padding: 12px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 264px;
-      min-width: 264px;
-    }
-
-    #canvas-container canvas {
+    #qr-preview-mount canvas,
+    #qr-preview-mount svg {
       max-width: 100%;
+      width: 280px !important;
       height: auto !important;
-    }
-
-    .btn-download {
-      width: 100%;
-      padding: 12px 20px;
-      background-color: var(--primary);
-      color: white;
-      border: none;
+      display: block;
+      margin: 0 auto;
       border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s;
-    }
-
-    .btn-download:hover {
-      background-color: var(--primary-hover);
-    }
-
-    .hint {
-      font-size: 0.8rem;
-      color: #6b7280;
-      margin: 0;
-      text-align: center;
+      box-shadow: 0 4px 16px var(--pg-shadow);
     }
   </style>
 </head>
-<body>
+<body class="antialiased">
 
-  <div class="container">
-    <h1>Tạo Mã QR & Chèn Logo</h1>
+  <!-- Toast thông báo nổi (thay thế alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[2000] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Cột điều khiển -->
-    <div class="controls">
-      <div class="form-group">
-        <label for="qr-data">Nội dung hoặc Đường dẫn (URL)</label>
-        <input type="text" id="qr-data" value="https://luatdinh2017-coder.github.io/dieutra-qcln/" placeholder="Nhập đường dẫn website, văn bản..." />
+  <!-- Thanh điều hướng trên cùng (Header Navbar) -->
+  <header class="w-full absolute top-0 left-0 right-0 z-[1000] pt-3 px-3 sm:px-8">
+    <div class="max-w-[1370px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <!-- Thương hiệu Phòng Quản lý chăn nuôi -->
+      <a href="#top" class="flex items-center gap-3 no-underline group">
+        <span class="w-9 h-9 rounded-xl flex items-center justify-center bg-emerald-600 text-white shadow-md shrink-0">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="64 64 896 896">
+            <path d="M468 128H160c-17.7 0-32 14.3-32 32v308c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V136c0-4.4-3.6-8-8-8zm-56 284H192V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210H136c-4.4 0-8 3.6-8 8v308c0 17.7 14.3 32 32 32h308c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zm-56 284H192V612h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm590-630H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V160c0-17.7-14.3-32-32-32zm-32 284H612V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210h-48c-4.4 0-8 3.6-8 8v134h-78V556c0-4.4-3.6-8-8-8H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V644h78v102c0 4.4 3.6 8 8 8h190c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zM746 832h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm142 0h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/>
+          </svg>
+        </span>
+        <div class="flex flex-col">
+          <span class="brand-font text-base sm:text-xl font-bold tracking-tight text-slate-50 leading-tight">
+            Tạo Mã QR - Phòng Quản lý chăn nuôi
+          </span>
+          <span class="text-[11px] sm:text-xs text-slate-300/80 hidden sm:block">
+            Chi cục Chăn nuôi và Thú y Thành phố Hồ Chí Minh
+          </span>
+        </div>
+      </a>
+
+      <!-- Nút chuyển giao diện Sáng / Tối -->
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          aria-label="Chuyển đổi giao diện sáng/tối"
+          title="Đổi giao diện Sáng / Tối"
+          class="w-[38px] h-[38px] rounded-xl inline-flex items-center justify-center cursor-pointer bg-white/10 hover:bg-white/20 border border-white/20 text-slate-100 transition-colors"
+        >
+          <!-- Icon Mặt trăng (khi ở Light mode) -->
+          <svg id="icon-moon" class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <!-- Icon Mặt trời (khi ở Dark mode) -->
+          <svg id="icon-sun" class="w-[18px] h-[18px] hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section id="top" style="background: radial-gradient(ellipse at 50% 0%, #22c55e40 0%, transparent 60%), var(--band-bg);" class="pt-28 pb-12 sm:pt-32 sm:pb-14 text-center text-slate-50 px-5">
+    <div class="max-w-[1120px] mx-auto flex flex-col items-center">
+      <!-- Icon QR lớn màu xanh lá -->
+      <div style="color: var(--qr-accent);" class="mb-5">
+        <svg class="w-16 h-16 sm:w-20 sm:h-20 mx-auto" fill="currentColor" viewBox="64 64 896 896">
+          <path d="M468 128H160c-17.7 0-32 14.3-32 32v308c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V136c0-4.4-3.6-8-8-8zm-56 284H192V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210H136c-4.4 0-8 3.6-8 8v308c0 17.7 14.3 32 32 32h308c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zm-56 284H192V612h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm590-630H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V160c0-17.7-14.3-32-32-32zm-32 284H612V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210h-48c-4.4 0-8 3.6-8 8v134h-78V556c0-4.4-3.6-8-8-8H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V644h78v102c0 4.4 3.6 8 8 8h190c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zM746 832h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm142 0h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/>
+        </svg>
       </div>
 
-      <div class="row-2">
-        <div class="form-group">
-          <label for="qr-size">Kích thước tải về (px)</label>
-          <select id="qr-size">
-            <option value="300">300 x 300 (Nhỏ)</option>
-            <option value="600" selected>600 x 600 (Chuẩn in ấn)</option>
-            <option value="1000">1000 x 1000 (Chất lượng cao)</option>
-          </select>
-        </div>
+      <h1 class="text-3xl sm:text-5xl font-bold text-white mb-4 tracking-tight">Tạo Mã QR - Phòng Quản lý chăn nuôi</h1>
+      <p class="text-base sm:text-lg text-slate-200/90 max-w-[700px] mx-auto m-0">
+        Công cụ tạo mã QR trực tuyến miễn phí phục vụ công tác chuyên môn, khảo sát, văn bản và truyền thông – xử lý trực tiếp trên trình duyệt.
+      </p>
+    </div>
+  </section>
 
-        <div class="form-group">
-          <label for="dots-style">Kiểu chấm QR</label>
-          <select id="dots-style">
-            <option value="square">Vuông truyền thống</option>
-            <option value="rounded" selected>Bo góc mềm mại</option>
-            <option value="dots">Chấm tròn</option>
-            <option value="classy-rounded">Thanh lịch (Classy)</option>
-          </select>
-        </div>
-      </div>
+  <!-- Khu vực Công cụ chính (Nền surface-2) -->
+  <main id="tool-workspace" style="background-color: var(--pg-surface-2);" class="py-12 sm:py-16 px-4 sm:px-5">
+    <div class="max-w-[1120px] mx-auto">
+      
+      <!-- Bố cục 2 cột: Trái (Cấu hình) & Phải (Kết quả) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Cột trái: Thẻ Tạo mã QR (6 cột trên desktop) -->
+        <div class="lg:col-span-6 surface-card rounded-2xl overflow-hidden">
+          <div style="border-color: var(--pg-border);" class="px-6 py-4 border-b flex items-center justify-between">
+            <h2 class="text-base font-semibold m-0">Tạo mã QR</h2>
+            <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              Xử lý 100% tại trình duyệt
+            </span>
+          </div>
 
-      <div class="row-2">
-        <div class="form-group">
-          <label>Màu mã QR</label>
-          <div class="color-picker-wrap">
-            <input type="color" id="qr-color" value="#000000" />
-            <span id="qr-color-text">#000000</span>
+          <div class="p-6 flex flex-col gap-5">
+            
+            <!-- 1. Loại nội dung -->
+            <div>
+              <label for="content-type" class="block text-sm font-bold mb-2">Loại nội dung</label>
+              <div class="relative">
+                <select id="content-type" class="field-input w-full h-10 px-3.5 pr-9 rounded-lg text-sm font-medium appearance-none cursor-pointer">
+                  <option value="url" selected>Website URL</option>
+                  <option value="text">Văn bản</option>
+                  <option value="phone">Số điện thoại</option>
+                  <option value="email">Email</option>
+                  <option value="wifi">WiFi</option>
+                  <option value="sms">SMS</option>
+                  <option value="vcard">Danh thiếp (vCard)</option>
+                </select>
+                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
+                  <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="64 64 896 896">
+                    <path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- 2. Khu vực nhập liệu động theo 7 loại nội dung -->
+            <div id="dynamic-fields-container">
+              
+              <!-- Form 1: Website URL -->
+              <div data-form="url" class="space-y-1.5">
+                <label for="input-url" class="block text-sm font-bold">
+                  Địa chỉ website <span class="text-red-500">*</span>
+                </label>
+                <div class="relative flex items-center">
+                  <span class="absolute left-3.5 text-gray-400 pointer-events-none">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="64 64 896 896">
+                      <path d="M574 665.4a8.03 8.03 0 00-11.3 0L446.5 781.6c-53.8 53.8-144.6 59.5-204 0-59.5-59.5-53.8-150.2 0-204l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3l-39.8-39.8a8.03 8.03 0 00-11.3 0L191.4 526.5c-84.6 84.6-84.6 221.5 0 306s221.5 84.6 306 0l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3L574 665.4zm258.6-474c-84.6-84.6-221.5-84.6-306 0L410.3 307.6a8.03 8.03 0 000 11.3l39.7 39.7c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c53.8-53.8 144.6-59.5 204 0 59.5 59.5 53.8 150.2 0 204L665.3 562.6a8.03 8.03 0 000 11.3l39.8 39.8c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c84.5-84.6 84.5-221.5 0-306.1zM610.1 372.3a8.03 8.03 0 00-11.3 0L372.3 598.7a8.03 8.03 0 000 11.3l39.6 39.6c3.1 3.1 8.2 3.1 11.3 0l226.4-226.4c3.1-3.1 3.1-8.2 0-11.3l-39.5-39.6z"/>
+                    </svg>
+                  </span>
+                  <input
+                    type="url"
+                    id="input-url"
+                    value="https://luatdinh2017-coder.github.io/dieutra-qcln/"
+                    placeholder="https://example.com"
+                    class="field-input w-full h-11 pl-10 pr-3.5 rounded-lg text-[15px]"
+                  />
+                </div>
+              </div>
+
+              <!-- Form 2: Văn bản -->
+              <div data-form="text" class="hidden space-y-1.5">
+                <label for="input-text" class="block text-sm font-bold">
+                  Nội dung văn bản <span class="text-red-500">*</span>
+                </label>
+                <textarea
+                  id="input-text"
+                  rows="3"
+                  placeholder="Nhập đoạn văn bản, ghi chú, thông tin hướng dẫn..."
+                  class="field-input w-full p-3 rounded-lg text-sm"
+                >Phòng Quản lý chăn nuôi - Chi cục Chăn nuôi và Thú y Thành phố Hồ Chí Minh.</textarea>
+              </div>
+
+              <!-- Form 3: Số điện thoại -->
+              <div data-form="phone" class="hidden space-y-1.5">
+                <label for="input-phone" class="block text-sm font-bold">
+                  Số điện thoại <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="input-phone"
+                  value="0987654321"
+                  placeholder="+84 912 345 678"
+                  class="field-input w-full h-11 px-3.5 rounded-lg text-[15px]"
+                />
+              </div>
+
+              <!-- Form 4: Email -->
+              <div data-form="email" class="hidden space-y-3">
+                <div>
+                  <label for="input-email-to" class="block text-sm font-bold mb-1">
+                    Email người nhận <span class="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    id="input-email-to"
+                    value="qlcn.ccty@tphcm.gov.vn"
+                    placeholder="example@domain.com"
+                    class="field-input w-full h-10 px-3.5 rounded-lg text-sm"
+                  />
+                </div>
+                <div>
+                  <label for="input-email-subject" class="block text-sm font-bold mb-1">Tiêu đề email</label>
+                  <input
+                    type="text"
+                    id="input-email-subject"
+                    value="Báo cáo / Trao đổi công tác chuyên môn"
+                    placeholder="Nhập tiêu đề..."
+                    class="field-input w-full h-10 px-3.5 rounded-lg text-sm"
+                  />
+                </div>
+                <div>
+                  <label for="input-email-body" class="block text-sm font-bold mb-1">Nội dung soạn sẵn</label>
+                  <textarea
+                    id="input-email-body"
+                    rows="2"
+                    placeholder="Nội dung email..."
+                    class="field-input w-full p-3 rounded-lg text-sm"
+                  >Kính gửi Phòng Quản lý chăn nuôi,</textarea>
+                </div>
+              </div>
+
+              <!-- Form 5: WiFi -->
+              <div data-form="wifi" class="hidden space-y-3">
+                <div>
+                  <label for="input-wifi-ssid" class="block text-sm font-bold mb-1">
+                    Tên mạng WiFi (SSID) <span class="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="input-wifi-ssid"
+                    value="Phong_QLCN_WiFi"
+                    placeholder="Nhập chính xác tên WiFi"
+                    class="field-input w-full h-10 px-3.5 rounded-lg text-sm"
+                  />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="input-wifi-pass" class="block text-sm font-bold mb-1">Mật khẩu WiFi</label>
+                    <input
+                      type="text"
+                      id="input-wifi-pass"
+                      value="qlcn2026"
+                      placeholder="Để trống nếu mạng mở"
+                      class="field-input w-full h-10 px-3.5 rounded-lg text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label for="input-wifi-enc" class="block text-sm font-bold mb-1">Chuẩn bảo mật</label>
+                    <select id="input-wifi-enc" class="field-input w-full h-10 px-3 rounded-lg text-sm">
+                      <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                      <option value="WEP">WEP</option>
+                      <option value="nopass">Không mật khẩu (Mở)</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="inline-flex items-center gap-2 text-sm cursor-pointer select-none">
+                  <input type="checkbox" id="input-wifi-hidden" class="w-4 h-4 rounded accent-blue-600" />
+                  <span>Mạng WiFi ẩn (Hidden SSID)</span>
+                </label>
+              </div>
+
+              <!-- Form 6: SMS -->
+              <div data-form="sms" class="hidden space-y-3">
+                <div>
+                  <label for="input-sms-phone" class="block text-sm font-bold mb-1">
+                    Số điện thoại nhận tin <span class="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    id="input-sms-phone"
+                    value="0987654321"
+                    placeholder="0912345678"
+                    class="field-input w-full h-10 px-3.5 rounded-lg text-sm"
+                  />
+                </div>
+                <div>
+                  <label for="input-sms-body" class="block text-sm font-bold mb-1">Nội dung tin nhắn</label>
+                  <textarea
+                    id="input-sms-body"
+                    rows="2"
+                    placeholder="Nội dung SMS soạn sẵn..."
+                    class="field-input w-full p-3 rounded-lg text-sm"
+                  >Xin chào, tôi cần tư vấn thêm thông tin.</textarea>
+                </div>
+              </div>
+
+              <!-- Form 7: Danh thiếp (vCard) -->
+              <div data-form="vcard" class="hidden space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="input-vcard-name" class="block text-sm font-bold mb-1">
+                      Họ và tên <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="input-vcard-name"
+                      value="Phòng Quản lý chăn nuôi"
+                      placeholder="Nguyễn Văn A"
+                      class="field-input w-full h-10 px-3.5 rounded-lg text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label for="input-vcard-phone" class="block text-sm font-bold mb-1">
+                      Số điện thoại <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="tel"
+                      id="input-vcard-phone"
+                      value="02838291234"
+                      placeholder="0912345678"
+                      class="field-input w-full h-10 px-3.5 rounded-lg text-sm"
+                    />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="input-vcard-email" class="block text-sm font-bold mb-1">Email</label>
+                    <input
+                      type="email"
+                      id="input-vcard-email"
+                      value="qlcn.ccty@tphcm.gov.vn"
+                      placeholder="email@domain.com"
+                      class="field-input w-full h-10 px-3.5 rounded-lg text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label for="input-vcard-org" class="block text-sm font-bold mb-1">Tổ chức / Chức danh</label>
+                    <input
+                      type="text"
+                      id="input-vcard-org"
+                      value="Chi cục Chăn nuôi và Thú y TP.HCM"
+                      placeholder="Đơn vị / Chức vụ"
+                      class="field-input w-full h-10 px-3.5 rounded-lg text-sm"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label for="input-vcard-url" class="block text-sm font-bold mb-1">Website</label>
+                  <input
+                    type="url"
+                    id="input-vcard-url"
+                    value="https://luatdinh2017-coder.github.io/dieutra-qcln/"
+                    placeholder="https://example.com"
+                    class="field-input w-full h-10 px-3.5 rounded-lg text-sm"
+                  />
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 3. Hàng 2 cột: Kích thước tải xuống & Hiển thị (Mức sửa lỗi / độ dày) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="download-size" class="block text-sm font-bold mb-2">Kích thước tải xuống</label>
+                <div class="relative">
+                  <select id="download-size" class="field-input w-full h-10 px-3.5 pr-9 rounded-lg text-sm appearance-none cursor-pointer">
+                    <option value="512">512px</option>
+                    <option value="1024" selected>1024px</option>
+                    <option value="2048">2048px</option>
+                  </select>
+                  <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="64 64 896 896">
+                      <path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <label for="error-level" class="block text-sm font-bold mb-2">Hiển thị</label>
+                <div class="relative">
+                  <select id="error-level" class="field-input w-full h-10 px-3.5 pr-9 rounded-lg text-sm appearance-none cursor-pointer">
+                    <option value="L">Thấp (L)</option>
+                    <option value="M" selected>Vừa – tiêu chuẩn</option>
+                    <option value="Q">Cao (Q)</option>
+                    <option value="H">Dày nhất (khuyên dùng khi có logo)</option>
+                  </select>
+                  <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="64 64 896 896">
+                      <path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Hàng 2 cột: Màu QR & Màu nền -->
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label for="qr-color" class="block text-sm font-bold mb-2">Màu QR</label>
+                <label for="qr-color" class="field-input h-10 px-3 rounded-lg flex items-center gap-2.5 cursor-pointer">
+                  <input type="color" id="qr-color" value="#000000" class="w-6 h-6 rounded border-0 p-0 bg-transparent cursor-pointer" />
+                  <span id="qr-color-hex" class="text-xs font-mono font-semibold uppercase">#000000</span>
+                </label>
+              </div>
+
+              <div>
+                <label for="bg-color" class="block text-sm font-bold mb-2">Màu nền</label>
+                <label for="bg-color" class="field-input h-10 px-3 rounded-lg flex items-center gap-2.5 cursor-pointer">
+                  <input type="color" id="bg-color" value="#ffffff" class="w-6 h-6 rounded border-0 p-0 bg-transparent cursor-pointer" />
+                  <span id="bg-color-hex" class="text-xs font-mono font-semibold uppercase">#FFFFFF</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 5. Logo giữa mã QR (Kéo thả / Bấm chọn) -->
+            <div>
+              <label class="block text-sm font-bold mb-2">Logo giữa mã QR</label>
+              
+              <!-- Khu vực kéo thả -->
+              <div id="logo-dropzone" tabindex="0" role="button" class="dropzone-area rounded-xl p-5 text-center cursor-pointer select-none">
+                <input type="file" id="logo-file-input" class="hidden" accept="image/png,image/jpeg,image/svg+xml,image/webp" />
+                <div class="text-blue-600 dark:text-blue-400 mb-2 flex justify-center">
+                  <svg class="w-10 h-10" fill="currentColor" viewBox="64 64 896 896">
+                    <path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 632H136v-39.9l138.5-164.3 150.1 178L658.1 489 888 761.6V792zm0-129.8L664.2 396.8c-3.2-3.8-9-3.8-12.2 0L424.6 666.4l-144-170.7c-3.2-3.8-9-3.8-12.2 0L136 652.7V232h752v430.2zM304 456a88 88 0 100-176 88 88 0 000 176zm0-116c15.5 0 28 12.5 28 28s-12.5 28-28 28-28-12.5-28-28 12.5-28 28-28z"/>
+                  </svg>
+                </div>
+                <p class="font-semibold text-sm m-0">Kéo thả hoặc bấm để chọn logo</p>
+                <p style="color: var(--pg-text-3);" class="text-xs mt-1 mb-0">
+                  PNG, JPG, SVG, WebP · tối đa 2MB · xử lý ngay trên máy bạn
+                </p>
+              </div>
+
+              <!-- Thanh điều chỉnh & xóa logo khi đã tải lên -->
+              <div id="logo-controls-bar" class="hidden mt-3 p-3 rounded-xl border border-blue-500/30 bg-blue-500/5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <img id="logo-thumb-preview" src="" alt="Logo preview" class="w-10 h-10 rounded-lg object-contain bg-white border border-gray-200 p-1 shrink-0" />
+                    <div class="min-w-0">
+                      <p id="logo-filename" class="text-xs font-semibold truncate m-0">logo.png</p>
+                      <p class="text-[11px] text-emerald-600 dark:text-emerald-400 m-0">Đã tự động bật mức sửa lỗi H (Dày nhất)</p>
+                    </div>
+                  </div>
+                  <button type="button" id="btn-remove-logo" class="px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 text-white text-xs font-semibold shrink-0 cursor-pointer transition-colors">
+                    Xóa logo
+                  </button>
+                </div>
+                <div class="flex items-center gap-3">
+                  <label for="logo-scale-slider" class="text-xs font-semibold shrink-0">Kích thước logo:</label>
+                  <input type="range" id="logo-scale-slider" min="15" max="45" value="32" class="w-full accent-blue-600 cursor-pointer" />
+                  <span id="logo-scale-label" class="text-xs font-mono font-bold w-9 text-right">32%</span>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
 
-        <div class="form-group">
-          <label>Màu nền</label>
-          <div class="color-picker-wrap">
-            <input type="color" id="bg-color" value="#ffffff" />
-            <span id="bg-color-text">#ffffff</span>
+        <!-- Cột phải: Thẻ Kết quả (6 cột trên desktop) -->
+        <div class="lg:col-span-6 surface-card rounded-2xl overflow-hidden">
+          <div style="border-color: var(--pg-border);" class="px-6 py-4 border-b">
+            <h2 class="text-base font-semibold m-0">Kết quả</h2>
+          </div>
+
+          <div class="p-6 flex flex-col gap-6">
+            
+            <!-- Khung hiển thị mã QR -->
+            <div style="background-color: var(--pg-surface-2); border-color: var(--pg-border);" class="text-center p-6 rounded-xl border">
+              <div id="qr-preview-mount" class="min-h-[280px] flex items-center justify-center"></div>
+            </div>
+
+            <!-- Cụm nút tải về & sao chép -->
+            <div>
+              <!-- Nút chính: Tải PNG -->
+              <button type="button" id="btn-download-png" class="w-full h-12 rounded-full text-white font-bold text-base btn-primary-pill flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="64 64 896 896">
+                  <path d="M505.7 661a8 8 0 0012.6 0l112-141.7c4.1-5.2.4-12.9-6.3-12.9h-74.1V168c0-4.4-3.6-8-8-8h-60c-4.4 0-8 3.6-8 8v338.3H400c-6.7 0-10.4 7.7-6.3 12.9l112 141.8zM878 626h-60c-4.4 0-8 3.6-8 8v154H214V634c0-4.4-3.6-8-8-8h-60c-4.4 0-8 3.6-8 8v198c0 17.7 14.3 32 32 32h684c17.7 0 32-14.3 32-32V634c0-4.4-3.6-8-8-8z"/>
+                </svg>
+                <span id="btn-download-png-text">Tải PNG (1024px)</span>
+              </button>
+
+              <!-- 4 nút phụ: SVG (vector), JPG, Copy ảnh, Copy nội dung -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2.5">
+                <button type="button" id="btn-download-svg" class="btn-secondary-tool h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="64 64 896 896">
+                    <path d="M553.1 509.1l-77.8 99.2-41.1-52.4a8 8 0 00-12.6 0l-99.8 127.2a7.98 7.98 0 006.3 12.9H696c6.7 0 10.4-7.7 6.3-12.9l-136.5-174a8.1 8.1 0 00-12.7 0zM360 442a40 40 0 1080 0 40 40 0 10-80 0zm494.6-153.4L639.4 73.4c-6-6-14.1-9.4-22.6-9.4H192c-17.7 0-32 14.3-32 32v832c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V311.3c0-8.5-3.4-16.7-9.4-22.7zM790.2 326H602V137.8L790.2 326zm1.8 562H232V136h302v216a42 42 0 0042 42h216v494z"/>
+                  </svg>
+                  <span>SVG (vector)</span>
+                </button>
+
+                <button type="button" id="btn-download-jpg" class="btn-secondary-tool h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="64 64 896 896">
+                    <path d="M553.1 509.1l-77.8 99.2-41.1-52.4a8 8 0 00-12.6 0l-99.8 127.2a7.98 7.98 0 006.3 12.9H696c6.7 0 10.4-7.7 6.3-12.9l-136.5-174a8.1 8.1 0 00-12.7 0zM360 442a40 40 0 1080 0 40 40 0 10-80 0zm494.6-153.4L639.4 73.4c-6-6-14.1-9.4-22.6-9.4H192c-17.7 0-32 14.3-32 32v832c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V311.3c0-8.5-3.4-16.7-9.4-22.7zM790.2 326H602V137.8L790.2 326zm1.8 562H232V136h302v216a42 42 0 0042 42h216v494z"/>
+                  </svg>
+                  <span>JPG</span>
+                </button>
+
+                <button type="button" id="btn-copy-image" class="btn-secondary-tool h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="64 64 896 896">
+                    <path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 632H136v-39.9l138.5-164.3 150.1 178L658.1 489 888 761.6V792zm0-129.8L664.2 396.8c-3.2-3.8-9-3.8-12.2 0L424.6 666.4l-144-170.7c-3.2-3.8-9-3.8-12.2 0L136 652.7V232h752v430.2zM304 456a88 88 0 100-176 88 88 0 000 176zm0-116c15.5 0 28 12.5 28 28s-12.5 28-28 28-28-12.5-28-28 12.5-28 28-28z"/>
+                  </svg>
+                  <span>Copy ảnh</span>
+                </button>
+
+                <button type="button" id="btn-copy-content" class="btn-secondary-tool h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="64 64 896 896">
+                    <path d="M832 64H296c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h496v688c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8V96c0-17.7-14.3-32-32-32zM704 192H192c-17.7 0-32 14.3-32 32v530.7c0 8.5 3.4 16.6 9.4 22.6l173.3 173.3c2.2 2.2 4.7 4 7.4 5.5v1.9h4.2c3.5 1.3 7.2 2 11 2H704c17.7 0 32-14.3 32-32V224c0-17.7-14.3-32-32-32zM350 856.2L263.9 770H350v86.2zM664 888H414V746c0-22.1-17.9-40-40-40H232V264h432v624z"/>
+                  </svg>
+                  <span>Copy nội dung</span>
+                </button>
+              </div>
+
+              <p style="color: var(--pg-text-3);" class="text-[13px] mt-2.5 mb-0">
+                In ấn (poster, danh thiếp): dùng SVG hoặc PNG 2048px. Luôn quét thử trước khi in.
+              </p>
+            </div>
+
+            <!-- Hộp xem trước chuỗi nội dung mã hóa thực tế -->
+            <div style="background-color: var(--pg-surface-2); color: var(--pg-text-3); border-color: var(--pg-border);" class="p-3 rounded-lg border text-xs font-mono break-all flex items-start gap-2">
+              <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="currentColor" viewBox="64 64 896 896">
+                <path d="M574 665.4a8.03 8.03 0 00-11.3 0L446.5 781.6c-53.8 53.8-144.6 59.5-204 0-59.5-59.5-53.8-150.2 0-204l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3l-39.8-39.8a8.03 8.03 0 00-11.3 0L191.4 526.5c-84.6 84.6-84.6 221.5 0 306s221.5 84.6 306 0l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3L574 665.4zm258.6-474c-84.6-84.6-221.5-84.6-306 0L410.3 307.6a8.03 8.03 0 000 11.3l39.7 39.7c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c53.8-53.8 144.6-59.5 204 0 59.5 59.5 53.8 150.2 0 204L665.3 562.6a8.03 8.03 0 000 11.3l39.8 39.8c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c84.5-84.6 84.5-221.5 0-306.1zM610.1 372.3a8.03 8.03 0 00-11.3 0L372.3 598.7a8.03 8.03 0 000 11.3l39.6 39.6c3.1 3.1 8.2 3.1 11.3 0l226.4-226.4c3.1-3.1 3.1-8.2 0-11.3l-39.5-39.6z"/>
+              </svg>
+              <span id="raw-payload-preview" class="whitespace-pre-wrap">https://luatdinh2017-coder.github.io/dieutra-qcln/</span>
+            </div>
+
           </div>
         </div>
+
       </div>
 
-      <div class="form-group">
-        <label for="logo-input">Chèn Logo ở giữa (PNG, JPG, SVG)</label>
-        <div class="file-upload-box">
-          <input type="file" id="logo-input" accept="image/*" />
-          <button type="button" id="btn-clear-logo" class="btn-clear">Xóa logo</button>
+      <!-- Khối: Các loại mã QR được hỗ trợ (7 thẻ) -->
+      <section id="supported-types" class="mt-20">
+        <h3 class="text-2xl font-semibold text-center mb-10">Các loại mã QR được hỗ trợ</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <button type="button" data-select-type="url" class="type-card surface-card rounded-2xl p-6 text-center cursor-pointer flex flex-col items-center">
+            <span class="text-[#52c41a] mb-4">
+              <svg class="w-12 h-12" fill="currentColor" viewBox="64 64 896 896"><path d="M468 128H160c-17.7 0-32 14.3-32 32v308c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V136c0-4.4-3.6-8-8-8zm-56 284H192V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210H136c-4.4 0-8 3.6-8 8v308c0 17.7 14.3 32 32 32h308c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zm-56 284H192V612h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm590-630H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V160c0-17.7-14.3-32-32-32zm-32 284H612V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210h-48c-4.4 0-8 3.6-8 8v134h-78V556c0-4.4-3.6-8-8-8H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V644h78v102c0 4.4 3.6 8 8 8h190c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zM746 832h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm142 0h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/></svg>
+            </span>
+            <h4 class="text-base font-semibold mb-2">Website URL</h4>
+            <p style="color: var(--pg-text-3);" class="text-[13px] m-0">Mở trang web khi quét</p>
+          </button>
+
+          <button type="button" data-select-type="text" class="type-card surface-card rounded-2xl p-6 text-center cursor-pointer flex flex-col items-center">
+            <span class="text-[#52c41a] mb-4">
+              <svg class="w-12 h-12" fill="currentColor" viewBox="64 64 896 896"><path d="M468 128H160c-17.7 0-32 14.3-32 32v308c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V136c0-4.4-3.6-8-8-8zm-56 284H192V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210H136c-4.4 0-8 3.6-8 8v308c0 17.7 14.3 32 32 32h308c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zm-56 284H192V612h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm590-630H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V160c0-17.7-14.3-32-32-32zm-32 284H612V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210h-48c-4.4 0-8 3.6-8 8v134h-78V556c0-4.4-3.6-8-8-8H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V644h78v102c0 4.4 3.6 8 8 8h190c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zM746 832h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm142 0h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/></svg>
+            </span>
+            <h4 class="text-base font-semibold mb-2">Văn bản</h4>
+            <p style="color: var(--pg-text-3);" class="text-[13px] m-0">Hiện đoạn văn bản bất kỳ</p>
+          </button>
+
+          <button type="button" data-select-type="phone" class="type-card surface-card rounded-2xl p-6 text-center cursor-pointer flex flex-col items-center">
+            <span class="text-[#52c41a] mb-4">
+              <svg class="w-12 h-12" fill="currentColor" viewBox="64 64 896 896"><path d="M468 128H160c-17.7 0-32 14.3-32 32v308c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V136c0-4.4-3.6-8-8-8zm-56 284H192V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210H136c-4.4 0-8 3.6-8 8v308c0 17.7 14.3 32 32 32h308c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zm-56 284H192V612h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm590-630H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V160c0-17.7-14.3-32-32-32zm-32 284H612V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210h-48c-4.4 0-8 3.6-8 8v134h-78V556c0-4.4-3.6-8-8-8H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V644h78v102c0 4.4 3.6 8 8 8h190c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zM746 832h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm142 0h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/></svg>
+            </span>
+            <h4 class="text-base font-semibold mb-2">Số điện thoại</h4>
+            <p style="color: var(--pg-text-3);" class="text-[13px] m-0">Gọi ngay số điện thoại</p>
+          </button>
+
+          <button type="button" data-select-type="email" class="type-card surface-card rounded-2xl p-6 text-center cursor-pointer flex flex-col items-center">
+            <span class="text-[#52c41a] mb-4">
+              <svg class="w-12 h-12" fill="currentColor" viewBox="64 64 896 896"><path d="M468 128H160c-17.7 0-32 14.3-32 32v308c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V136c0-4.4-3.6-8-8-8zm-56 284H192V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210H136c-4.4 0-8 3.6-8 8v308c0 17.7 14.3 32 32 32h308c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zm-56 284H192V612h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm590-630H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V160c0-17.7-14.3-32-32-32zm-32 284H612V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210h-48c-4.4 0-8 3.6-8 8v134h-78V556c0-4.4-3.6-8-8-8H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V644h78v102c0 4.4 3.6 8 8 8h190c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zM746 832h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm142 0h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/></svg>
+            </span>
+            <h4 class="text-base font-semibold mb-2">Email</h4>
+            <p style="color: var(--pg-text-3);" class="text-[13px] m-0">Soạn sẵn email: người nhận, tiêu đề, nội dung</p>
+          </button>
+
+          <button type="button" data-select-type="wifi" class="type-card surface-card rounded-2xl p-6 text-center cursor-pointer flex flex-col items-center">
+            <span class="text-[#52c41a] mb-4">
+              <svg class="w-12 h-12" fill="currentColor" viewBox="64 64 896 896"><path d="M468 128H160c-17.7 0-32 14.3-32 32v308c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V136c0-4.4-3.6-8-8-8zm-56 284H192V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210H136c-4.4 0-8 3.6-8 8v308c0 17.7 14.3 32 32 32h308c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zm-56 284H192V612h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm590-630H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V160c0-17.7-14.3-32-32-32zm-32 284H612V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210h-48c-4.4 0-8 3.6-8 8v134h-78V556c0-4.4-3.6-8-8-8H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V644h78v102c0 4.4 3.6 8 8 8h190c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zM746 832h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm142 0h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/></svg>
+            </span>
+            <h4 class="text-base font-semibold mb-2">WiFi</h4>
+            <p style="color: var(--pg-text-3);" class="text-[13px] m-0">Quét là kết nối WiFi, không cần gõ mật khẩu</p>
+          </button>
+
+          <button type="button" data-select-type="sms" class="type-card surface-card rounded-2xl p-6 text-center cursor-pointer flex flex-col items-center">
+            <span class="text-[#52c41a] mb-4">
+              <svg class="w-12 h-12" fill="currentColor" viewBox="64 64 896 896"><path d="M468 128H160c-17.7 0-32 14.3-32 32v308c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V136c0-4.4-3.6-8-8-8zm-56 284H192V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210H136c-4.4 0-8 3.6-8 8v308c0 17.7 14.3 32 32 32h308c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zm-56 284H192V612h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm590-630H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V160c0-17.7-14.3-32-32-32zm-32 284H612V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210h-48c-4.4 0-8 3.6-8 8v134h-78V556c0-4.4-3.6-8-8-8H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V644h78v102c0 4.4 3.6 8 8 8h190c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zM746 832h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm142 0h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/></svg>
+            </span>
+            <h4 class="text-base font-semibold mb-2">SMS</h4>
+            <p style="color: var(--pg-text-3);" class="text-[13px] m-0">Soạn sẵn tin nhắn tới số điện thoại</p>
+          </button>
+
+          <button type="button" data-select-type="vcard" class="type-card surface-card rounded-2xl p-6 text-center cursor-pointer flex flex-col items-center">
+            <span class="text-[#52c41a] mb-4">
+              <svg class="w-12 h-12" fill="currentColor" viewBox="64 64 896 896"><path d="M468 128H160c-17.7 0-32 14.3-32 32v308c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V136c0-4.4-3.6-8-8-8zm-56 284H192V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210H136c-4.4 0-8 3.6-8 8v308c0 17.7 14.3 32 32 32h308c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zm-56 284H192V612h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm590-630H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V160c0-17.7-14.3-32-32-32zm-32 284H612V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210h-48c-4.4 0-8 3.6-8 8v134h-78V556c0-4.4-3.6-8-8-8H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V644h78v102c0 4.4 3.6 8 8 8h190c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zM746 832h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm142 0h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/></svg>
+            </span>
+            <h4 class="text-base font-semibold mb-2">Danh thiếp (vCard)</h4>
+            <p style="color: var(--pg-text-3);" class="text-[13px] m-0">Quét là lưu liên hệ vào danh bạ</p>
+          </button>
+
+        </div>
+      </section>
+
+      <!-- Khối: Tại sao chọn công cụ tạo QR của chúng tôi? -->
+      <section id="features" class="mt-20">
+        <h3 class="text-2xl font-semibold text-center mb-10">Tại sao chọn công cụ tạo QR của chúng tôi?</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <div class="surface-card rounded-2xl p-6 text-center flex flex-col items-center">
+            <span class="text-[#1890ff] mb-4">
+              <svg class="w-12 h-12" fill="currentColor" viewBox="64 64 896 896"><path d="M468 128H160c-17.7 0-32 14.3-32 32v308c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V136c0-4.4-3.6-8-8-8zm-56 284H192V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210H136c-4.4 0-8 3.6-8 8v308c0 17.7 14.3 32 32 32h308c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zm-56 284H192V612h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm590-630H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V160c0-17.7-14.3-32-32-32zm-32 284H612V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210h-48c-4.4 0-8 3.6-8 8v134h-78V556c0-4.4-3.6-8-8-8H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V644h78v102c0 4.4 3.6 8 8 8h190c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zM746 832h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm142 0h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/></svg>
+            </span>
+            <h4 class="text-base font-semibold mb-2">Nhiều định dạng</h4>
+            <p style="color: var(--pg-text-2);" class="text-sm m-0">
+              URL, văn bản, số điện thoại, email, WiFi, SMS và danh thiếp vCard
+            </p>
+          </div>
+
+          <div class="surface-card rounded-2xl p-6 text-center flex flex-col items-center">
+            <span class="text-[#52c41a] mb-4">
+              <svg class="w-12 h-12" fill="currentColor" viewBox="64 64 896 896"><path d="M468 128H160c-17.7 0-32 14.3-32 32v308c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V136c0-4.4-3.6-8-8-8zm-56 284H192V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210H136c-4.4 0-8 3.6-8 8v308c0 17.7 14.3 32 32 32h308c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zm-56 284H192V612h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm590-630H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V160c0-17.7-14.3-32-32-32zm-32 284H612V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210h-48c-4.4 0-8 3.6-8 8v134h-78V556c0-4.4-3.6-8-8-8H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V644h78v102c0 4.4 3.6 8 8 8h190c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zM746 832h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm142 0h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/></svg>
+            </span>
+            <h4 class="text-base font-semibold mb-2">Gắn logo thương hiệu</h4>
+            <p style="color: var(--pg-text-2);" class="text-sm m-0">
+              Tải logo từ máy, chỉnh kích thước — xử lý ngay trên trình duyệt, không gửi lên server
+            </p>
+          </div>
+
+          <div class="surface-card rounded-2xl p-6 text-center flex flex-col items-center">
+            <span class="text-[#fa8c16] mb-4">
+              <svg class="w-12 h-12" fill="currentColor" viewBox="64 64 896 896"><path d="M468 128H160c-17.7 0-32 14.3-32 32v308c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V136c0-4.4-3.6-8-8-8zm-56 284H192V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210H136c-4.4 0-8 3.6-8 8v308c0 17.7 14.3 32 32 32h308c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zm-56 284H192V612h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm590-630H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h332c4.4 0 8-3.6 8-8V160c0-17.7-14.3-32-32-32zm-32 284H612V192h220v220zm-138-74h56c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm194 210h-48c-4.4 0-8 3.6-8 8v134h-78V556c0-4.4-3.6-8-8-8H556c-4.4 0-8 3.6-8 8v332c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V644h78v102c0 4.4 3.6 8 8 8h190c4.4 0 8-3.6 8-8V556c0-4.4-3.6-8-8-8zM746 832h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8zm142 0h-48c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/></svg>
+            </span>
+            <h4 class="text-base font-semibold mb-2">Chất lượng cao</h4>
+            <p style="color: var(--pg-text-2);" class="text-sm m-0">
+              PNG đến 2048px, JPG, SVG vector để in ấn, hoặc copy ảnh dán thẳng vào Zalo/Word
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Phần Hướng dẫn: Cách dùng, Ví dụ, Lưu ý khi dùng -->
+  <section style="background-color: var(--pg-bg);" class="pt-16 pb-4 px-5">
+    <div class="max-w-[900px] mx-auto">
+      
+      <!-- Cách dùng -->
+      <div id="how-to-use">
+        <h2 class="text-[28px] font-semibold mb-4">Cách dùng</h2>
+        <p style="color: var(--pg-text-2);" class="leading-[1.8] mb-4">
+          Tạo mã QR cho link web, văn bản, số điện thoại, email, WiFi, SMS hoặc danh thiếp. Mã được tạo ngay trên trình duyệt và là mã tĩnh nên không hết hạn.
+        </p>
+        <ol style="color: var(--pg-text-2);" class="list-decimal pl-6 space-y-2 leading-[1.8]">
+          <li>Chọn loại nội dung và điền các ô có dấu *.</li>
+          <li>Chọn màu, độ dày và tải logo lên nếu muốn. Có logo thì nên chọn "Dày nhất".</li>
+          <li>Tải PNG để dùng trên mạng, SVG để in, hoặc Copy ảnh để dán vào Zalo, Word.</li>
+          <li>Quét thử bằng vài điện thoại trước khi in.</li>
+        </ol>
+      </div>
+
+      <!-- Ví dụ -->
+      <div id="examples" class="mt-10">
+        <h2 class="text-[28px] font-semibold mb-4">Ví dụ</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse leading-relaxed text-sm sm:text-base">
+            <thead>
+              <tr>
+                <th class="text-left py-2.5 px-3 border-b-2 border-gray-500/35 font-semibold">Nhu cầu</th>
+                <th class="text-left py-2.5 px-3 border-b-2 border-gray-500/35 font-semibold">Loại</th>
+                <th class="text-left py-2.5 px-3 border-b-2 border-gray-500/35 font-semibold">Gợi ý</th>
+              </tr>
+            </thead>
+            <tbody style="color: var(--pg-text-2);">
+              <tr>
+                <td class="py-2.5 px-3 border-b border-gray-500/20 align-top">Khách quán vào WiFi</td>
+                <td class="py-2.5 px-3 border-b border-gray-500/20 align-top font-medium">WiFi</td>
+                <td class="py-2.5 px-3 border-b border-gray-500/20 align-top">Quét là kết nối, không phải đọc mật khẩu</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 border-b border-gray-500/20 align-top">Danh thiếp</td>
+                <td class="py-2.5 px-3 border-b border-gray-500/20 align-top font-medium">Danh thiếp (vCard)</td>
+                <td class="py-2.5 px-3 border-b border-gray-500/20 align-top">Chỉ điền tên, số, email để mã thoáng, dễ quét</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 border-b border-gray-500/20 align-top">Menu, catalogue</td>
+                <td class="py-2.5 px-3 border-b border-gray-500/20 align-top font-medium">Website URL</td>
+                <td class="py-2.5 px-3 border-b border-gray-500/20 align-top">Dùng link ngắn để mã ít chấm</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 border-b border-gray-500/20 align-top">Poster in lớn</td>
+                <td class="py-2.5 px-3 border-b border-gray-500/20 align-top font-medium">Bất kỳ</td>
+                <td class="py-2.5 px-3 border-b border-gray-500/20 align-top">Tải SVG để phóng to không vỡ</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
-      <div class="form-group">
-        <label for="logo-size">Tỷ lệ kích thước Logo</label>
-        <select id="logo-size">
-          <option value="0.25">Nhỏ (25%)</option>
-          <option value="0.35" selected>Vừa chuẩn (35% - Dễ quét nhất)</option>
-          <option value="0.45">Lớn (45%)</option>
-        </select>
+      <!-- Lưu ý khi dùng -->
+      <div class="mt-10">
+        <h2 class="text-[28px] font-semibold mb-4">Lưu ý khi dùng</h2>
+        <ul style="color: var(--pg-text-2);" class="list-disc pl-6 space-y-2 leading-[1.8]">
+          <li>Giữ màu mã đậm trên nền sáng. Mã sáng trên nền tối khiến một số máy không đọc được.</li>
+          <li>In nhỏ nhất khoảng 2×2 cm cho khoảng cách cầm tay; đặt xa thì kích thước cạnh nên bằng khoảng 1/10 khoảng cách quét.</li>
+          <li>Mã tĩnh không sửa được nội dung sau khi in. Nếu link có thể đổi, hãy trỏ QR về một trang bạn kiểm soát.</li>
+          <li>Đây không phải mã QR chuyển khoản ngân hàng. Hãy tạo mã đó trong app ngân hàng.</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Phần Câu hỏi thường gặp (FAQ Accordion) -->
+  <section id="faq-section" style="background-color: var(--pg-bg);" class="pt-14 pb-20 px-5">
+    <div class="max-w-[900px] mx-auto">
+      <h2 class="text-[28px] font-semibold text-center mb-6">Câu hỏi thường gặp</h2>
+
+      <div style="border-color: var(--pg-border);" class="rounded-xl border overflow-hidden divide-y divide-gray-500/20">
+        
+        <!-- FAQ 1 -->
+        <div class="faq-item">
+          <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center gap-3 font-semibold text-base cursor-pointer hover:bg-gray-500/5 transition-colors" aria-expanded="true">
+            <svg class="faq-arrow w-3.5 h-3.5 shrink-0 transition-transform duration-200 rotate-90" fill="currentColor" viewBox="64 64 896 896">
+              <path d="M765.7 486.8L314.9 134.7A7.97 7.97 0 00302 141v77.3c0 4.9 2.3 9.6 6.1 12.6l360 281.1-360 281.1c-3.9 3-6.1 7.7-6.1 12.6V883c0 6.7 7.7 10.4 12.9 6.3l450.8-352.1a31.96 31.96 0 000-50.4z"/>
+            </svg>
+            <span>Mã QR có hết hạn không?</span>
+          </button>
+          <div style="background-color: var(--pg-surface); color: var(--pg-text-2); border-color: var(--pg-border);" class="faq-content px-6 py-4 border-t text-sm sm:text-base leading-relaxed">
+            Không. Nội dung nằm ngay trong mã; mã chỉ "hỏng" khi link bên trong không còn hoạt động.
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="faq-item">
+          <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center gap-3 font-semibold text-base cursor-pointer hover:bg-gray-500/5 transition-colors" aria-expanded="false">
+            <svg class="faq-arrow w-3.5 h-3.5 shrink-0 transition-transform duration-200" fill="currentColor" viewBox="64 64 896 896">
+              <path d="M765.7 486.8L314.9 134.7A7.97 7.97 0 00302 141v77.3c0 4.9 2.3 9.6 6.1 12.6l360 281.1-360 281.1c-3.9 3-6.1 7.7-6.1 12.6V883c0 6.7 7.7 10.4 12.9 6.3l450.8-352.1a31.96 31.96 0 000-50.4z"/>
+            </svg>
+            <span>Có đếm được lượt quét không?</span>
+          </button>
+          <div style="background-color: var(--pg-surface); color: var(--pg-text-2); border-color: var(--pg-border);" class="faq-content hidden px-6 py-4 border-t text-sm sm:text-base leading-relaxed">
+            Bản thân mã tĩnh thì không. Bạn có thể gắn tham số UTM vào link rồi xem trong Google Analytics.
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="faq-item">
+          <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center gap-3 font-semibold text-base cursor-pointer hover:bg-gray-500/5 transition-colors" aria-expanded="false">
+            <svg class="faq-arrow w-3.5 h-3.5 shrink-0 transition-transform duration-200" fill="currentColor" viewBox="64 64 896 896">
+              <path d="M765.7 486.8L314.9 134.7A7.97 7.97 0 00302 141v77.3c0 4.9 2.3 9.6 6.1 12.6l360 281.1-360 281.1c-3.9 3-6.1 7.7-6.1 12.6V883c0 6.7 7.7 10.4 12.9 6.3l450.8-352.1a31.96 31.96 0 000-50.4z"/>
+            </svg>
+            <span>Mật khẩu WiFi có bị lộ không?</span>
+          </button>
+          <div style="background-color: var(--pg-surface); color: var(--pg-text-2); border-color: var(--pg-border);" class="faq-content hidden px-6 py-4 border-t text-sm sm:text-base leading-relaxed">
+            Trang không gửi đi đâu, nhưng ai quét mã cũng xem được mật khẩu, nên chỉ dùng cho WiFi khách.
+          </div>
+        </div>
+
       </div>
     </div>
+  </section>
 
-    <!-- Cột xem trước & Tải về -->
-    <div class="preview-area">
-      <div id="canvas-container"></div>
-      <button type="button" class="btn-download" id="btn-download">Tải ảnh PNG</button>
-      <p class="hint">Mức sửa lỗi tự động đặt ở mức cao nhất (H - 30%) để đảm bảo quét nhạy ngay cả khi chèn logo.</p>
+  <!-- Footer -->
+  <footer id="footer-contact" style="background-color: var(--band-bg-footer);" class="py-10 px-6 text-slate-50">
+    <div class="max-w-[800px] mx-auto text-center">
+      <div class="brand-font text-xl sm:text-[22px] font-bold text-white mb-1.5 tracking-tight">
+        Tạo Mã QR - Phòng Quản lý chăn nuôi
+      </div>
+      <p class="text-sm text-slate-300/80 mb-5">Chi cục Chăn nuôi và Thú y Thành phố Hồ Chí Minh</p>
+
+      <p class="text-[13px] text-slate-400 m-0">
+        © 2026 Phòng Quản lý chăn nuôi. Xử lý cục bộ 100% trên trình duyệt.
+      </p>
     </div>
-  </div>
+  </footer>
 
   <script>
-    const qrDataInput = document.getElementById("qr-data");
-    const qrSizeSelect = document.getElementById("qr-size");
-    const dotsStyleSelect = document.getElementById("dots-style");
-    const qrColorInput = document.getElementById("qr-color");
-    const bgColorInput = document.getElementById("bg-color");
-    const qrColorText = document.getElementById("qr-color-text");
-    const bgColorText = document.getElementById("bg-color-text");
-    const logoInput = document.getElementById("logo-input");
-    const btnClearLogo = document.getElementById("btn-clear-logo");
-    const logoSizeSelect = document.getElementById("logo-size");
-    const btnDownload = document.getElementById("btn-download");
-    const canvasContainer = document.getElementById("canvas-container");
+    // =========================================================================
+    // 1. QUẢN LÝ CHỦ ĐỀ SÁNG / TỐI (DARK / LIGHT MODE)
+    // =========================================================================
+    const htmlRoot = document.documentElement;
+    const themeToggleBtn = document.getElementById("theme-toggle-btn");
+    const iconMoon = document.getElementById("icon-moon");
+    const iconSun = document.getElementById("icon-sun");
 
-    let uploadedLogoDataUrl = "";
-
-    // Khởi tạo đối tượng QR Code
-    const qrCode = new QRCodeStyling({
-      width: 240, // Kích thước hiển thị xem trước trên giao diện
-      height: 240,
-      type: "canvas",
-      data: qrDataInput.value.trim() || "https://example.com",
-      image: "",
-      margin: 8,
-      qrOptions: {
-        errorCorrectionLevel: "H" // Mức sửa lỗi cao nhất (30%) để không hỏng mã khi chèn logo
-      },
-      dotsOptions: {
-        color: qrColorInput.value,
-        type: dotsStyleSelect.value
-      },
-      backgroundOptions: {
-        color: bgColorInput.value
-      },
-      imageOptions: {
-        crossOrigin: "anonymous",
-        margin: 6, // Tạo khoảng trắng viền quanh logo giúp máy ảnh dễ nhận diện
-        imageSize: parseFloat(logoSizeSelect.value),
-        hideBackgroundDots: true // Tự động ẩn các chấm QR nằm dưới logo
+    function applyTheme(theme) {
+      htmlRoot.setAttribute("data-theme", theme);
+      if (theme === "dark") {
+        iconMoon.classList.add("hidden");
+        iconSun.classList.remove("hidden");
+      } else {
+        iconSun.classList.add("hidden");
+        iconMoon.classList.remove("hidden");
       }
-    });
-
-    // Hiển thị QR lần đầu
-    qrCode.append(canvasContainer);
-
-    // Hàm cập nhật giao diện xem trước
-    function updateQR() {
-      const content = qrDataInput.value.trim() || " ";
-      qrColorText.textContent = qrColorInput.value.toUpperCase();
-      bgColorText.textContent = bgColorInput.value.toUpperCase();
-
-      qrCode.update({
-        data: content,
-        image: uploadedLogoDataUrl,
-        dotsOptions: {
-          color: qrColorInput.value,
-          type: dotsStyleSelect.value
-        },
-        backgroundOptions: {
-          color: bgColorInput.value
-        },
-        imageOptions: {
-          imageSize: parseFloat(logoSizeSelect.value),
-          margin: 6,
-          hideBackgroundDots: true
-        }
-      });
     }
 
-    // Lắng nghe sự kiện thay đổi
-    qrDataInput.addEventListener("input", updateQR);
-    dotsStyleSelect.addEventListener("change", updateQR);
-    qrColorInput.addEventListener("input", updateQR);
-    bgColorInput.addEventListener("input", updateQR);
-    logoSizeSelect.addEventListener("change", updateQR);
-
-    // Xử lý tải file logo lên
-    logoInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        uploadedLogoDataUrl = event.target.result;
-        btnClearLogo.style.display = "inline-block";
-        updateQR();
-      };
-      reader.readAsDataURL(file);
+    themeToggleBtn.addEventListener("click", () => {
+      const current = htmlRoot.getAttribute("data-theme") || "light";
+      applyTheme(current === "light" ? "dark" : "light");
     });
 
-    // Xóa logo đã chọn
-    btnClearLogo.addEventListener("click", () => {
-      uploadedLogoDataUrl = "";
-      logoInput.value = "";
-      btnClearLogo.style.display = "none";
-      updateQR();
+    // =========================================================================
+    // 2. HỆ THỐNG THÔNG BÁO TOAST (KHÔNG DÙNG ALERT)
+    // =========================================================================
+    const toastContainer = document.getElementById("toast-container");
+    function notify(message, type = "success") {
+      const el = document.createElement("div");
+      const bgClass = type === "error"
+        ? "bg-red-600 text-white"
+        : "bg-slate-900 text-white border border-slate-700";
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 transition-all duration-300 ${bgClass}`;
+      el.innerHTML = `<span>${type === "error" ? "⚠️" : "✅"}</span><span>${message}</span>`;
+      toastContainer.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 3. XÂY DỰNG CHUỖI DỮ LIỆU MÃ QR CHO 7 LOẠI NỘI DUNG
+    // =========================================================================
+    const contentTypeSelect = document.getElementById("content-type");
+    const dynamicForms = document.querySelectorAll("[data-form]");
+    const rawPayloadPreview = document.getElementById("raw-payload-preview");
+
+    function escapeWifiField(str) {
+      return (str || "").replace(/([\\;,:"])/g, "\\$1");
+    }
+
+    function buildQRPayload() {
+      const type = contentTypeSelect.value;
+
+      if (type === "url") {
+        return document.getElementById("input-url").value.trim() || "https://luatdinh2017-coder.github.io/dieutra-qcln/";
+      }
+      return "https://luatdinh2017-coder.github.io/dieutra-qcln/";
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = htmlRoot.getAttribute("data-theme") || "light";
+      applyTheme(current === "light" ? "dark" : "light");
     });
 
-    // Tải ảnh PNG theo đúng kích thước phân giải đã chọn
-    btnDownload.addEventListener("click", async () => {
-      const exportSize = parseInt(qrSizeSelect.value, 10);
+    // Menu trên di động
+    const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+    const mobileNavDrawer = document.getElementById("mobile-nav-drawer");
+    mobileMenuBtn.addEventListener("click", () => {
+      mobileNavDrawer.classList.toggle("hidden");
+    });
 
-      // Tạo bản sao độ phân giải cao để xuất file mà không làm vỡ khung xem trước
-      const exportQR = new QRCodeStyling({
-        width: exportSize,
-        height: exportSize,
+    // =========================================================================
+    // 2. HỆ THỐNG THÔNG BÁO TOAST (KHÔNG DÙNG ALERT)
+    // =========================================================================
+    const toastContainer = document.getElementById("toast-container");
+    function notify(message, type = "success") {
+      const el = document.createElement("div");
+      const bgClass = type === "error"
+        ? "bg-red-600 text-white"
+        : "bg-slate-900 text-white border border-slate-700";
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 transition-all duration-300 ${bgClass}`;
+      el.innerHTML = `<span>${type === "error" ? "⚠️" : "✅"}</span><span>${message}</span>`;
+      toastContainer.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    document.getElementById("btn-cookie-notice").addEventListener("click", () => {
+      notify("Công cụ hoạt động 100% trên trình duyệt, không lưu trữ dữ liệu cá nhân.");
+    });
+
+    // =========================================================================
+    // 3. XÂY DỰNG CHUỖI DỮ LIỆU MÃ QR CHO 7 LOẠI NỘI DUNG
+    // =========================================================================
+    const contentTypeSelect = document.getElementById("content-type");
+    const dynamicForms = document.querySelectorAll("[data-form]");
+    const rawPayloadPreview = document.getElementById("raw-payload-preview");
+
+    function escapeWifiField(str) {
+      return (str || "").replace(/([\\;,:"])/g, "\\$1");
+    }
+
+    function buildQRPayload() {
+      const type = contentTypeSelect.value;
+
+      if (type === "url") {
+        return document.getElementById("input-url").value.trim() || "https://cuongit.net";
+      }
+
+      if (type === "text") {
+        return document.getElementById("input-text").value.trim() || " ";
+      }
+
+      if (type === "phone") {
+        const phone = document.getElementById("input-phone").value.trim().replace(/\s+/g, "");
+        return phone ? `tel:${phone}` : "tel:";
+      }
+
+      if (type === "email") {
+        const to = document.getElementById("input-email-to").value.trim();
+        const subject = document.getElementById("input-email-subject").value.trim();
+        const body = document.getElementById("input-email-body").value.trim();
+        const params = [];
+        if (subject) params.push(`subject=${encodeURIComponent(subject)}`);
+        if (body) params.push(`body=${encodeURIComponent(body)}`);
+        return `mailto:${to}${params.length ? "?" + params.join("&") : ""}`;
+      }
+
+      if (type === "wifi") {
+        const ssid = escapeWifiField(document.getElementById("input-wifi-ssid").value.trim());
+        const enc = document.getElementById("input-wifi-enc").value;
+        const pass = enc === "nopass" ? "" : escapeWifiField(document.getElementById("input-wifi-pass").value);
+        const hidden = document.getElementById("input-wifi-hidden").checked ? "true" : "false";
+        return `WIFI:T:${enc};S:${ssid};P:${pass};H:${hidden};;`;
+      }
+
+      if (type === "sms") {
+        const phone = document.getElementById("input-sms-phone").value.trim().replace(/\s+/g, "");
+        const body = document.getElementById("input-sms-body").value.trim();
+        return `SMSTO:${phone}:${body}`;
+      }
+
+      if (type === "vcard") {
+        const fullName = document.getElementById("input-vcard-name").value.trim();
+        const phone = document.getElementById("input-vcard-phone").value.trim();
+        const email = document.getElementById("input-vcard-email").value.trim();
+        const org = document.getElementById("input-vcard-org").value.trim();
+        const url = document.getElementById("input-vcard-url").value.trim();
+        const lines = [
+          "BEGIN:VCARD",
+          "VERSION:3.0",
+          `FN:${fullName}`,
+          `N:${fullName};;;;`
+        ];
+        if (phone) lines.push(`TEL;TYPE=CELL:${phone}`);
+        if (email) lines.push(`EMAIL:${email}`);
+        if (org) lines.push(`ORG:${org}`);
+        if (url) lines.push(`URL:${url}`);
+        lines.push("END:VCARD");
+        return lines.join("\n");
+      }
+
+      return "https://cuongit.net";
+    }
+
+    function switchContentType(newType) {
+      contentTypeSelect.value = newType;
+      dynamicForms.forEach((box) => {
+        if (box.getAttribute("data-form") === newType) {
+          box.classList.remove("hidden");
+        } else {
+          box.classList.add("hidden");
+        }
+      });
+      renderQRCode();
+    }
+
+    contentTypeSelect.addEventListener("change", (e) => {
+      switchContentType(e.target.value);
+    });
+
+    // Click vào 7 thẻ "Các loại mã QR được hỗ trợ" để chọn nhanh và cuộn lên biểu mẫu
+    document.querySelectorAll("[data-select-type]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const chosenType = card.getAttribute("data-select-type");
+        switchContentType(chosenType);
+        document.getElementById("tool-workspace").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // =========================================================================
+    // 4. KHỞI TẠO & CẬP NHẬT QR CODE STYLING
+    // =========================================================================
+    const downloadSizeSelect = document.getElementById("download-size");
+    const errorLevelSelect = document.getElementById("error-level");
+    const qrColorInput = document.getElementById("qr-color");
+    const bgColorInput = document.getElementById("bg-color");
+    const qrColorHex = document.getElementById("qr-color-hex");
+    const bgColorHex = document.getElementById("bg-color-hex");
+    const btnDownloadPngText = document.getElementById("btn-download-png-text");
+    const qrPreviewMount = document.getElementById("qr-preview-mount");
+    const logoScaleSlider = document.getElementById("logo-scale-slider");
+    const logoScaleLabel = document.getElementById("logo-scale-label");
+
+    let logoDataUrl = "";
+
+    function getQROptions(pixelSize) {
+      const payload = buildQRPayload();
+      const imageScale = parseInt(logoScaleSlider.value, 10) / 100;
+      return {
+        width: pixelSize,
+        height: pixelSize,
         type: "canvas",
-        data: qrDataInput.value.trim() || " ",
-        image: uploadedLogoDataUrl,
-        margin: Math.round(exportSize * 0.03),
+        data: payload,
+        image: logoDataUrl || "",
+        margin: Math.max(8, Math.round(pixelSize * 0.03)),
         qrOptions: {
-          errorCorrectionLevel: "H"
+          errorCorrectionLevel: errorLevelSelect.value
         },
         dotsOptions: {
           color: qrColorInput.value,
-          type: dotsStyleSelect.value
+          type: "square"
         },
         backgroundOptions: {
           color: bgColorInput.value
         },
         imageOptions: {
           crossOrigin: "anonymous",
-          margin: Math.round(exportSize * 0.02),
-          imageSize: parseFloat(logoSizeSelect.value),
+          margin: Math.max(4, Math.round(pixelSize * 0.015)),
+          imageSize: imageScale,
           hideBackgroundDots: true
         }
-      });
+      };
+    }
 
-      await exportQR.download({
-        name: "ma-qr-" + Date.now(),
-        extension: "png"
+    // Instance xem trước cố định 300px trên màn hình cho sắc nét và nhẹ
+    const previewQR = new QRCodeStyling(getQROptions(300));
+    previewQR.append(qrPreviewMount);
+
+    function renderQRCode() {
+      const payload = buildQRPayload();
+      rawPayloadPreview.textContent = payload;
+      qrColorHex.textContent = qrColorInput.value.toUpperCase();
+      bgColorHex.textContent = bgColorInput.value.toUpperCase();
+      btnDownloadPngText.textContent = `Tải PNG (${downloadSizeSelect.value}px)`;
+      logoScaleLabel.textContent = `${logoScaleSlider.value}%`;
+
+      previewQR.update(getQROptions(300));
+    }
+
+    // Lắng nghe thay đổi trên tất cả các input trong cột cấu hình
+    document.getElementById("dynamic-fields-container").addEventListener("input", renderQRCode);
+    document.getElementById("dynamic-fields-container").addEventListener("change", renderQRCode);
+    downloadSizeSelect.addEventListener("change", renderQRCode);
+    errorLevelSelect.addEventListener("change", renderQRCode);
+    qrColorInput.addEventListener("input", renderQRCode);
+    bgColorInput.addEventListener("input", renderQRCode);
+    logoScaleSlider.addEventListener("input", renderQRCode);
+
+    // =========================================================================
+    // 5. KÉO THẢ & TẢI LÊN LOGO GIỮA MÃ QR
+    // =========================================================================
+    const logoDropzone = document.getElementById("logo-dropzone");
+    const logoFileInput = document.getElementById("logo-file-input");
+    const logoControlsBar = document.getElementById("logo-controls-bar");
+    const logoThumbPreview = document.getElementById("logo-thumb-preview");
+    const logoFilename = document.getElementById("logo-filename");
+    const btnRemoveLogo = document.getElementById("btn-remove-logo");
+
+    function handleLogoFile(file) {
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        notify("Vui lòng chọn tệp hình ảnh hợp lệ (PNG, JPG, SVG, WebP).", "error");
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        notify("Dung lượng logo vượt quá 2MB. Vui lòng chọn ảnh nhẹ hơn.", "error");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        logoDataUrl = ev.target.result;
+        logoThumbPreview.src = logoDataUrl;
+        logoFilename.textContent = file.name;
+        logoControlsBar.classList.remove("hidden");
+
+        // Tự động chuyển sang mức sửa lỗi H ("Dày nhất") khi chèn logo như gợi ý của trang
+        errorLevelSelect.value = "H";
+        renderQRCode();
+        notify("Đã gắn logo vào giữa mã QR và bật chế độ sửa lỗi Dày nhất (H).");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    logoDropzone.addEventListener("click", () => logoFileInput.click());
+    logoDropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        logoFileInput.click();
+      }
+    });
+
+    logoFileInput.addEventListener("change", (e) => {
+      handleLogoFile(e.target.files[0]);
+    });
+
+    logoDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      logoDropzone.classList.add("drag-over");
+    });
+
+    logoDropzone.addEventListener("dragleave", () => {
+      logoDropzone.classList.remove("drag-over");
+    });
+
+    logoDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      logoDropzone.classList.remove("drag-over");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleLogoFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    btnRemoveLogo.addEventListener("click", () => {
+      logoDataUrl = "";
+      logoFileInput.value = "";
+      logoControlsBar.classList.add("hidden");
+      renderQRCode();
+      notify("Đã xóa logo khỏi mã QR.");
+    });
+
+    // =========================================================================
+    // 6. XUẤT FILE PNG / SVG / JPG & COPY ẢNH / NỘI DUNG
+    // =========================================================================
+    async function exportQRFile(extension) {
+      try {
+        const size = parseInt(downloadSizeSelect.value, 10);
+        const opts = getQROptions(size);
+        opts.type = extension === "svg" ? "svg" : "canvas";
+        const exporter = new QRCodeStyling(opts);
+        await exporter.download({
+          name: `qlcn-qr-${contentTypeSelect.value}-${size}px`,
+          extension: extension
+        });
+        notify(`Đã tải xuống tệp ${extension.toUpperCase()} (${size}px).`);
+      } catch (err) {
+        notify("Không thể xuất tệp, vui lòng thử lại.", "error");
+      }
+    }
+
+    document.getElementById("btn-download-png").addEventListener("click", () => exportQRFile("png"));
+    document.getElementById("btn-download-svg").addEventListener("click", () => exportQRFile("svg"));
+    document.getElementById("btn-download-jpg").addEventListener("click", () => exportQRFile("jpeg"));
+
+    // Copy ảnh PNG vào clipboard (dán trực tiếp vào Zalo, Word, Messenger...)
+    document.getElementById("btn-copy-image").addEventListener("click", async () => {
+      try {
+        const canvas = qrPreviewMount.querySelector("canvas");
+        if (!canvas) {
+          notify("Không tìm thấy hình ảnh mã QR.", "error");
+          return;
+        }
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            notify("Không thể tạo dữ liệu ảnh.", "error");
+            return;
+          }
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([
+              new ClipboardItem({ "image/png": blob })
+            ]);
+            notify("Đã sao chép ảnh QR! Bạn có thể nhấn Ctrl+V vào Zalo hoặc Word.");
+          } else {
+            notify("Trình duyệt chưa hỗ trợ sao chép ảnh trực tiếp, hãy dùng nút Tải PNG.", "error");
+          }
+        }, "image/png");
+      } catch (err) {
+        notify("Trình duyệt chặn quyền sao chép ảnh trong khung nhúng, vui lòng tải PNG.", "error");
+      }
+    });
+
+    // Copy nội dung chuỗi dữ liệu đã mã hóa
+    document.getElementById("btn-copy-content").addEventListener("click", async () => {
+      const text = buildQRPayload();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = text;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          temp.remove();
+        }
+        notify("Đã sao chép nội dung mã QR vào bộ nhớ tạm.");
+      } catch (err) {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        temp.remove();
+        notify("Đã sao chép nội dung mã QR vào bộ nhớ tạm.");
+      }
+    });
+
+    // =========================================================================
+    // 7. ACCORDION CÂU HỎI THƯỜNG GẶP (FAQ)
+    // =========================================================================
+    document.querySelectorAll(".faq-trigger").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = btn.closest(".faq-item");
+        const content = item.querySelector(".faq-content");
+        const arrow = btn.querySelector(".faq-arrow");
+        const isExpanded = btn.getAttribute("aria-expanded") === "true";
+
+        btn.setAttribute("aria-expanded", String(!isExpanded));
+        content.classList.toggle("hidden", isExpanded);
+        arrow.classList.toggle("rotate-90", !isExpanded);
       });
     });
+
+    // Khởi chạy lần đầu
+    renderQRCode();
   </script>
 </body>
 </html>

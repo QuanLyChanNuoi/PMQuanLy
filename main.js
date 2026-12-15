@@ -1,10 +1,28 @@
 const { app, BrowserWindow, shell } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
 let server;
 let mainWindow;
+
+function startAutoUpdates() {
+  if (!app.isPackaged) return;
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  const checkForUpdates = () => {
+    autoUpdater.checkForUpdates().catch((error) => {
+      console.error("Không thể kiểm tra cập nhật:", error);
+    });
+  };
+
+  checkForUpdates();
+  const updateCheckInterval = setInterval(checkForUpdates, 4 * 60 * 60 * 1000);
+  updateCheckInterval.unref();
+}
 
 function contentType(filePath) {
   const types = {
@@ -94,7 +112,10 @@ async function createWindow() {
   await mainWindow.loadURL(`http://127.0.0.1:${port}/index.html`);
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(async () => {
+  await createWindow();
+  startAutoUpdates();
+});
 
 app.on("window-all-closed", () => {
   app.quit();

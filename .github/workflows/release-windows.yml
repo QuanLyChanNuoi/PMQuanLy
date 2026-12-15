@@ -1,0 +1,81 @@
+name: Release Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: init.defaultObjectFormat
+          GIT_CONFIG_VALUE_0: sha256
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set release version
+        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version
+
+      - name: Clean previous build output
+        run: if (Test-Path dist) { Remove-Item dist -Recurse -Force }
+
+      - name: Build Windows installer
+        run: npm run build:win
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ github.run_id }}
+          path: |
+            dist/PMQuanLy-Windows-x64-*
+            dist/PMQuanLy-Windows-x64-*-Setup.exe.blockmap
+            dist/latest.yml
+          if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Windows installer
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-${{ github.run_id }}
+          path: dist
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: PM Quan Ly Chan Nuoi 1.0.${{ github.run_number }}
+          body: |
+            Bản cài đặt Windows được tạo tự động từ commit `${{ github.sha }}` trên nhánh `main`.
+          files: |
+            dist/*
+          make_latest: true
+          overwrite_files: true
+          fail_on_unmatched_files: true

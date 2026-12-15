@@ -119,7 +119,9 @@ npm install
 npm run build:win
 ```
 
-Tệp thực thi Windows dạng portable sẽ được tạo tại thư mục `dist/`.
+Bộ cài Windows sẽ gồm `.exe` (NSIS) và `.msi`; ngoài ra có bản `.exe` portable, tất cả được tạo tại `dist/`. Bản cài NSIS tạo shortcut trên Desktop, tự kiểm tra bản mới khi mở và mỗi 4 giờ, tải bản mới từ GitHub Releases trong nền rồi tự cài khi bạn thoát ứng dụng. Mở lại ứng dụng để dùng phiên bản mới. Máy tính cần kết nối Internet để cập nhật. MSI và portable không tự cập nhật; cần tải bản mới thủ công.
+
+Mỗi lần có thay đổi được đẩy lên nhánh `main`, GitHub Actions tự tạo phiên bản và phát hành bộ cài mới. Người đang dùng bản portable cũ cần cài bộ cài mới này một lần để chuyển sang cơ chế tự cập nhật.
 
 ## Triển khai
 

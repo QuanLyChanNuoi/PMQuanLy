@@ -307,7 +307,7 @@
           const wName = normLabel_(wRaw);
           if (!wName) continue;
           if (stFilter !== "ALL" && st && st !== stFilter) continue;
-          wardMap[normKey_(wName)] = {
+          wardMap[normKey_(wName) + "|" + st] = {
             wardName: wName, stationCode: st, hasReport: false,
             totalFarms: 0, heoTotal: 0, trauBoTotal: 0, deCuuTotal: 0,
             giaCamTotal: 0, choMeoTotal: 0, chimYenHouses: 0, dvKhacTotal: 0
@@ -316,10 +316,15 @@
       }
 
       const getW = (rawWard, rawSt) => {
-        const k = normKey_(rawWard);
-        if (!k) return null;
+        const nameKey = normKey_(rawWard);
+        if (!nameKey) return null;
         const st = parseKvCode_(rawSt);
         if (stFilter !== "ALL" && st && st !== stFilter) return null;
+        let k = nameKey + "|" + st;
+        if (!wardMap[k] && !st) {
+          const found = Object.keys(wardMap).find(key => key.indexOf(nameKey + "|") === 0);
+          if (found) k = found;
+        }
         if (!wardMap[k]) {
           wardMap[k] = {
             wardName: normLabel_(rawWard), stationCode: st, hasReport: false,

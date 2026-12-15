@@ -35,6 +35,11 @@
       subPortal: "Hệ thống Quản lý Tổng đàn, Quy mô, CNC, VietGAHP & Giá thị trường",
       footerTitle: "Hệ thống Quản lý Tổng đàn & Thống kê Chăn nuôi",
       footerBadge: "CỔNG TÁC NGHIỆP QLCN"
+    },
+    "taoqr.html": {
+      subPortal: "Công cụ Tạo mã QR — Phòng Quản lý chăn nuôi",
+      footerTitle: "Công cụ Tạo mã QR phục vụ công tác chuyên môn",
+      footerBadge: "TẠO MÃ QR"
     }
   };
 
@@ -79,7 +84,7 @@
       title: "Tạo mã QR",
       sub: "Tạo mã QR cho cơ sở, biểu mẫu, liên kết",
       isQr: true,
-      matchPages: ["TaoQR.html"]
+      matchPages: ["taoqr.html"]
     }
   ];
 

@@ -855,10 +855,10 @@
 <div id="sharedFooterMount"></div>
 
 <script>window.ACTIVE_PM_APP = "TONG_DAN";</script>
-<script src="./js/config.js?v=20261216i"></script>
-<script src="./js/sheets-fast-engine.js?v=20261216i"></script>
-<script src="./js/api-bridge.js?v=20261216i"></script>
-<script src="./js/shared-layout.js?v=20261216i"></script>
+<script src="./js/config.js?v=20261216j"></script>
+<script src="./js/sheets-fast-engine.js?v=20261216j"></script>
+<script src="./js/api-bridge.js?v=20261216j"></script>
+<script src="./js/shared-layout.js?v=20261216j"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1636,47 +1636,49 @@
     }).join("");
   }
 
+  let CURRENT_STATION_VIEW_ = "tonghop";
   const STATION_SPECIES_VIEWS_ = {
     tonghop: { title: "📋 Phân bổ Tổng đàn & Tiến độ cập nhật theo 9 Trạm Khu vực",
       cols: [["Heo (Hộ CN)", function(st) { return st.heoHo; }], ["Heo (XNCN/DN)", function(st) { return st.heoDn; }],
              ["Tổng đàn Heo", function(st) { return st.heoTotal; }], ["Trâu, Bò", function(st) { return st.trauBoTotal; }],
              ["Gia cầm", function(st) { return st.giaCamTotal; }]] },
     heo: { title: "🐖 Chi tiết Tổng đàn Heo theo 9 Trạm Khu vực",
-      cols: [["Hộ/CS", function(st) { return st.detail.heo.farms; }], ["Heo (Hộ CN)", function(st) { return st.heoHo; }],
+      cols: [["Hộ/CS", function(st) { return ((st.detail||{}).heo||{}).farms; }], ["Heo (Hộ CN)", function(st) { return st.heoHo; }],
              ["Heo (XNCN/DN)", function(st) { return st.heoDn; }], ["Tổng đàn Heo", function(st) { return st.heoTotal; }],
-             ["Heo cai sữa", function(st) { return st.detail.heo.caiSua; }], ["Đực làm việc", function(st) { return st.detail.heo.duc; }],
-             ["Hậu bị cái", function(st) { return st.detail.heo.hauBiCai; }], ["Heo thịt", function(st) { return st.detail.heo.heoThit; }],
-             ["Nái sinh sản", function(st) { return st.detail.heo.naiSinhSan; }], ["Heo con theo mẹ", function(st) { return st.detail.heo.theoMe; }]] },
+             ["Heo cai sữa", function(st) { return ((st.detail||{}).heo||{}).caiSua; }], ["Đực làm việc", function(st) { return ((st.detail||{}).heo||{}).duc; }],
+             ["Hậu bị cái", function(st) { return ((st.detail||{}).heo||{}).hauBiCai; }], ["Heo thịt", function(st) { return ((st.detail||{}).heo||{}).heoThit; }],
+             ["Nái sinh sản", function(st) { return ((st.detail||{}).heo||{}).naiSinhSan; }], ["Heo con theo mẹ", function(st) { return ((st.detail||{}).heo||{}).theoMe; }]] },
     trauBo: { title: "🐂 Chi tiết Tổng đàn Trâu, Bò theo 9 Trạm Khu vực",
-      cols: [["Hộ/CS", function(st) { return st.detail.trauBo.farms; }], ["Tổng đàn Trâu, Bò", function(st) { return st.trauBoTotal; }],
-             ["Trâu", function(st) { return st.detail.trauBo.trau; }], ["Bò sữa cái", function(st) { return st.detail.trauBo.boSuaCai; }],
-             ["Bò sữa đực", function(st) { return st.detail.trauBo.boSuaDuc; }], ["Bò lai Sind", function(st) { return st.detail.trauBo.boLaiSind; }],
-             ["Bò thịt", function(st) { return st.detail.trauBo.boThit; }], ["Tổng đàn Bò", function(st) { return st.detail.trauBo.boTotal; }]] },
+      cols: [["Hộ/CS", function(st) { return ((st.detail||{}).trauBo||{}).farms; }], ["Tổng đàn Trâu, Bò", function(st) { return st.trauBoTotal; }],
+             ["Trâu", function(st) { return ((st.detail||{}).trauBo||{}).trau; }], ["Bò sữa cái", function(st) { return ((st.detail||{}).trauBo||{}).boSuaCai; }],
+             ["Bò sữa đực", function(st) { return ((st.detail||{}).trauBo||{}).boSuaDuc; }], ["Bò lai Sind", function(st) { return ((st.detail||{}).trauBo||{}).boLaiSind; }],
+             ["Bò thịt", function(st) { return ((st.detail||{}).trauBo||{}).boThit; }], ["Tổng đàn Bò", function(st) { return ((st.detail||{}).trauBo||{}).boTotal; }]] },
     deCuu: { title: "🐐 Chi tiết Đàn Dê, Cừu theo 9 Trạm Khu vực",
-      cols: [["Hộ/CS", function(st) { return st.detail.deCuu.farms; }], ["Tổng đàn Dê, Cừu", function(st) { return st.deCuuTotal; }],
-             ["Dê", function(st) { return st.detail.deCuu.de; }], ["Cừu", function(st) { return st.detail.deCuu.cuu; }]] },
+      cols: [["Hộ/CS", function(st) { return ((st.detail||{}).deCuu||{}).farms; }], ["Tổng đàn Dê, Cừu", function(st) { return st.deCuuTotal; }],
+             ["Dê", function(st) { return ((st.detail||{}).deCuu||{}).de; }], ["Cừu", function(st) { return ((st.detail||{}).deCuu||{}).cuu; }]] },
     giaCam: { title: "🐓 Chi tiết Tổng đàn Gia cầm theo 9 Trạm Khu vực",
-      cols: [["Hộ/CS", function(st) { return st.detail.giaCam.farms; }], ["Tổng đàn Gia cầm", function(st) { return st.giaCamTotal; }],
-             ["Gà", function(st) { return st.detail.giaCam.ga; }], ["Vịt", function(st) { return st.detail.giaCam.vit; }],
-             ["Ngan, ngỗng", function(st) { return st.detail.giaCam.nganNgong; }], ["Chim cút", function(st) { return st.detail.giaCam.cut; }],
-             ["Bồ câu", function(st) { return st.detail.giaCam.boCau; }]] },
+      cols: [["Hộ/CS", function(st) { return ((st.detail||{}).giaCam||{}).farms; }], ["Tổng đàn Gia cầm", function(st) { return st.giaCamTotal; }],
+             ["Gà", function(st) { return ((st.detail||{}).giaCam||{}).ga; }], ["Vịt", function(st) { return ((st.detail||{}).giaCam||{}).vit; }],
+             ["Ngan, ngỗng", function(st) { return ((st.detail||{}).giaCam||{}).nganNgong; }], ["Chim cút", function(st) { return ((st.detail||{}).giaCam||{}).cut; }],
+             ["Bồ câu", function(st) { return ((st.detail||{}).giaCam||{}).boCau; }]] },
     choMeo: { title: "🐕 Chi tiết Đàn Chó, Mèo theo 9 Trạm Khu vực",
-      cols: [["Số hộ", function(st) { return st.detail.choMeo.farms; }], ["Tổng đàn Chó, Mèo", function(st) { return st.detail.choMeo.total; }],
-             ["Hộ nuôi Chó", function(st) { return st.detail.choMeo.choFarms; }], ["Chó", function(st) { return st.detail.choMeo.cho; }],
-             ["Hộ nuôi Mèo", function(st) { return st.detail.choMeo.meoFarms; }], ["Mèo", function(st) { return st.detail.choMeo.meo; }]] },
+      cols: [["Số hộ", function(st) { return ((st.detail||{}).choMeo||{}).farms; }], ["Tổng đàn Chó, Mèo", function(st) { return ((st.detail||{}).choMeo||{}).total; }],
+             ["Hộ nuôi Chó", function(st) { return ((st.detail||{}).choMeo||{}).choFarms; }], ["Chó", function(st) { return ((st.detail||{}).choMeo||{}).cho; }],
+             ["Hộ nuôi Mèo", function(st) { return ((st.detail||{}).choMeo||{}).meoFarms; }], ["Mèo", function(st) { return ((st.detail||{}).choMeo||{}).meo; }]] },
     chimYen: { title: "🕊️ Chi tiết Nhà nuôi chim yến theo 9 Trạm Khu vực",
-      cols: [["Chủ nhà yến", function(st) { return st.detail.chimYen.owners; }], ["Số nhà yến", function(st) { return st.detail.chimYen.houses; }],
-             ["Sản lượng tổ yến (kg)", function(st) { return st.detail.chimYen.yieldKg; }]] },
+      cols: [["Chủ nhà yến", function(st) { return ((st.detail||{}).chimYen||{}).owners; }], ["Số nhà yến", function(st) { return ((st.detail||{}).chimYen||{}).houses; }],
+             ["Sản lượng tổ yến (kg)", function(st) { return ((st.detail||{}).chimYen||{}).yieldKg; }]] },
     dvKhac: { title: "🦌 Chi tiết Động vật khác theo 9 Trạm Khu vực",
-      cols: [["Hươu sao", function(st) { return st.detail.dvKhac.huouSao; }], ["Ngựa", function(st) { return st.detail.dvKhac.ngua; }],
-             ["Thỏ", function(st) { return st.detail.dvKhac.tho; }], ["Khỉ", function(st) { return st.detail.dvKhac.khi; }],
-             ["Vẹt", function(st) { return st.detail.dvKhac.vet; }], ["Ong mật (đàn)", function(st) { return st.detail.dvKhac.ongMat; }],
-             ["Ong dú (đàn)", function(st) { return st.detail.dvKhac.ongDu; }], ["Ruồi LĐ (m²)", function(st) { return st.detail.dvKhac.ruoiLinhDen; }],
-             ["Chồn", function(st) { return st.detail.dvKhac.chon; }]] }
+      cols: [["Hươu sao", function(st) { return ((st.detail||{}).dvKhac||{}).huouSao; }], ["Ngựa", function(st) { return ((st.detail||{}).dvKhac||{}).ngua; }],
+             ["Thỏ", function(st) { return ((st.detail||{}).dvKhac||{}).tho; }], ["Khỉ", function(st) { return ((st.detail||{}).dvKhac||{}).khi; }],
+             ["Vẹt", function(st) { return ((st.detail||{}).dvKhac||{}).vet; }], ["Ong mật (đàn)", function(st) { return ((st.detail||{}).dvKhac||{}).ongMat; }],
+             ["Ong dú (đàn)", function(st) { return ((st.detail||{}).dvKhac||{}).ongDu; }], ["Ruồi LĐ (m²)", function(st) { return ((st.detail||{}).dvKhac||{}).ruoiLinhDen; }],
+             ["Chồn", function(st) { return ((st.detail||{}).dvKhac||{}).chon; }]] }
   };
 
-  function renderStationSpeciesDetail_(key) {
-    const view = STATION_SPECIES_VIEWS_[key] || STATION_SPECIES_VIEWS_.tonghop;
+  function renderStationSpeciesDetail_(key, opts) {
+    CURRENT_STATION_VIEW_ = STATION_SPECIES_VIEWS_[key] ? key : "tonghop";
+    const view = STATION_SPECIES_VIEWS_[CURRENT_STATION_VIEW_];
     const titleEl = document.getElementById("lblStationDetailTitle");
     if (titleEl) titleEl.textContent = view.title;
     const head = document.getElementById("tblStationHerdHead");
@@ -1689,6 +1691,12 @@
       body.innerHTML = '<tr><td colspan="' + (view.cols.length + 4) + '" class="text-center text-muted py-3">Chưa có dữ liệu.</td></tr>';
       return;
     }
+    const totals = view.cols.map(function(c) {
+      return list.reduce(function(acc, st) { return acc + (Number(c[1](st)) || 0); }, 0);
+    });
+    const doneCount = list.filter(function(st) {
+      return String(st.progress || "").toLowerCase().indexOf("xong") !== -1;
+    }).length;
     body.innerHTML = list.map(function(st) {
       const isDone = String(st.progress || "").toLowerCase().indexOf("xong") !== -1;
       const badge = isDone ? '<span class="badge bg-success">✅ Xong</span>' : '<span class="badge bg-warning text-dark">⏳ ' + st.progress + '</span>';
@@ -1700,9 +1708,15 @@
           return '<td class="text-end' + (i === 0 ? ' text-muted' : '') + '">' + fmtNum(c[1](st)) + '</td>';
         }).join("") +
         '<td class="text-center">' + badge + '</td></tr>';
-    }).join("");
-    const tbl = document.getElementById("tblStationHerdBody");
-    if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }).join("") +
+      '<tr class="table-light fw-bold">' +
+        '<td class="text-center" colspan="3">TỔNG CỘNG ' + list.length + ' TRẠM</td>' +
+        totals.map(function(t) { return '<td class="text-end">' + fmtNum(t) + '</td>'; }).join("") +
+        '<td class="text-center">' + doneCount + '/' + list.length + ' xong</td></tr>';
+    if (!opts || opts.scroll !== false) {
+      const tbl = document.getElementById("tblStationHerdBody");
+      if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   }
 
   function bindSpeciesCardClicks_() {
@@ -1713,9 +1727,14 @@
       const el = document.getElementById(id);
       if (!el) return;
       const card = el.closest("div.rounded-3") || el;
+      if (card.dataset.speciesBound) return;
+      card.dataset.speciesBound = "1";
       card.style.cursor = "pointer";
       card.title = "Nhấn để xem chi tiết theo 9 Trạm Khu vực";
-      card.addEventListener("click", function() { renderStationSpeciesDetail_(map[id]); });
+      card.addEventListener("click", function(ev) {
+        if (ev.target.closest("button, a")) return;
+        renderStationSpeciesDetail_(map[id]);
+      });
     });
   }
 
@@ -1818,28 +1837,7 @@
       }
     }
 
-    const tbSt = document.getElementById("tblStationHerdBody");
-    if (tbSt) {
-      if (!b.stationBreakdown || b.stationBreakdown.length === 0) {
-        tbSt.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">Chưa có dữ liệu.</td></tr>';
-      } else {
-        tbSt.innerHTML = b.stationBreakdown.map(function(st) {
-          const isDone = st.progress.toLowerCase().indexOf("xong") !== -1;
-          const badge = isDone ? '<span class="badge bg-success">✅ Xong</span>' : '<span class="badge bg-warning text-dark">⏳ ' + st.progress + '</span>';
-          return '<tr>' +
-            '<td class="text-center fw-bold text-primary">' + st.stationCode + '</td>' +
-            '<td class="text-center"><span class="badge bg-secondary-subtle text-dark border">' + st.cs + '</span></td>' +
-            '<td>' + st.stationName + '</td>' +
-            '<td class="text-end">' + fmtNum(st.heoHo) + '</td>' +
-            '<td class="text-end">' + fmtNum(st.heoDn) + '</td>' +
-            '<td class="text-end fw-bold text-primary">' + fmtNum(st.heoTotal) + '</td>' +
-            '<td class="text-end">' + fmtNum(st.trauBoTotal) + '</td>' +
-            '<td class="text-end">' + fmtNum(st.giaCamTotal) + '</td>' +
-            '<td class="text-center">' + badge + '</td>' +
-            '</tr>';
-        }).join("");
-      }
-    }
+    renderStationSpeciesDetail_(CURRENT_STATION_VIEW_, { scroll: false });
 
     bindSpeciesCardClicks_();
 

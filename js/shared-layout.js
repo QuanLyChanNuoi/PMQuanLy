@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.16.1";
+  const PM_SOFTWARE_VERSION = "2026.12.16.2";
   const PM_SOFTWARE_UPDATED = "16/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -1456,6 +1456,7 @@
             '<div class="col-md-4 text-md-end">' +
               '<div class="badge bg-warning text-dark px-3 py-2 fw-bold mb-2" style="font-size:12.5px;">' + meta.footerBadge + '</div>' +
               '<div class="mb-2"><span class="badge bg-light text-dark px-3 py-2 fw-bold" style="font-size:12.5px;" title="Nếu số phiên bản trên máy bạn thấp hơn bản mới nhất được thông báo, hãy nhấn Ctrl+F5 để tải bản mới">🧩 Phiên bản phần mềm: v' + PM_SOFTWARE_VERSION + ' (cập nhật ' + PM_SOFTWARE_UPDATED + ')</span></div>' +
+              '<div class="small text-light opacity-75 mb-2" id="pmVersionCheckStatus">Đang kiểm tra bản mới nhất trên GitHub...</div>' +
               '<div class="small text-light opacity-75">Phụ lục 1 &amp; Phụ lục 2: Biểu mẫu điều tra Heo (01-Heo), Gia cầm (02-GiaCầm), Trâu Bò Dê Cừu &amp; Vật nuôi khác (03-TrauBo).</div>' +
             '</div>' +
           '</div>' +
@@ -1474,6 +1475,64 @@
       const mount = document.getElementById("sharedFooterMount");
       if (mount) mount.innerHTML = footerHtml;
     }
+    checkLatestSoftwareVersion_();
+  }
+
+  // Tự động kiểm tra bản mới nhất trên GitHub (commit mới nhất của nhánh main)
+  function checkLatestSoftwareVersion_() {
+    const statusEl = document.getElementById("pmVersionCheckStatus");
+    fetch("https://api.github.com/repos/QuanLyChanNuoi/PMQuanLy/commits/main", {
+      headers: { "Accept": "application/vnd.github+json" }
+    })
+      .then(function(res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+      .then(function(data) {
+        const sha = String(data.sha || "");
+        const shortSha = sha.slice(0, 7);
+        const commitDate = data.commit && data.commit.committer ? new Date(data.commit.committer.date) : null;
+        const dateText = commitDate
+          ? commitDate.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })
+          : "";
+        const seenSha = localStorage.getItem("PMQL_SEEN_COMMIT_SHA") || "";
+
+        if (statusEl) {
+          statusEl.textContent = "Bản mới nhất trên GitHub: " + shortSha + (dateText ? " (" + dateText + ")" : "");
+        }
+
+        if (!seenSha) {
+          localStorage.setItem("PMQL_SEEN_COMMIT_SHA", sha);
+          return;
+        }
+        if (seenSha !== sha) {
+          showNewVersionBanner_(shortSha, dateText, sha);
+        }
+      })
+      .catch(function() {
+        if (statusEl) statusEl.textContent = "";
+      });
+  }
+
+  function showNewVersionBanner_(shortSha, dateText, sha) {
+    if (document.getElementById("pmNewVersionBanner")) return;
+    const banner = document.createElement("div");
+    banner.id = "pmNewVersionBanner";
+    banner.className = "alert alert-warning shadow d-flex align-items-center gap-2 flex-wrap";
+    banner.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:9999;max-width:min(92vw,430px);margin:0;";
+    banner.innerHTML =
+      '<div class="fw-bold">🔔 Có bản phần mềm mới' + (dateText ? " (" + dateText + ")" : "") + '</div>' +
+      '<div class="small w-100">Máy bạn đang chạy bản cũ. Nhấn cập nhật để tải bản mới nhất.</div>' +
+      '<button type="button" class="btn btn-sm btn-primary fw-bold" id="pmBtnUpdateNow">Cập nhật ngay</button>' +
+      '<button type="button" class="btn btn-sm btn-outline-secondary" id="pmBtnUpdateLater">Để sau</button>';
+    document.body.appendChild(banner);
+
+    document.getElementById("pmBtnUpdateNow").addEventListener("click", function() {
+      localStorage.setItem("PMQL_SEEN_COMMIT_SHA", sha);
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", Date.now().toString());
+      window.location.replace(url.toString());
+    });
+    document.getElementById("pmBtnUpdateLater").addEventListener("click", function() {
+      banner.remove();
+    });
   }
 
   function syncSharedAuthUI_() {

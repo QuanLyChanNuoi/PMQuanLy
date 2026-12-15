@@ -145,7 +145,20 @@
       border-radius: 8px;
       box-shadow: 0 4px 16px var(--pg-shadow);
     }
+    /* Chế độ nhúng gọn trong cột nội dung cạnh sidebar của PMQuanLy */
+    html.embed header,
+    html.embed body > section,
+    html.embed #supported-types,
+    html.embed #features,
+    html.embed footer { display: none !important; }
+    html.embed #tool-workspace { padding: 16px 12px !important; }
+    html.embed body { background-color: var(--pg-surface-2); }
   </style>
+  <script>
+    if (new URLSearchParams(location.search).get("embed") === "1" || window.self !== window.top) {
+      document.documentElement.classList.add("embed");
+    }
+  </script>
 </head>
 <body class="antialiased">
 
@@ -919,56 +932,12 @@
       }, 2800);
     }
 
-    // =========================================================================
-    // 3. XÂY DỰNG CHUỖI DỮ LIỆU MÃ QR CHO 7 LOẠI NỘI DUNG
-    // =========================================================================
-    const contentTypeSelect = document.getElementById("content-type");
-    const dynamicForms = document.querySelectorAll("[data-form]");
-    const rawPayloadPreview = document.getElementById("raw-payload-preview");
-
-    function escapeWifiField(str) {
-      return (str || "").replace(/([\\;,:"])/g, "\\$1");
-    }
-
-    function buildQRPayload() {
-      const type = contentTypeSelect.value;
-
-      if (type === "url") {
-        return document.getElementById("input-url").value.trim() || "https://luatdinh2017-coder.github.io/dieutra-qcln/";
-      }
-      return "https://luatdinh2017-coder.github.io/dieutra-qcln/";
-    }
-
-    themeToggleBtn.addEventListener("click", () => {
-      const current = htmlRoot.getAttribute("data-theme") || "light";
-      applyTheme(current === "light" ? "dark" : "light");
-    });
-
     // Menu trên di động
     const mobileMenuBtn = document.getElementById("mobile-menu-btn");
     const mobileNavDrawer = document.getElementById("mobile-nav-drawer");
     mobileMenuBtn.addEventListener("click", () => {
       mobileNavDrawer.classList.toggle("hidden");
     });
-
-    // =========================================================================
-    // 2. HỆ THỐNG THÔNG BÁO TOAST (KHÔNG DÙNG ALERT)
-    // =========================================================================
-    const toastContainer = document.getElementById("toast-container");
-    function notify(message, type = "success") {
-      const el = document.createElement("div");
-      const bgClass = type === "error"
-        ? "bg-red-600 text-white"
-        : "bg-slate-900 text-white border border-slate-700";
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 transition-all duration-300 ${bgClass}`;
-      el.innerHTML = `<span>${type === "error" ? "⚠️" : "✅"}</span><span>${message}</span>`;
-      toastContainer.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        el.style.transform = "translateY(8px)";
-        setTimeout(() => el.remove(), 300);
-      }, 2800);
-    }
 
     document.getElementById("btn-cookie-notice").addEventListener("click", () => {
       notify("Công cụ hoạt động 100% trên trình duyệt, không lưu trữ dữ liệu cá nhân.");

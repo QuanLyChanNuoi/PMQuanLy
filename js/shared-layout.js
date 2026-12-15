@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.16.4";
+  const PM_SOFTWARE_VERSION = "2026.12.16.5";
   const PM_SOFTWARE_UPDATED = "16/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -1455,14 +1455,13 @@
             '</div>' +
             '<div class="col-md-4 text-md-end">' +
               '<div class="badge bg-warning text-dark px-3 py-2 fw-bold mb-2" style="font-size:12.5px;">' + meta.footerBadge + '</div>' +
-              '<div class="small text-light opacity-75 mb-2" id="pmVersionCheckStatus">Đang kiểm tra bản mới nhất trên GitHub...</div>' +
               '<div class="small text-light opacity-75">Phụ lục 1 &amp; Phụ lục 2: Biểu mẫu điều tra Heo (01-Heo), Gia cầm (02-GiaCầm), Trâu Bò Dê Cừu &amp; Vật nuôi khác (03-TrauBo).</div>' +
             '</div>' +
           '</div>' +
           '<div class="gov-footer-bottom d-flex justify-content-between flex-wrap gap-1">' +
             '<span>' + SHARED_ORG_CONFIG.copyrightOwner + '</span>' +
             '<span>' + SHARED_ORG_CONFIG.copyrightNote + '</span>' +
-            '<span>Phiên bản: v' + PM_SOFTWARE_VERSION + ' (cập nhật ' + PM_SOFTWARE_UPDATED + ')</span>' +
+            '<span>Phiên bản: v' + PM_SOFTWARE_VERSION + ' (cập nhật ' + PM_SOFTWARE_UPDATED + ') &nbsp;·&nbsp; <span id="pmVersionCheckStatus">Đang kiểm tra bản mới nhất trên GitHub...</span></span>' +
           '</div>' +
         '</div>' +
       '</footer>';

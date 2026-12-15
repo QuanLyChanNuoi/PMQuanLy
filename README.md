@@ -119,7 +119,9 @@ npm install
 npm run build:win
 ```
 
-Tệp thực thi Windows dạng portable sẽ được tạo tại thư mục `dist/`.
+Bộ cài đặt Windows sẽ được tạo tại thư mục `dist/`. Cài bộ cài này một lần; ứng dụng sẽ tự kiểm tra bản mới khi mở, tải bản mới từ GitHub Releases và hỏi bạn khởi động lại để cài đặt. Máy tính cần kết nối Internet để cập nhật.
+
+Mỗi lần có thay đổi được đẩy lên nhánh `main`, GitHub Actions tự tạo phiên bản và phát hành bộ cài mới. Người đang dùng bản portable cũ cần cài bộ cài mới này một lần để chuyển sang cơ chế tự cập nhật.
 
 ## Triển khai
 

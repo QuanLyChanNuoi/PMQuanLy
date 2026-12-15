@@ -5,9 +5,16 @@
   "main": "main.js",
   "author": "Chi cuc Chan nuoi va Thu y TP.HCM",
   "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/QuanLyChanNuoi/PMQuanLy.git"
+  },
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win portable --x64"
+    "build:win": "electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
   },
   "devDependencies": {
     "electron": "33.4.11",
@@ -19,23 +26,30 @@
     "asar": true,
     "files": [
       "**/*",
-      "!dist",
-      "!node_modules"
+      "!dist"
     ],
     "win": {
       "signAndEditExecutable": false,
       "target": [
         {
-          "target": "portable",
+          "target": "nsis",
           "arch": [
             "x64"
           ]
         }
       ],
-      "artifactName": "PMQuanLy-Windows-x64-${version}.exe"
+      "artifactName": "PMQuanLy-Windows-x64-${version}-Setup.exe"
     },
-    "portable": {
-      "artifactName": "PMQuanLy-Windows-x64-${version}.exe"
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "QuanLyChanNuoi",
+      "repo": "PMQuanLy",
+      "releaseType": "release"
     }
   }
 }

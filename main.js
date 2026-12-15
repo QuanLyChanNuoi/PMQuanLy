@@ -1,10 +1,44 @@
-const { app, BrowserWindow, shell } = require("electron");
+const { app, BrowserWindow, dialog, shell } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
 let server;
 let mainWindow;
+
+function startAutoUpdates() {
+  if (!app.isPackaged) return;
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on("update-downloaded", async () => {
+    const options = {
+      type: "info",
+      title: "Có bản cập nhật mới",
+      message: "Bản cập nhật đã được tải xuống.",
+      detail: "Ứng dụng sẽ cài đặt bản cập nhật khi thoát. Bạn có thể khởi động lại ngay để sử dụng phiên bản mới.",
+      buttons: ["Cập nhật ngay", "Để sau"],
+      defaultId: 0,
+      cancelId: 1
+    };
+    const result = mainWindow && !mainWindow.isDestroyed()
+      ? await dialog.showMessageBox(mainWindow, options)
+      : await dialog.showMessageBox(options);
+
+    if (result.response === 0) autoUpdater.quitAndInstall();
+  });
+
+  const checkForUpdates = () => {
+    autoUpdater.checkForUpdates().catch((error) => {
+      console.error("Không thể kiểm tra cập nhật:", error);
+    });
+  };
+
+  checkForUpdates();
+  const updateCheckInterval = setInterval(checkForUpdates, 4 * 60 * 60 * 1000);
+  updateCheckInterval.unref();
+}
 
 function contentType(filePath) {
   const types = {
@@ -94,7 +128,10 @@ async function createWindow() {
   await mainWindow.loadURL(`http://127.0.0.1:${port}/index.html`);
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(async () => {
+  await createWindow();
+  startAutoUpdates();
+});
 
 app.on("window-all-closed", () => {
   app.quit();

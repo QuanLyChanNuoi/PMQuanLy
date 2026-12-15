@@ -1,0 +1,50 @@
+name: Release Windows app
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set release version
+        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version
+
+      - name: Build Windows installer
+        run: npm run build:win
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: PM Quan Ly Chan Nuoi 1.0.${{ github.run_number }}
+          body: |
+            Bản cài đặt Windows được tạo tự động từ commit `${{ github.sha }}` trên nhánh `main`.
+          files: |
+            dist/PMQuanLy-Windows-x64-*-Setup.exe
+            dist/PMQuanLy-Windows-x64-*-Setup.exe.blockmap
+            dist/latest.yml
+          make_latest: true
+          overwrite_files: true
+          fail_on_unmatched_files: true

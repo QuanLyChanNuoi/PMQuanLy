@@ -11,6 +11,24 @@
   <link rel="stylesheet" href="./css/style.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    .species-card-active {
+      outline: 3px solid #f58220 !important;
+      outline-offset: 1px;
+      box-shadow: 0 0 0 4px rgba(245, 130, 32, .25), 0 4px 14px rgba(0, 0, 0, .18) !important;
+    }
+    .species-card-active::after {
+      content: "● Đang xem";
+      display: inline-block;
+      margin-top: 4px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #f58220;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+  </style>
 </head>
 <body>
 
@@ -855,10 +873,10 @@
 <div id="sharedFooterMount"></div>
 
 <script>window.ACTIVE_PM_APP = "TONG_DAN";</script>
-<script src="./js/config.js?v=20261216j"></script>
-<script src="./js/sheets-fast-engine.js?v=20261216j"></script>
-<script src="./js/api-bridge.js?v=20261216j"></script>
-<script src="./js/shared-layout.js?v=20261216j"></script>
+<script src="./js/config.js?v=20261216k"></script>
+<script src="./js/sheets-fast-engine.js?v=20261216k"></script>
+<script src="./js/api-bridge.js?v=20261216k"></script>
+<script src="./js/shared-layout.js?v=20261216k"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1676,8 +1694,15 @@
              ["Chồn", function(st) { return ((st.detail||{}).dvKhac||{}).chon; }]] }
   };
 
+  function highlightSpeciesCard_(key) {
+    document.querySelectorAll("[data-species-key]").forEach(function(card) {
+      card.classList.toggle("species-card-active", card.dataset.speciesKey === key);
+    });
+  }
+
   function renderStationSpeciesDetail_(key, opts) {
     CURRENT_STATION_VIEW_ = STATION_SPECIES_VIEWS_[key] ? key : "tonghop";
+    highlightSpeciesCard_(CURRENT_STATION_VIEW_);
     const view = STATION_SPECIES_VIEWS_[CURRENT_STATION_VIEW_];
     const titleEl = document.getElementById("lblStationDetailTitle");
     if (titleEl) titleEl.textContent = view.title;
@@ -1729,6 +1754,7 @@
       const card = el.closest("div.rounded-3") || el;
       if (card.dataset.speciesBound) return;
       card.dataset.speciesBound = "1";
+      card.dataset.speciesKey = map[id];
       card.style.cursor = "pointer";
       card.title = "Nhấn để xem chi tiết theo 9 Trạm Khu vực";
       card.addEventListener("click", function(ev) {

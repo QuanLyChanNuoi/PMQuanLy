@@ -850,10 +850,10 @@
 <div id="sharedFooterMount"></div>
 
 <script>window.ACTIVE_PM_APP = "TONG_DAN";</script>
-<script src="./js/config.js?v=20261216f"></script>
+<script src="./js/config.js?v=20261216g"></script>
 <script src="./js/sheets-fast-engine.js"></script>
 <script src="./js/api-bridge.js"></script>
-<script src="./js/shared-layout.js?v=20261216f"></script>
+<script src="./js/shared-layout.js?v=20261216g"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1550,8 +1550,20 @@
       acc.choMeo += Number(w.choMeoTotal || 0);
       acc.chimYen += Number(w.chimYenHouses || 0);
       acc.dvKhac += Number(w.dvKhacTotal || 0);
+      acc.heoFarms += Number(w.heoFarms || 0);
+      acc.trauBoFarms += Number(w.trauBoFarms || 0);
+      acc.deCuuFarms += Number(w.deCuuFarms || 0);
+      acc.giaCamFarms += Number(w.giaCamFarms || 0);
+      acc.choMeoFarms += Number(w.choMeoFarms || 0);
+      acc.chimYenFarms += Number(w.chimYenFarms || 0);
+      acc.dvKhacFarms += Number(w.dvKhacFarms || 0);
       return acc;
-    }, { farms: 0, heo: 0, trauBo: 0, deCuu: 0, giaCam: 0, choMeo: 0, chimYen: 0, dvKhac: 0 });
+    }, { farms: 0, heo: 0, trauBo: 0, deCuu: 0, giaCam: 0, choMeo: 0, chimYen: 0, dvKhac: 0,
+         heoFarms: 0, trauBoFarms: 0, deCuuFarms: 0, giaCamFarms: 0, choMeoFarms: 0, chimYenFarms: 0, dvKhacFarms: 0 });
+
+    function kpiHerdFarms_(herd, farms, unit) {
+      return fmtNum(herd) + ' <span class="fs-6 fw-semibold text-muted">/ ' + fmtNum(farms) + " " + unit + "</span>";
+    }
 
     const denomTotal = stFilter === "ALL" ? 168 : scopedWards.length;
     const elCount = document.getElementById("kpiW168Count");
@@ -1564,25 +1576,25 @@
     if (elEmp) elEmp.innerText = fmtNum(emptyCount);
 
     const elHeo = document.getElementById("kpiW168Heo");
-    if (elHeo) elHeo.innerText = fmtNum(sumStats.heo);
+    if (elHeo) elHeo.innerHTML = kpiHerdFarms_(sumStats.heo, sumStats.heoFarms, "hộ/CS");
 
     const elTb = document.getElementById("kpiW168TrauBo");
-    if (elTb) elTb.innerText = fmtNum(sumStats.trauBo);
+    if (elTb) elTb.innerHTML = kpiHerdFarms_(sumStats.trauBo, sumStats.trauBoFarms, "hộ/CS");
 
     const elDc = document.getElementById("kpiW168DeCuu");
-    if (elDc) elDc.innerText = fmtNum(sumStats.deCuu);
+    if (elDc) elDc.innerHTML = kpiHerdFarms_(sumStats.deCuu, sumStats.deCuuFarms, "hộ/CS");
 
     const elGc = document.getElementById("kpiW168GiaCam");
-    if (elGc) elGc.innerText = fmtNum(sumStats.giaCam);
+    if (elGc) elGc.innerHTML = kpiHerdFarms_(sumStats.giaCam, sumStats.giaCamFarms, "hộ/CS");
 
     const elCm = document.getElementById("kpiW168ChoMeo");
-    if (elCm) elCm.innerText = fmtNum(sumStats.choMeo);
+    if (elCm) elCm.innerHTML = kpiHerdFarms_(sumStats.choMeo, sumStats.choMeoFarms, "hộ");
 
     const elCy = document.getElementById("kpiW168ChimYen");
-    if (elCy) elCy.innerText = fmtNum(sumStats.chimYen);
+    if (elCy) elCy.innerHTML = kpiHerdFarms_(sumStats.chimYen, sumStats.chimYenFarms, "chủ");
 
     const elDvk = document.getElementById("kpiW168DvKhac");
-    if (elDvk) elDvk.innerText = fmtNum(sumStats.dvKhac);
+    if (elDvk) elDvk.innerHTML = kpiHerdFarms_(sumStats.dvKhac, sumStats.dvKhacFarms, "hộ/CS");
 
     if (filtered.length === 0) {
       tbody.innerHTML =

@@ -38,6 +38,9 @@ jobs:
       - name: Set release version
         run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version
 
+      - name: Clean previous build output
+        run: if (Test-Path dist) { Remove-Item dist -Recurse -Force }
+
       - name: Build Windows installer
         run: npm run build:win
 

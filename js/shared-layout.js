@@ -71,6 +71,15 @@
       sub: "Phân hệ TinhDVVN (GitHub)",
       isDvvn: true,
       matchPages: []
+    },
+    {
+      id: "taoqr",
+      href: "./TaoQR.html",
+      icon: "🔳",
+      title: "Tạo mã QR",
+      sub: "Tạo mã QR cho cơ sở, biểu mẫu, liên kết",
+      isQr: true,
+      matchPages: ["TaoQR.html"]
     }
   ];
 
@@ -483,6 +492,14 @@
           : (typeof openHubDvvnTab === "function" ? "openHubDvvnTab(this)" : "");
         return '<a href="javascript:void(0)" id="navTabTinhDvvn"' + staffOnlyAttr + ' class="portal-nav-item' + activeCls + '"' +
           (clickHandler ? ' onclick="' + clickHandler + '"' : "") + '>' +
+          '<span class="portal-nav-icon">' + item.icon + '</span>' +
+          '<div class="portal-nav-text">' + item.title +
+          '<span class="portal-nav-sub">' + item.sub + '</span></div></a>';
+      }
+      if (item.isQr) {
+        const qrClick = (typeof openHubQrTab === "function") ? ' onclick="openHubQrTab(this)"' : "";
+        const qrHref = qrClick ? "javascript:void(0)" : item.href;
+        return '<a href="' + qrHref + '" id="navTabTaoQr" class="portal-nav-item' + activeCls + '"' + qrClick + '>' +
           '<span class="portal-nav-icon">' + item.icon + '</span>' +
           '<div class="portal-nav-text">' + item.title +
           '<span class="portal-nav-sub">' + item.sub + '</span></div></a>';

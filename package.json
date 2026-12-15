@@ -56,6 +56,7 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
       "artifactName": "PMQuanLy-Windows-x64-${version}-Setup.exe"
     },
     "msi": {

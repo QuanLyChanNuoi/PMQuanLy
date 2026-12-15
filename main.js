@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, shell } = require("electron");
+const { app, BrowserWindow, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const http = require("http");
 const fs = require("fs");
@@ -12,22 +12,6 @@ function startAutoUpdates() {
 
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on("update-downloaded", async () => {
-    const options = {
-      type: "info",
-      title: "Có bản cập nhật mới",
-      message: "Bản cập nhật đã được tải xuống.",
-      detail: "Ứng dụng sẽ cài đặt bản cập nhật khi thoát. Bạn có thể khởi động lại ngay để sử dụng phiên bản mới.",
-      buttons: ["Cập nhật ngay", "Để sau"],
-      defaultId: 0,
-      cancelId: 1
-    };
-    const result = mainWindow && !mainWindow.isDestroyed()
-      ? await dialog.showMessageBox(mainWindow, options)
-      : await dialog.showMessageBox(options);
-
-    if (result.response === 0) autoUpdater.quitAndInstall();
-  });
 
   const checkForUpdates = () => {
     autoUpdater.checkForUpdates().catch((error) => {

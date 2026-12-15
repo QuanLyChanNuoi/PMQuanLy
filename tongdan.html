@@ -256,18 +256,24 @@
                     <th>Xã / Phường / Đặc khu</th>
                     <th style="width:76px;">Trạm</th>
                     <th style="width:105px;">Theo dõi BC</th>
-                    <th class="text-end" style="width:92px;">Số hộ / CS</th>
+                    <th class="text-end text-nowrap">Hộ/CS Heo</th>
                     <th class="text-end">Tổng đàn Heo</th>
+                    <th class="text-end text-nowrap">Hộ/CS Trâu, Bò</th>
                     <th class="text-end">Trâu, Bò</th>
+                    <th class="text-end text-nowrap">Hộ/CS Dê, Cừu</th>
                     <th class="text-end">Dê, Cừu</th>
+                    <th class="text-end text-nowrap">Hộ/CS Gia cầm</th>
                     <th class="text-end">Gia cầm</th>
+                    <th class="text-end text-nowrap">Hộ Chó, Mèo</th>
                     <th class="text-end">Chó, Mèo</th>
+                    <th class="text-end text-nowrap">Chủ nhà yến</th>
                     <th class="text-end">Nhà yến</th>
+                    <th class="text-end text-nowrap">Hộ/CS ĐV khác</th>
                     <th class="text-end">ĐV khác</th>
                   </tr>
                 </thead>
                 <tbody id="tblWard168Body">
-                  <tr><td colspan="12" class="text-center text-muted py-3">Đang tổng hợp dữ liệu 168 Xã / Phường / Đặc khu...</td></tr>
+                  <tr><td colspan="18" class="text-center text-muted py-3">Đang tổng hợp dữ liệu 168 Xã / Phường / Đặc khu...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -844,10 +850,10 @@
 <div id="sharedFooterMount"></div>
 
 <script>window.ACTIVE_PM_APP = "TONG_DAN";</script>
-<script src="./js/config.js?v=20261216e"></script>
+<script src="./js/config.js?v=20261216f"></script>
 <script src="./js/sheets-fast-engine.js"></script>
 <script src="./js/api-bridge.js"></script>
-<script src="./js/shared-layout.js?v=20261216e"></script>
+<script src="./js/shared-layout.js?v=20261216f"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1414,7 +1420,14 @@
         giaCamTotal: giaCamTotal,
         choMeoTotal: choMeoTotal,
         chimYenHouses: chimYenHouses,
-        dvKhacTotal: dvKhacTotal
+        dvKhacTotal: dvKhacTotal,
+        heoFarms: Number(w.heoFarms || 0),
+        trauBoFarms: Number(w.trauBoFarms || 0),
+        deCuuFarms: Number(w.deCuuFarms || 0),
+        giaCamFarms: Number(w.giaCamFarms || 0),
+        choMeoFarms: Number(w.choMeoFarms || 0),
+        chimYenFarms: Number(w.chimYenFarms || 0),
+        dvKhacFarms: Number(w.dvKhacFarms || 0)
       };
     });
   }
@@ -1573,7 +1586,7 @@
 
     if (filtered.length === 0) {
       tbody.innerHTML =
-        '<tr><td colspan="12" class="text-center text-muted py-3">' +
+        '<tr><td colspan="18" class="text-center text-muted py-3">' +
         'Chưa có dữ liệu tổng đàn chi tiết theo từng Xã / Phường / Đặc khu cho bộ lọc hiện tại.' +
         '</td></tr>';
       return;
@@ -1588,13 +1601,19 @@
         '<td class="fw-bold text-dark">' + (w.wardName || "") + '</td>' +
         '<td class="text-center fw-bold text-primary text-nowrap">' + (w.stationCode || "—") + '</td>' +
         '<td class="text-center text-nowrap">' + statusBadge + '</td>' +
-        '<td class="text-end fw-semibold">' + fmtNum(w.totalFarms) + '</td>' +
+        '<td class="text-end text-muted">' + fmtNum(w.heoFarms) + '</td>' +
         '<td class="text-end fw-bold text-primary">' + fmtNum(w.heoTotal) + '</td>' +
+        '<td class="text-end text-muted">' + fmtNum(w.trauBoFarms) + '</td>' +
         '<td class="text-end">' + fmtNum(w.trauBoTotal) + '</td>' +
+        '<td class="text-end text-muted">' + fmtNum(w.deCuuFarms) + '</td>' +
         '<td class="text-end">' + fmtNum(w.deCuuTotal) + '</td>' +
+        '<td class="text-end text-muted">' + fmtNum(w.giaCamFarms) + '</td>' +
         '<td class="text-end">' + fmtNum(w.giaCamTotal) + '</td>' +
+        '<td class="text-end text-muted">' + fmtNum(w.choMeoFarms) + '</td>' +
         '<td class="text-end">' + fmtNum(w.choMeoTotal) + '</td>' +
+        '<td class="text-end text-muted">' + fmtNum(w.chimYenFarms) + '</td>' +
         '<td class="text-end">' + fmtNum(w.chimYenHouses) + '</td>' +
+        '<td class="text-end text-muted">' + fmtNum(w.dvKhacFarms) + '</td>' +
         '<td class="text-end">' + fmtNum(w.dvKhacTotal) + '</td>' +
         '</tr>';
     }).join("");

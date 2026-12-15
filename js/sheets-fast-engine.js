@@ -310,7 +310,9 @@
           wardMap[normKey_(wName) + "|" + st] = {
             wardName: wName, stationCode: st, hasReport: false,
             totalFarms: 0, heoTotal: 0, trauBoTotal: 0, deCuuTotal: 0,
-            giaCamTotal: 0, choMeoTotal: 0, chimYenHouses: 0, dvKhacTotal: 0
+            giaCamTotal: 0, choMeoTotal: 0, chimYenHouses: 0, dvKhacTotal: 0,
+            heoFarms: 0, trauBoFarms: 0, deCuuFarms: 0, giaCamFarms: 0,
+            choMeoFarms: 0, chimYenFarms: 0, dvKhacFarms: 0
           };
         }
       }
@@ -329,7 +331,9 @@
           wardMap[k] = {
             wardName: normLabel_(rawWard), stationCode: st, hasReport: false,
             totalFarms: 0, heoTotal: 0, trauBoTotal: 0, deCuuTotal: 0,
-            giaCamTotal: 0, choMeoTotal: 0, chimYenHouses: 0, dvKhacTotal: 0
+            giaCamTotal: 0, choMeoTotal: 0, chimYenHouses: 0, dvKhacTotal: 0,
+            heoFarms: 0, trauBoFarms: 0, deCuuFarms: 0, giaCamFarms: 0,
+            choMeoFarms: 0, chimYenFarms: 0, dvKhacFarms: 0
           };
         } else if (!wardMap[k].stationCode && st) {
           wardMap[k].stationCode = st;
@@ -350,16 +354,17 @@
         }
       };
 
-      scanCsdl(data.csdlHeo, (w, r) => { w.heoTotal += toNumFast_(r[5]); w.totalFarms += toNumFast_(r[7]); });
-      scanCsdl(data.csdlTb, (w, r) => { w.trauBoTotal += toNumFast_(r[5]); w.totalFarms += toNumFast_(r[6]); });
-      scanCsdl(data.csdlDc, (w, r) => { w.deCuuTotal += toNumFast_(r[5]); w.totalFarms += toNumFast_(r[6]); });
-      scanCsdl(data.csdlGc, (w, r) => { w.giaCamTotal += toNumFast_(r[5]); w.totalFarms += toNumFast_(r[6]); });
+      scanCsdl(data.csdlHeo, (w, r) => { w.heoTotal += toNumFast_(r[5]); w.heoFarms += toNumFast_(r[7]); w.totalFarms += toNumFast_(r[7]); });
+      scanCsdl(data.csdlTb, (w, r) => { w.trauBoTotal += toNumFast_(r[5]); w.trauBoFarms += toNumFast_(r[6]); w.totalFarms += toNumFast_(r[6]); });
+      scanCsdl(data.csdlDc, (w, r) => { w.deCuuTotal += toNumFast_(r[5]); w.deCuuFarms += toNumFast_(r[6]); w.totalFarms += toNumFast_(r[6]); });
+      scanCsdl(data.csdlGc, (w, r) => { w.giaCamTotal += toNumFast_(r[5]); w.giaCamFarms += toNumFast_(r[6]); w.totalFarms += toNumFast_(r[6]); });
       scanCsdl(data.csdlCm, (w, r, hdr) => {
         let cHo = hdr.findIndex(h => h.includes("tong so ho") || h.includes("ho nuoi cho meo"));
         let cTd = hdr.findIndex(h => h.includes("tong dan cho meo"));
         if (cHo === -1) cHo = 4;
         if (cTd === -1) cTd = 5;
         w.choMeoTotal += toNumFast_(r[cTd]);
+        w.choMeoFarms += toNumFast_(r[cHo]);
         w.totalFarms += toNumFast_(r[cHo]);
       });
       scanCsdl(data.csdlCy, (w, r, hdr) => {
@@ -368,11 +373,12 @@
         if (cChu === -1) cChu = 4;
         if (cNha === -1) cNha = 5;
         w.chimYenHouses += toNumFast_(r[cNha]);
+        w.chimYenFarms += toNumFast_(r[cChu]);
         w.totalFarms += toNumFast_(r[cChu]);
       });
       scanCsdl(data.csdlDvk, (w, r) => {
         [5, 7, 9, 11, 13, 15, 17, 19, 21].forEach(idx => { w.dvKhacTotal += toNumFast_(r[idx]); });
-        [6, 8, 10, 12, 14, 16, 18, 20, 22].forEach(idx => { w.totalFarms += toNumFast_(r[idx]); });
+        [6, 8, 10, 12, 14, 16, 18, 20, 22].forEach(idx => { w.dvKhacFarms += toNumFast_(r[idx]); w.totalFarms += toNumFast_(r[idx]); });
       });
 
       result.wardBreakdown = Object.values(wardMap).sort((a, b) =>

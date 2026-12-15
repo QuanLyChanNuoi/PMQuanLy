@@ -24,6 +24,26 @@
     #logo-dropzone:hover, #logo-dropzone.drag-over { background: #e7f1ff; border-color: #005baa; }
     #qr-preview-mount { min-height: 280px; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #d8e2ef; border-radius: 10px; padding: 12px; }
     #qr-preview-mount canvas, #qr-preview-mount svg, #qr-preview-mount img { max-width: 100%; height: auto; }
+    /* Khung viền + khung tên quanh mã QR (xem trước) */
+    #qr-frame-wrap { background:#fff; border:1px solid #d8e2ef; border-radius:10px; padding:12px; display:flex; flex-direction:column; align-items:center; }
+    #qr-frame-inner { position:relative; display:inline-flex; flex-direction:column; align-items:stretch; background:#fff; }
+    #qr-frame-wrap #qr-preview-mount { border:0; border-radius:0; padding:0; min-height:0; }
+    .qr-frame-caption { display:none; text-align:center; color:#fff; font-weight:800; text-transform:uppercase; line-height:1.25; padding:8px 10px 2px; word-break:break-word; }
+    .qr-frame-subcaption { display:none; text-align:center; color:#fff; font-size:12.5px; line-height:1.3; padding:0 10px 9px; word-break:break-word; }
+    #qr-frame-inner.has-caption-top .qr-frame-caption.top,
+    #qr-frame-inner.has-caption-top .qr-frame-subcaption.top,
+    #qr-frame-inner.has-caption-bottom .qr-frame-caption.bottom,
+    #qr-frame-inner.has-caption-bottom .qr-frame-subcaption.bottom { display:block; }
+    #qr-frame-inner.frame-line { border-style:solid; }
+    #qr-frame-inner.frame-rounded { border-style:solid; border-radius:22px; overflow:hidden; }
+    #qr-frame-inner.frame-double { border-style:double; }
+    #qr-frame-inner.frame-banner, #qr-frame-inner.frame-banner-top { border-style:solid; border-radius:14px; overflow:hidden; }
+    .qr-corner { display:none; position:absolute; width:34px; height:34px; pointer-events:none; }
+    #qr-frame-inner.frame-corners .qr-corner { display:block; }
+    .qr-corner.tl { top:-4px; left:-4px; border-top-style:solid; border-left-style:solid; border-top-left-radius:10px; }
+    .qr-corner.tr { top:-4px; right:-4px; border-top-style:solid; border-right-style:solid; border-top-right-radius:10px; }
+    .qr-corner.bl { bottom:-4px; left:-4px; border-bottom-style:solid; border-left-style:solid; border-bottom-left-radius:10px; }
+    .qr-corner.br { bottom:-4px; right:-4px; border-bottom-style:solid; border-right-style:solid; border-bottom-right-radius:10px; }
     .qr-payload-box { background: #f4f7fa; border: 1px solid #d8e2ef; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; word-break: break-all; }
     /* Chế độ nhúng gọn ở cột nội dung cạnh sidebar trang chủ */
     html.embed #sharedHeaderMount, html.embed #sharedSidebarMount, html.embed #sharedFooterMount { display: none !important; }
@@ -224,6 +244,41 @@
                   <span id="logo-scale-label" class="small fw-bold" style="min-width:38px;text-align:right;">32%</span>
                 </div>
               </div>
+
+              <div class="item-subcard-title mt-3"><span>🖼️ Khung viền &amp; khung tên</span></div>
+              <div class="row g-2">
+                <div class="col-12 col-sm-6">
+                  <label for="frame-style" class="form-label">Kiểu khung</label>
+                  <select id="frame-style" class="form-select">
+                    <option value="none">Không khung</option>
+                    <option value="line">Viền đơn</option>
+                    <option value="rounded">Viền bo góc</option>
+                    <option value="double">Viền đôi</option>
+                    <option value="corners">Góc quét (4 góc)</option>
+                    <option value="banner" selected>Khung tên phía dưới</option>
+                    <option value="banner-top">Khung tên phía trên</option>
+                  </select>
+                </div>
+                <div class="col-6 col-sm-3">
+                  <label for="frame-color" class="form-label">Màu khung</label>
+                  <label for="frame-color" class="qr-color-box">
+                    <input type="color" id="frame-color" value="#005baa">
+                    <span id="frame-color-hex" class="qr-color-hex">#005BAA</span>
+                  </label>
+                </div>
+                <div class="col-6 col-sm-3">
+                  <label for="frame-width" class="form-label">Độ dày viền: <span id="frame-width-label">6px</span></label>
+                  <input type="range" id="frame-width" min="2" max="16" value="6" class="form-range mt-2">
+                </div>
+                <div class="col-12">
+                  <label for="frame-caption" class="form-label">Tên hiển thị trên khung</label>
+                  <input type="text" id="frame-caption" class="form-control" value="Phòng Quản lý chăn nuôi" placeholder="Ví dụ: Cơ sở chăn nuôi Nguyễn Văn A">
+                </div>
+                <div class="col-12">
+                  <label for="frame-subcaption" class="form-label">Dòng phụ dưới tên</label>
+                  <input type="text" id="frame-subcaption" class="form-control" value="Quét mã để xem thông tin" placeholder="Ví dụ: Quét mã để xem thông tin">
+                </div>
+              </div>
             </div>
           </div>
 
@@ -231,7 +286,16 @@
           <div class="col-12 col-lg-5">
             <div class="item-subcard">
               <div class="item-subcard-title"><span>✅ Kết quả</span></div>
-              <div id="qr-preview-mount"></div>
+              <div id="qr-frame-wrap">
+                <div id="qr-frame-inner">
+                  <span class="qr-corner tl"></span><span class="qr-corner tr"></span><span class="qr-corner bl"></span><span class="qr-corner br"></span>
+                  <div class="qr-frame-caption top"></div>
+                  <div class="qr-frame-subcaption top"></div>
+                  <div id="qr-preview-mount"></div>
+                  <div class="qr-frame-caption bottom"></div>
+                  <div class="qr-frame-subcaption bottom"></div>
+                </div>
+              </div>
               <button type="button" id="btn-download-png" class="btn btn-primary fw-bold w-100 mt-3 py-2">
                 ⬇️ <span id="btn-download-png-text">Tải PNG (1024px)</span>
               </button>
@@ -529,19 +593,181 @@
     });
 
     // =========================================================================
+    // 5b. KHUNG VIỀN & KHUNG TÊN QUANH MÃ QR
+    // =========================================================================
+    const frameStyleSelect = document.getElementById("frame-style");
+    const frameColorInput = document.getElementById("frame-color");
+    const frameColorHex = document.getElementById("frame-color-hex");
+    const frameWidthInput = document.getElementById("frame-width");
+    const frameWidthLabel = document.getElementById("frame-width-label");
+    const frameCaptionInput = document.getElementById("frame-caption");
+    const frameSubcaptionInput = document.getElementById("frame-subcaption");
+    const qrFrameInner = document.getElementById("qr-frame-inner");
+
+    function frameState() {
+      return {
+        style: frameStyleSelect.value,
+        color: frameColorInput.value,
+        width: parseInt(frameWidthInput.value, 10),
+        caption: frameCaptionInput.value.trim(),
+        subcaption: frameSubcaptionInput.value.trim()
+      };
+    }
+    function frameHasCaption(f) {
+      return (f.style === "banner" || f.style === "banner-top") && (f.caption || f.subcaption);
+    }
+
+    function applyFramePreview() {
+      const f = frameState();
+      frameColorHex.textContent = f.color.toUpperCase();
+      frameWidthLabel.textContent = f.width + "px";
+      qrFrameInner.className = "";
+      qrFrameInner.style.borderColor = f.color;
+      qrFrameInner.style.borderWidth = (f.style === "none" || f.style === "corners") ? "0" : f.width + "px";
+      if (f.style !== "none") qrFrameInner.classList.add("frame-" + f.style);
+      if (frameHasCaption(f)) {
+        qrFrameInner.classList.add(f.style === "banner-top" ? "has-caption-top" : "has-caption-bottom");
+      }
+      qrFrameInner.querySelectorAll(".qr-frame-caption").forEach((el) => {
+        el.textContent = f.caption;
+        el.style.backgroundColor = f.color;
+        el.style.display = "";
+      });
+      qrFrameInner.querySelectorAll(".qr-frame-subcaption").forEach((el) => {
+        el.textContent = f.subcaption;
+        el.style.backgroundColor = f.color;
+        el.style.display = f.subcaption ? "" : "none";
+      });
+      qrFrameInner.querySelectorAll(".qr-corner").forEach((el) => {
+        el.style.borderColor = f.color;
+        el.style.borderWidth = f.width + "px";
+      });
+    }
+    [frameStyleSelect, frameColorInput, frameWidthInput, frameCaptionInput, frameSubcaptionInput]
+      .forEach((el) => { el.addEventListener("input", applyFramePreview); el.addEventListener("change", applyFramePreview); });
+    applyFramePreview();
+
+    function fitFont(ctx, text, maxWidth, baseSize, weight) {
+      let size = baseSize;
+      ctx.font = weight + " " + size + "px system-ui, 'Segoe UI', Arial, sans-serif";
+      while (size > 10 && ctx.measureText(text).width > maxWidth) {
+        size -= 2;
+        ctx.font = weight + " " + size + "px system-ui, 'Segoe UI', Arial, sans-serif";
+      }
+      return size;
+    }
+
+    // Vẽ mã QR kèm khung viền/khung tên lên canvas ở kích thước xuất file
+    async function composeFramedCanvas(size) {
+      const f = frameState();
+      const exporter = new QRCodeStyling(getQROptions(size));
+      const blob = await exporter.getRawData("png");
+      const img = await createImageBitmap(blob);
+      if (f.style === "none") {
+        const c = document.createElement("canvas");
+        c.width = size; c.height = size;
+        c.getContext("2d").drawImage(img, 0, 0, size, size);
+        return c;
+      }
+      const scale = size / 300;
+      const bw = Math.max(2, Math.round(f.width * scale));
+      const pad = Math.round(size * 0.045);
+      const hasCap = frameHasCaption(f);
+      const capH = hasCap ? Math.round(size * (f.subcaption ? 0.19 : 0.13)) : 0;
+      const W = size + pad * 2;
+      const H = size + pad * 2 + capH;
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = bgColorInput.value;
+      ctx.fillRect(0, 0, W, H);
+      const qrY = pad + (hasCap && f.style === "banner-top" ? capH : 0);
+      ctx.drawImage(img, pad, qrY, size, size);
+
+      // Dải tên
+      if (hasCap) {
+        const capY = f.style === "banner-top" ? 0 : H - capH;
+        ctx.fillStyle = f.color;
+        ctx.fillRect(0, capY, W, capH);
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const maxW = W - pad * 2;
+        if (f.caption) {
+          fitFont(ctx, f.caption.toUpperCase(), maxW, Math.round(size * 0.062), "800");
+          ctx.fillText(f.caption.toUpperCase(), W / 2, capY + capH * (f.subcaption ? 0.34 : 0.52));
+        }
+        if (f.subcaption) {
+          fitFont(ctx, f.subcaption, maxW, Math.round(size * 0.042), "500");
+          ctx.fillText(f.subcaption, W / 2, capY + capH * (f.caption ? 0.72 : 0.52));
+        }
+      }
+
+      // Viền
+      ctx.strokeStyle = f.color;
+      const inset = bw / 2;
+      if (f.style === "line" || f.style === "banner" || f.style === "banner-top") {
+        ctx.lineWidth = bw;
+        if (f.style === "line") ctx.strokeRect(inset, inset, W - bw, H - bw);
+        else { ctx.beginPath(); ctx.roundRect(inset, inset, W - bw, H - bw, Math.round(size * 0.045)); ctx.stroke(); }
+      } else if (f.style === "rounded") {
+        ctx.lineWidth = bw;
+        ctx.beginPath(); ctx.roundRect(inset, inset, W - bw, H - bw, Math.round(size * 0.07)); ctx.stroke();
+      } else if (f.style === "double") {
+        ctx.lineWidth = Math.max(2, Math.round(bw * 0.55));
+        const i1 = ctx.lineWidth / 2;
+        ctx.strokeRect(i1, i1, W - ctx.lineWidth, H - ctx.lineWidth);
+        const gap = Math.round(size * 0.018);
+        ctx.strokeRect(gap + i1, gap + i1, W - gap * 2 - ctx.lineWidth, H - gap * 2 - ctx.lineWidth);
+      } else if (f.style === "corners") {
+        ctx.lineWidth = bw;
+        const len = Math.round(size * 0.13), r = Math.round(size * 0.03), o = Math.round(bw * 0.6);
+        ctx.lineCap = "round";
+        const corners = [
+          [o, o + len, o, o, o + len, o],
+          [W - o - len, o, W - o, o, W - o, o + len],
+          [W - o, H - o - len, W - o, H - o, W - o - len, H - o],
+          [o + len, H - o, o, H - o, o, H - o - len]
+        ];
+        corners.forEach(([x1, y1, cx, cy, x2, y2]) => {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.arcTo(cx, cy, x2, y2, r);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        });
+      }
+      return c;
+    }
+
+    // =========================================================================
     // 6. XUẤT FILE PNG / SVG / JPG & COPY ẢNH / NỘI DUNG
     // =========================================================================
     async function exportQRFile(extension) {
       try {
         const size = parseInt(downloadSizeSelect.value, 10);
-        const opts = getQROptions(size);
-        opts.type = extension === "svg" ? "svg" : "canvas";
-        const exporter = new QRCodeStyling(opts);
-        await exporter.download({
-          name: `qlcn-qr-${contentTypeSelect.value}-${size}px`,
-          extension: extension
-        });
-        notify(`Đã tải xuống tệp ${extension.toUpperCase()} (${size}px).`);
+        if (extension === "svg") {
+          const opts = getQROptions(size);
+          opts.type = "svg";
+          const exporter = new QRCodeStyling(opts);
+          await exporter.download({
+            name: `qlcn-qr-${contentTypeSelect.value}-${size}px`,
+            extension: extension
+          });
+          notify(frameState().style === "none"
+            ? `Đã tải xuống tệp SVG (${size}px).`
+            : "Đã tải SVG (không kèm khung). Muốn có khung viền/khung tên, hãy tải PNG hoặc JPG.");
+          return;
+        }
+        const canvas = await composeFramedCanvas(size);
+        const mime = extension === "jpeg" ? "image/jpeg" : "image/png";
+        const blob = await new Promise((res) => canvas.toBlob(res, mime, 0.95));
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `qlcn-qr-${contentTypeSelect.value}-${size}px.${extension === "jpeg" ? "jpg" : "png"}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        notify(`Đã tải xuống tệp ${extension.toUpperCase()} (${size}px) kèm khung.`);
       } catch (err) {
         notify("Không thể xuất tệp, vui lòng thử lại.", "error");
       }
@@ -554,11 +780,7 @@
     // Copy ảnh PNG vào clipboard (dán trực tiếp vào Zalo, Word, Messenger...)
     document.getElementById("btn-copy-image").addEventListener("click", async () => {
       try {
-        const canvas = qrPreviewMount.querySelector("canvas");
-        if (!canvas) {
-          notify("Không tìm thấy hình ảnh mã QR.", "error");
-          return;
-        }
+        const canvas = await composeFramedCanvas(1024);
         canvas.toBlob(async (blob) => {
           if (!blob) {
             notify("Không thể tạo dữ liệu ảnh.", "error");

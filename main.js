@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell } = require("electron");
+const { app, BrowserWindow, dialog, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const http = require("http");
 const fs = require("fs");
@@ -12,6 +12,40 @@ function startAutoUpdates() {
 
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
+
+  let updateDialogShownFor = null;
+  autoUpdater.on("update-downloaded", async (info) => {
+    const version = (info && info.version) || "";
+    if (updateDialogShownFor === version) return;
+    updateDialogShownFor = version;
+    const options = {
+      type: "info",
+      title: "Có bản cập nhật mới",
+      message: version
+        ? `Đã tải xong PM Quan Ly Chan Nuoi phiên bản ${version}.`
+        : "Đã tải xong bản cập nhật mới của PM Quan Ly Chan Nuoi.",
+      detail:
+        "Khởi động lại phần mềm để cập nhật ngay, hoặc chọn Để sau — bản mới sẽ tự cài khi đóng phần mềm.",
+      buttons: ["Khởi động lại và cập nhật ngay", "Để sau"],
+      defaultId: 0,
+      cancelId: 1
+    };
+    try {
+      const result =
+        mainWindow && !mainWindow.isDestroyed()
+          ? await dialog.showMessageBox(mainWindow, options)
+          : await dialog.showMessageBox(options);
+      if (result.response === 0) {
+        autoUpdater.quitAndInstall();
+      }
+    } catch (error) {
+      console.error("Không thể hiển thị thông báo cập nhật:", error);
+    }
+  });
+
+  autoUpdater.on("error", (error) => {
+    console.error("Lỗi tự động cập nhật:", error);
+  });
 
   const checkForUpdates = () => {
     autoUpdater.checkForUpdates().catch((error) => {

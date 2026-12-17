@@ -801,6 +801,31 @@
                   </select>
                 </div>
               </div>
+              <div class="mb-2">
+                <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="document.getElementById('boxVgNewFacility').classList.toggle('d-none')">➕ Thêm cơ sở mới phát sinh</button>
+              </div>
+              <div id="boxVgNewFacility" class="d-none mb-3 p-3 rounded-3 bg-white border border-success">
+                <div class="fw-bold text-success mb-2">➕ THÊM CƠ SỞ MỚI VÀO DANH SÁCH VIETGAHP</div>
+                <div class="row g-2">
+                  <div class="col-12 col-md-6"><label class="form-label small fw-bold mb-1">Tên cơ sở *</label><input type="text" id="inpVgNewName" class="form-control form-control-sm" placeholder="VD: HKD Nguyễn Văn A"></div>
+                  <div class="col-6 col-md-3"><label class="form-label small fw-bold mb-1">Mã hộ</label><input type="text" id="inpVgNewMaHo" class="form-control form-control-sm"></div>
+                  <div class="col-6 col-md-3"><label class="form-label small fw-bold mb-1">Trạm KV</label>
+                    <select id="selVgNewKv" class="form-select form-select-sm"><option>KV1</option><option>KV2</option><option>KV3</option><option>KV4</option><option>KV5</option><option>KV6</option><option>KV7</option><option>KV8</option><option>KV9</option></select></div>
+                  <div class="col-12 col-md-6"><label class="form-label small fw-bold mb-1">Địa chỉ sản xuất</label><input type="text" id="inpVgNewAddress" class="form-control form-control-sm" placeholder="Ấp/khu phố, xã/phường"></div>
+                  <div class="col-6 col-md-3"><label class="form-label small fw-bold mb-1">Sản phẩm</label><input type="text" id="inpVgNewProduct" class="form-control form-control-sm" placeholder="Heo thịt / Gà thịt..."></div>
+                  <div class="col-6 col-md-3"><label class="form-label small fw-bold mb-1">Loại chứng nhận</label>
+                    <select id="selVgNewCertType" class="form-select form-select-sm"><option value="1">VietGAHP</option><option value="2">Hữu cơ</option><option value="3">Khác</option></select></div>
+                  <div class="col-6 col-md-3"><label class="form-label small fw-bold mb-1">Tổng đàn hiện tại (báo cáo kỳ)</label><input type="number" id="inpVgNewHerd" class="form-control form-control-sm" value="0"></div>
+                  <div class="col-6 col-md-3"><label class="form-label small fw-bold mb-1">Tổng đàn cùng kỳ</label><input type="number" id="inpVgNewHerdPrev" class="form-control form-control-sm" value="0"></div>
+                  <div class="col-12 col-md-6"><label class="form-label small fw-bold mb-1">Số GCN / Mã số phụ</label><input type="text" id="inpVgNewCertNo" class="form-control form-control-sm" placeholder="Để trống nếu chưa có giấy"></div>
+                  <div class="col-6 col-md-3"><label class="form-label small fw-bold mb-1">Ngày cấp</label><input type="date" id="inpVgNewIssue" class="form-control form-control-sm"></div>
+                  <div class="col-6 col-md-3"><label class="form-label small fw-bold mb-1">Ngày hết hạn</label><input type="date" id="inpVgNewExp" class="form-control form-control-sm"></div>
+                  <div class="col-12 col-md-6"><label class="form-label small fw-bold mb-1">File giấy chứng nhận (PDF/ảnh)</label><input type="file" id="inpVgNewFile" class="form-control form-control-sm" accept=".pdf,image/*"></div>
+                  <div class="col-12 col-md-6 d-flex align-items-end">
+                    <button type="button" class="btn btn-success fw-bold w-100" onclick="saveVgNewFacility(this)">💾 Lưu cơ sở mới</button>
+                  </div>
+                </div>
+              </div>
               <div class="small fw-bold text-secondary mb-1" id="lblVgUpdCount"></div>
               <div class="table-responsive border rounded-3 bg-white" style="max-height: 520px; overflow: auto;">
                 <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 12.5px;">
@@ -972,7 +997,7 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218e"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261218k"></script>
+<script src="./js/shared-layout.js?v=20261218l"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -2556,6 +2581,54 @@
     } else {
       send();
     }
+  }
+
+  function saveVgNewFacility(btn) {
+    if (!PORTAL_USER) { alert("🔒 Vui lòng đăng nhập tài khoản cán bộ trước khi lưu!"); return; }
+    const name = document.getElementById("inpVgNewName").value.trim();
+    if (!name) { alert("Vui lòng nhập tên cơ sở mới."); return; }
+    const payload = {
+      user: PORTAL_USER, isNew: true, rowNum: 0,
+      facilityName: name,
+      maHo: document.getElementById("inpVgNewMaHo").value.trim(),
+      station: document.getElementById("selVgNewKv").value,
+      address: document.getElementById("inpVgNewAddress").value.trim(),
+      product: document.getElementById("inpVgNewProduct").value.trim(),
+      certType: document.getElementById("selVgNewCertType").value,
+      herd: Number(document.getElementById("inpVgNewHerd").value || 0),
+      herdPrev: Number(document.getElementById("inpVgNewHerdPrev").value || 0),
+      certNo: document.getElementById("inpVgNewCertNo").value.trim(),
+      issueDate: document.getElementById("inpVgNewIssue").value,
+      expDate: document.getElementById("inpVgNewExp").value,
+      fileName: "", fileMime: "", fileBase64: ""
+    };
+    const fileInp = document.getElementById("inpVgNewFile");
+    const file = fileInp && fileInp.files && fileInp.files[0];
+    const send = function() {
+      btn.disabled = true; btn.innerText = "Đang lưu...";
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.innerText = "💾 Lưu cơ sở mới";
+          alert(res && res.message ? res.message : "Đã lưu.");
+          if (res && res.success) loadPortalData();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false; btn.innerText = "💾 Lưu cơ sở mới";
+          alert("Lỗi khi lưu: " + err.message);
+        })
+        .saveVietGahpFacility(payload);
+    };
+    if (file) {
+      if (file.size > 15 * 1024 * 1024) { alert("File quá lớn (trên 15 MB)."); return; }
+      const reader = new FileReader();
+      reader.onload = function() {
+        payload.fileName = file.name;
+        payload.fileMime = file.type || "application/pdf";
+        payload.fileBase64 = String(reader.result).split(",")[1] || "";
+        send();
+      };
+      reader.readAsDataURL(file);
+    } else send();
   }
 
   function collectMonthlyExportParams() {

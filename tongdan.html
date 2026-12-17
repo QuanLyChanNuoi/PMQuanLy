@@ -572,6 +572,38 @@
               </div>
             </div>
 
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2 mb-2">
+              <h6 class="fw-bold text-primary mb-0">📊 BÁO CÁO TỔNG HỢP CƠ SỞ CHỨNG NHẬN VIETGAHP <span class="small text-muted fw-normal" id="lblVgGopNote"></span></h6>
+              <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="copyVgReportNumbers()">📋 Sao chép số báo cáo</button>
+            </div>
+            <div class="small fw-bold text-secondary mb-1">Số cơ sở theo Trạm Khu vực</div>
+            <div class="table-responsive mb-3">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
+                <thead class="table-primary text-center"><tr>
+                  <th>Trạm CCNTY Khu vực</th><th>Tổng số cơ sở</th><th>Còn hiệu lực</th><th>Heo</th><th>Bò</th><th>Gà</th><th>Vịt</th><th>Đã hết hạn</th><th>Tổng đàn hiện tại</th><th>Tổng đàn cùng kỳ</th><th>Chênh lệch</th>
+                </tr></thead>
+                <tbody id="tblVgGopStationBody"></tbody>
+              </table>
+            </div>
+            <div class="small fw-bold text-secondary mb-1">Tổng đàn theo Trạm Khu vực và nhóm động vật (hiện tại / chênh lệch so với cùng kỳ)</div>
+            <div class="table-responsive mb-3">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
+                <thead class="table-primary text-center"><tr>
+                  <th>Trạm CCNTY Khu vực</th><th>Heo</th><th>Chênh lệch heo</th><th>Bò</th><th>Chênh lệch bò</th><th>Gà</th><th>Chênh lệch gà</th><th>Vịt</th><th>Chênh lệch vịt</th><th>Tổng đàn hiện tại</th><th>Tổng đàn cùng kỳ</th><th>Chênh lệch</th>
+                </tr></thead>
+                <tbody id="tblVgGopHerdBody"></tbody>
+              </table>
+            </div>
+            <div class="small fw-bold text-secondary mb-1">Tổng hợp theo nhóm động vật</div>
+            <div class="table-responsive mb-4">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
+                <thead class="table-primary text-center"><tr>
+                  <th>Nhóm động vật</th><th>Cơ sở còn hiệu lực</th><th>Cơ sở đã hết hạn</th><th>Tổng số cơ sở</th><th>Tổng đàn hiện tại</th><th>Tổng đàn cùng kỳ</th><th>Chênh lệch</th><th>Tăng/giảm (%)</th>
+                </tr></thead>
+                <tbody id="tblVgGopGroupBody"></tbody>
+              </table>
+            </div>
+
             <h6 class="fw-bold text-danger mb-2">📌 Danh sách cơ sở VietGAHP cần bổ sung tổng đàn hoặc sắp hết hạn GCN</h6>
             <div class="table-responsive">
               <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
@@ -995,9 +1027,9 @@
 
 <script>window.ACTIVE_PM_APP = "TONG_DAN";</script>
 <script src="./js/config.js?v=20261216k"></script>
-<script src="./js/sheets-fast-engine.js?v=20261218e"></script>
+<script src="./js/sheets-fast-engine.js?v=20261218f"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261218m"></script>
+<script src="./js/shared-layout.js?v=20261218n"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1607,6 +1639,55 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function vgGopRow_(cells, isTotal) {
+    return '<tr' + (isTotal ? ' class="table-primary fw-bold"' : '') + '>' + cells.map(function(c, i) {
+      return '<td class="' + (i === 0 ? 'fw-semibold' : 'text-end') + '">' + c + '</td>';
+    }).join("") + '</tr>';
+  }
+
+  function renderVgGopTables(gop) {
+    window.__vgGop = gop || null;
+    const note = document.getElementById("lblVgGopNote");
+    if (note) note.innerText = gop && gop.updatedNote ? "(" + gop.updatedNote + " · sheet VIETGAHP GOP)" : "(sheet VIETGAHP GOP)";
+    const empty = '<tr><td colspan="12" class="text-center text-muted py-3">Chưa đọc được sheet VIETGAHP GOP.</td></tr>';
+    const tb1 = document.getElementById("tblVgGopStationBody");
+    const tb2 = document.getElementById("tblVgGopHerdBody");
+    const tb3 = document.getElementById("tblVgGopGroupBody");
+    if (!gop) { if (tb1) tb1.innerHTML = empty; if (tb2) tb2.innerHTML = empty; if (tb3) tb3.innerHTML = empty; return; }
+    if (tb1) tb1.innerHTML = (gop.byStation || []).map(function(r) {
+      return vgGopRow_([escVg_(r.name), fmtNum(r.total), fmtNum(r.valid), fmtNum(r.heo), fmtNum(r.bo), fmtNum(r.ga), fmtNum(r.vit), fmtNum(r.expired), fmtNum(r.herd), fmtNum(r.herdPrev), fmtNum(r.diff)], /Tổng cộng/i.test(r.name));
+    }).join("") || empty;
+    if (tb2) tb2.innerHTML = (gop.herdByStation || []).map(function(r) {
+      return vgGopRow_([escVg_(r.name), fmtNum(r.heo), fmtNum(r.heoDiff), fmtNum(r.bo), fmtNum(r.boDiff), fmtNum(r.ga), fmtNum(r.gaDiff), fmtNum(r.vit), fmtNum(r.vitDiff), fmtNum(r.herd), fmtNum(r.herdPrev), fmtNum(r.diff)], /Tổng cộng/i.test(r.name));
+    }).join("") || empty;
+    if (tb3) tb3.innerHTML = (gop.byGroup || []).map(function(r) {
+      return vgGopRow_([escVg_(r.name), fmtNum(r.valid), fmtNum(r.expired), fmtNum(r.total), fmtNum(r.herd), fmtNum(r.herdPrev), fmtNum(r.diff), escVg_(r.pct || "")], /Tổng cộng/i.test(r.name));
+    }).join("") || empty;
+  }
+
+  function copyVgReportNumbers() {
+    const gop = window.__vgGop;
+    if (!gop) { alert("Chưa có số liệu VIETGAHP GOP để sao chép."); return; }
+    const lines = [];
+    lines.push("BÁO CÁO TỔNG HỢP CƠ SỞ CHỨNG NHẬN VIETGAHP" + (gop.updatedNote ? " (" + gop.updatedNote + ")" : ""));
+    lines.push("");
+    lines.push("Số cơ sở theo Trạm Khu vực (Tổng | Còn hiệu lực | Heo | Bò | Gà | Vịt | Đã hết hạn | Tổng đàn | Cùng kỳ | Chênh lệch):");
+    (gop.byStation || []).forEach(function(r) {
+      lines.push([r.name, r.total, r.valid, r.heo, r.bo, r.ga, r.vit, r.expired, r.herd, r.herdPrev, r.diff].map(function(x) { return typeof x === "number" ? fmtNum(x) : x; }).join(" | "));
+    });
+    lines.push("");
+    lines.push("Tổng hợp theo nhóm động vật (Còn hiệu lực | Đã hết hạn | Tổng cơ sở | Tổng đàn | Cùng kỳ | Chênh lệch | %):");
+    (gop.byGroup || []).forEach(function(r) {
+      lines.push([r.name, r.valid, r.expired, r.total, r.herd, r.herdPrev, r.diff, r.pct].map(function(x) { return typeof x === "number" ? fmtNum(x) : x; }).join(" | "));
+    });
+    const text = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() { alert("Đã sao chép số báo cáo VietGAHP, dán vào Word/Excel/Zalo để dùng ngay."); });
+    } else {
+      prompt("Sao chép số báo cáo:", text);
+    }
+  }
+
   function renderVgFullTable() {
     const tbody = document.getElementById("tblVgFullBody");
     if (!tbody) return;
@@ -2107,6 +2188,7 @@
       document.getElementById("subVgAlert").innerText = "Đã hết hạn GCN: " + v.expiredCount + " cơ sở";
 
       window.__vgFacilities = v.facilities || [];
+      renderVgGopTables(v.gop);
       renderVgFullTable();
       const tbVg = document.getElementById("tblVgAlertBody");
       if (tbVg) {

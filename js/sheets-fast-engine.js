@@ -241,6 +241,7 @@
       vgSheet: fetchSheetGridFast(ids.VIETGAHP_ID, "DANH SÁCH VIETGAHP", false, "A1:R500").catch(e => ({ err: e.message })),
       vgCertSheet: fetchSheetGridFast(ids.VIETGAHP_ID, "GCN", false, "A1:L500").catch(e => ({ err: e.message })),
       vgLinkSheet: fetchSheetGridFast(ids.VIETGAHP_ID, "CO_SO_GCN", false, "A1:J500").catch(e => ({ err: e.message })),
+      vgGopSheet: fetchSheetGridFast(ids.VIETGAHP_ID, "VIETGAHP GOP", false, "A1:M40").catch(e => ({ err: e.message })),
       gtTrai1: fetchSheetGridFast(ids.GIA_THANH_ID, "TRẠI 1", false, "A1:Z75").catch(e => ({ err: e.message })),
       gtPrev: fetchSheetGridFast(ids.GIA_THANH_ID, "TRẠI 1 (Tháng trước)", false, "A1:Z75").catch(e => ({ err: e.message })),
       gtW1: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 1", false, "A1:F25").catch(() => ({ err: "" })),
@@ -794,7 +795,35 @@
         }
       }
 
+      // Bảng tổng hợp báo cáo từ sheet VIETGAHP GOP (hiển thị nguyên số để lấy báo cáo nhanh)
+      let gop = null;
+      try {
+        if (data.vgGopSheet && !data.vgGopSheet.err && data.vgGopSheet.values) {
+          const gv = data.vgGopSheet.values;
+          const gd = data.vgGopSheet.displays || [];
+          const label = function(r) { return String((gv[r] && gv[r][1]) || "").trim(); };
+          const num = function(r, c) { return toNumFast_(gv[r] && gv[r][c]); };
+          const disp = function(r, c) { return String((gd[r] && gd[r][c]) || "").trim(); };
+          gop = { updatedNote: label(1), byStation: [], herdByStation: [], byGroup: [] };
+          let block = 0;
+          for (let r = 0; r < gv.length; r++) {
+            const lb = label(r);
+            if (!lb) continue;
+            if (/BẢNG TỔNG HỢP THEO NHÓM/i.test(lb)) { block = 3; continue; }
+            if (/^Trạm CCNTY/i.test(lb)) { block++; continue; }
+            if (block === 1 && (/^Khu vực/i.test(lb) || /^Tổng cộng/i.test(lb))) {
+              gop.byStation.push({ name: lb, total: num(r,2), valid: num(r,3), heo: num(r,4), bo: num(r,5), ga: num(r,6), vit: num(r,7), expired: num(r,8), herd: num(r,10), herdPrev: num(r,11), diff: num(r,12) });
+            } else if (block === 2 && (/^Khu vực/i.test(lb) || /^Tổng cộng/i.test(lb))) {
+              gop.herdByStation.push({ name: lb, heo: num(r,2), heoDiff: num(r,3), bo: num(r,4), boDiff: num(r,5), ga: num(r,6), gaDiff: num(r,7), vit: num(r,8), vitDiff: num(r,9), herd: num(r,10), herdPrev: num(r,11), diff: num(r,12) });
+            } else if (block === 3 && /^(Heo|Bò|Gà|Vịt|Tổng cộng)$/i.test(lb)) {
+              gop.byGroup.push({ name: lb, valid: num(r,2), expired: num(r,3), total: num(r,4), herd: num(r,5), herdPrev: num(r,6), diff: num(r,7), pct: disp(r,8) });
+            }
+          }
+        }
+      } catch (eGop) { gop = null; }
+
       result.vietgahpSummary = {
+        gop: gop,
         totalValid, validHeo, validGc, validBo,
         validHeoHerd, validGcHerd, totalValidHerd: validHeoHerd + validGcHerd,
         validMissingHerd, expiringSoonCount, expiredCount,

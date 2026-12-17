@@ -576,6 +576,7 @@
               <h6 class="fw-bold text-primary mb-0">📊 BÁO CÁO TỔNG HỢP CƠ SỞ CHỨNG NHẬN VIETGAHP <span class="small text-muted fw-normal" id="lblVgGopNote"></span></h6>
               <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="copyVgReportNumbers()">📋 Sao chép số báo cáo</button>
             </div>
+            <div class="alert alert-info py-2 px-3 small mb-3" id="lblVgGopScope">Bảng tổng hợp GỘP chỉ tính cơ sở đang nuôi, đã loại cơ sở ngưng nuôi/trống chuồng khỏi số báo cáo.</div>
             <div class="small fw-bold text-secondary mb-1">Số cơ sở theo Trạm Khu vực</div>
             <div class="table-responsive mb-3">
               <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
@@ -634,6 +635,7 @@
                   <option value="SOON30">Sắp hết hạn (≤30 ngày)</option>
                   <option value="EXPIRED">Đã hết hạn</option>
                   <option value="NOHERD">Chưa có tổng đàn</option>
+                  <option value="INACTIVE">Ngưng nuôi / trống chuồng (không tính GỘP)</option>
                 </select>
               </div>
               <div class="col-12 col-md-2 d-flex align-items-center">
@@ -1027,9 +1029,9 @@
 
 <script>window.ACTIVE_PM_APP = "TONG_DAN";</script>
 <script src="./js/config.js?v=20261216k"></script>
-<script src="./js/sheets-fast-engine.js?v=20261218g"></script>
+<script src="./js/sheets-fast-engine.js?v=20261218h"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261218o"></script>
+<script src="./js/shared-layout.js?v=20261218p"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1647,6 +1649,9 @@
 
   function renderVgGopTables(gop) {
     window.__vgGop = gop || null;
+    const scope = document.getElementById("lblVgGopScope");
+    const vgSum = (PORTAL_BUNDLE && PORTAL_BUNDLE.vietgahpSummary) || {};
+    if (scope) scope.innerText = "Bảng tổng hợp GỘP chỉ tính cơ sở đang nuôi: " + ((gop && gop.byStation && gop.byStation.length) ? fmtNum(gop.byStation[gop.byStation.length - 1].total) : "—") + " cơ sở. Đã loại " + (vgSum.inactiveCount || 0) + " cơ sở ngưng nuôi/trống chuồng (" + (vgSum.inactiveValid || 0) + " còn hạn, " + (vgSum.inactiveExpired || 0) + " hết hạn) khỏi số báo cáo; tổng danh sách gốc là " + (vgSum.totalFacilities || "—") + " cơ sở.";
     const note = document.getElementById("lblVgGopNote");
     if (note) note.innerText = gop && gop.updatedNote ? "(" + gop.updatedNote + " · sheet VIETGAHP GOP)" : "(sheet VIETGAHP GOP)";
     const empty = '<tr><td colspan="12" class="text-center text-muted py-3">Chưa đọc được sheet VIETGAHP GOP.</td></tr>';
@@ -1700,8 +1705,9 @@
       if (st === "SOON30" && !(f.daysLeft !== null && f.daysLeft >= 0 && f.daysLeft <= 30)) return false;
       if (st === "EXPIRED" && !(f.daysLeft !== null && f.daysLeft < 0)) return false;
       if (st === "NOHERD" && !(Number(f.herd || 0) <= 0)) return false;
+      if (st === "INACTIVE" && !/ngưng|trống chuồng/i.test(f.note || "")) return false;
       if (kw) {
-        const hay = removeDiacriticsLower_([f.name, f.maHo, f.certNo, f.address, f.product, f.station].join(" "));
+        const hay = removeDiacriticsLower_([f.name, f.maHo, f.certNo, f.address, f.product, f.station, f.note].join(" "));
         if (hay.indexOf(kw) === -1) return false;
       }
       return true;
@@ -2179,13 +2185,13 @@
     if (b.vietgahpSummary) {
       const v = b.vietgahpSummary;
       document.getElementById("valVgValid").innerText = fmtNum(v.totalValid) + " cơ sở";
-      document.getElementById("subVgValid").innerText = "Heo: " + v.validHeo + " CS • Gia cầm: " + v.validGc + " CS • Bò: " + v.validBo + " CS";
+      document.getElementById("subVgValid").innerText = "Heo: " + v.validHeo + " CS • Gia cầm: " + v.validGc + " CS • Bò: " + v.validBo + " CS" + (v.totalFacilities ? " • Tổng danh sách: " + v.totalFacilities + " CS (ngưng/trống chuồng: " + (v.inactiveCount || 0) + " CS)" : "");
 
       document.getElementById("valVgHerd").innerText = fmtNum(v.totalValidHerd) + " con";
       document.getElementById("subVgHerd").innerText = "Heo: " + fmtNum(v.validHeoHerd) + " con • Gia cầm: " + fmtNum(v.validGcHerd) + " con";
 
       document.getElementById("valVgAlert").innerText = v.validMissingHerd + " thiếu đàn / " + v.expiringSoonCount + " sắp hết hạn";
-      document.getElementById("subVgAlert").innerText = "Đã hết hạn GCN: " + v.expiredCount + " cơ sở";
+      document.getElementById("subVgAlert").innerText = "Đã hết hạn GCN: " + v.expiredCount + " cơ sở" + (v.inactiveCount ? " (trong đó ngưng/trống chuồng: " + (v.inactiveExpired || 0) + " cơ sở, không tính vào bảng GỘP)" : "");
 
       window.__vgFacilities = v.facilities || [];
       renderVgGopTables(v.gop);

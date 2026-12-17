@@ -822,7 +822,12 @@
         }
       } catch (eGop) { gop = null; }
 
+      const inactiveFacilities = facilities.filter(f => /ngưng|trống chuồng/i.test(f.note || ""));
       result.vietgahpSummary = {
+        totalFacilities: facilities.length,
+        inactiveCount: inactiveFacilities.length,
+        inactiveValid: inactiveFacilities.filter(f => f.daysLeft !== null && f.daysLeft >= 0).length,
+        inactiveExpired: inactiveFacilities.filter(f => f.daysLeft !== null && f.daysLeft < 0).length,
         gop: gop,
         totalValid, validHeo, validGc, validBo,
         validHeoHerd, validGcHerd, totalValidHerd: validHeoHerd + validGcHerd,

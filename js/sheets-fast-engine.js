@@ -239,6 +239,7 @@
       qmSheet: fetchSheetGridFast(ids.QUY_MO_ID, "PL QUY MÔ CHĂN NUÔI", false, "A1:AQ15").catch(e => ({ err: e.message })),
       cncSheet: fetchSheetGridFast(ids.CNC_3CS_ID, "CNC GỘP", false, "A1:P25").catch(e => ({ err: e.message })),
       vgSheet: fetchSheetGridFast(ids.VIETGAHP_ID, "Rà soát cập nhật VietGAHP", false, "A1:R500").catch(e => ({ err: e.message })),
+      vgCertSheet: fetchSheetGridFast(ids.VIETGAHP_ID, "GCN", false, "A1:L500").catch(e => ({ err: e.message })),
       gtTrai1: fetchSheetGridFast(ids.GIA_THANH_ID, "TRẠI 1", false, "A1:Z75").catch(e => ({ err: e.message })),
       gtPrev: fetchSheetGridFast(ids.GIA_THANH_ID, "TRẠI 1 (Tháng trước)", false, "A1:Z75").catch(e => ({ err: e.message })),
       gtW1: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 1", false, "A1:F25").catch(() => ({ err: "" })),
@@ -693,6 +694,22 @@
       let expiringSoonCount = 0, expiredCount = 0;
       const alertList = [];
       const facilities = [];
+      const certMap = {};
+      if (data.vgCertSheet && !data.vgCertSheet.err && data.vgCertSheet.values) {
+        data.vgCertSheet.values.forEach(function(cr) {
+          const cno = String((cr && cr[1]) || "").trim();
+          if (!cno || normKey_(cno) === "so gcn") return;
+          certMap[cno] = {
+            maGCN: String(cr[0] || "").trim(),
+            certType: String(cr[2] || "").trim(),
+            issuer: String(cr[3] || "").trim(),
+            scope: String(cr[6] || "").trim(),
+            form: String(cr[7] || "").trim(),
+            linkGCN: String(cr[8] || "").trim(),
+            linkPhuLuc: String(cr[9] || "").trim()
+          };
+        });
+      }
 
       for (let i = 3; i < vgv.length; i++) {
         const r = vgv[i] || [];
@@ -716,6 +733,7 @@
           address: String(r[5] || "").trim(),
           station: kvCode || kvRaw,
           certNo: String(r[7] || "").trim(),
+          cert: certMap[String(r[7] || "").trim()] || null,
           issueDateStr: (vgd[i] && vgd[i][8]) || fmtDateVn_(issueDate),
           expDateStr: (vgd[i] && vgd[i][9]) || fmtDateVn_(expDate),
           expTs: expDate ? expDate.getTime() : null,

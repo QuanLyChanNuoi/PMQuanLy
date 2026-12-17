@@ -942,9 +942,9 @@
 
 <script>window.ACTIVE_PM_APP = "TONG_DAN";</script>
 <script src="./js/config.js?v=20261216k"></script>
-<script src="./js/sheets-fast-engine.js?v=20261218a"></script>
+<script src="./js/sheets-fast-engine.js?v=20261218b"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261218e"></script>
+<script src="./js/shared-layout.js?v=20261218f"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1597,7 +1597,11 @@
           '<div class="small text-muted">' + escVg_(f.maHo ? ("Mã hộ: " + f.maHo + " · ") : "") + escVg_(f.address) + '</div></td>' +
         '<td class="text-center fw-bold text-primary">' + escVg_(f.station) + '</td>' +
         '<td>' + escVg_(f.product) + '</td>' +
-        '<td class="text-center">' + escVg_(f.certNo || "—") + '</td>' +
+        '<td class="text-center">' + escVg_(f.certNo || "—") +
+          (f.cert && f.cert.maGCN ? '<div class="small text-muted">' + escVg_(f.cert.maGCN) + (f.cert.form ? " · " + escVg_(f.cert.form) : "") + '</div>' : '') +
+          (f.cert && /^https?:\/\//i.test(f.cert.linkGCN) ? '<div><a class="btn btn-sm btn-outline-success py-0 px-1" target="_blank" rel="noopener" href="' + escVg_(f.cert.linkGCN) + '">📄 GCN</a></div>' : '') +
+          (f.cert && /^https?:\/\//i.test(f.cert.linkPhuLuc) ? '<div class="mt-1"><a class="btn btn-sm btn-outline-primary py-0 px-1" target="_blank" rel="noopener" href="' + escVg_(f.cert.linkPhuLuc) + '">📎 Phụ lục</a></div>' : '') +
+        '</td>' +
         '<td class="text-center">' + escVg_(f.issueDateStr || "—") + '</td>' +
         '<td class="text-center">' + escVg_(f.expDateStr || "—") + daysTxt + '</td>' +
         '<td class="text-end fw-bold">' + fmtNum(f.herd) + '</td>' +

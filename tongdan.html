@@ -821,16 +821,8 @@
               </div>
             </div>
 
-            <div id="boxVietgahpSyncOpt" class="d-none mb-2 p-2 rounded bg-success-subtle border border-success-subtle d-flex justify-content-between align-items-center flex-wrap gap-2">
-              <div class="form-check m-0">
-                <input class="form-check-input" type="checkbox" id="chkSyncBothVietgahp" checked>
-                <label class="form-check-label small fw-bold text-success" for="chkSyncBothVietgahp">
-                  🔄 Tự động đồng bộ giữa 2 sheet <code>DANH SÁCH VIETGAHP</code> và <code>Rà soát cập nhật VietGAHP</code>
-                </label>
-              </div>
-            </div>
 
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <div id="boxUpdGridToolbar" class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
               <span id="lblUpdSheetMeta" class="small fw-bold text-secondary">Đang sẵn sàng tải dữ liệu...</span>
               <div class="d-flex gap-2">
                 <button type="button" id="btnAddNewSheetRow" class="btn btn-sm btn-outline-primary fw-bold d-none" onclick="appendNewEditableRow()">
@@ -842,7 +834,7 @@
               </div>
             </div>
 
-            <div class="table-responsive border rounded-3" style="max-height: 480px; overflow: auto;">
+            <div id="boxUpdGridTable" class="table-responsive border rounded-3" style="max-height: 480px; overflow: auto;">
               <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 12.5px;">
                 <thead id="tblUpdDynamicHead" class="table-primary text-center sticky-top"></thead>
                 <tbody id="tblUpdDynamicBody">
@@ -980,7 +972,7 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218e"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261218j"></script>
+<script src="./js/shared-layout.js?v=20261218k"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -2288,16 +2280,17 @@
   function onUpdFileKeyChange() {
     const fileKey = document.getElementById("selUpdFileKey").value;
     const selSheet = document.getElementById("selUpdSheetName");
-    const boxVg = document.getElementById("boxVietgahpSyncOpt");
-    if (boxVg) {
-      if (fileKey === "VIETGAHP_ID") boxVg.classList.remove("d-none");
-      else boxVg.classList.add("d-none");
-    }
     const boxVgSimple = document.getElementById("boxVgSimpleUpdate");
+    const isVg = fileKey === "VIETGAHP_ID";
     if (boxVgSimple) {
-      if (fileKey === "VIETGAHP_ID") { boxVgSimple.classList.remove("d-none"); renderVgSimpleUpdate(); }
+      if (isVg) { boxVgSimple.classList.remove("d-none"); renderVgSimpleUpdate(); }
       else boxVgSimple.classList.add("d-none");
     }
+    // VietGAHP chỉ dùng bảng gọn 1 bảng; ẩn lưới sửa sheet cũ và bỏ đồng bộ 2 sheet
+    ["boxUpdGridToolbar", "boxUpdGridTable"].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("d-none", isVg);
+    });
 
     const items = (SHEETS_CATALOG_CACHE && SHEETS_CATALOG_CACHE[fileKey]) ? SHEETS_CATALOG_CACHE[fileKey] : [];
     const extraCncSheets = fileKey === "CNC_3CS_ID" ? [
@@ -2456,7 +2449,7 @@
       sheetName: CURRENT_SHEET_META.sheetName,
       edits: edits,
       newRows: newRows,
-      syncVietgahp: document.getElementById("chkSyncBothVietgahp") ? document.getElementById("chkSyncBothVietgahp").checked : false
+      syncVietgahp: false
     };
 
     showPortalLoading("Đang ghi dữ liệu vào sheet '" + payload.sheetName + "'...");

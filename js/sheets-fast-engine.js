@@ -740,7 +740,8 @@
         const expDate = parseGvizDate_(r[9]);
         const issueDate = parseGvizDate_(r[8]);
         const prod = String(r[10] || "").trim().toLowerCase();
-        const herd = toNumFast_(r[14]);
+        const isInactive = /ngưng|trống chuồng/i.test(String(r[16] || ""));
+        const herd = isInactive ? 0 : toNumFast_(r[14]); // ngưng nuôi/trống chuồng = tổng đàn hiện tại 0
         const isExpired = expDate ? (expDate < today) : false;
         const isSoon = expDate ? (!isExpired && expDate <= in30) : false;
         const daysLeft = expDate ? Math.round((expDate - today) / 86400000) : null;
@@ -783,7 +784,7 @@
           else if (prod.includes("bò")) { validBo++; }
 
           const issues = [];
-          if (herd <= 0) { validMissingHerd++; issues.push("Chưa có tổng đàn"); }
+          if (herd <= 0 && !isInactive) { validMissingHerd++; issues.push("Chưa có tổng đàn"); }
           if (isSoon) { expiringSoonCount++; issues.push("Sắp hết hiệu lực (≤30 ngày)"); }
           if (issues.length) {
             alertList.push({

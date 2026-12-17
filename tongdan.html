@@ -1037,9 +1037,9 @@
 
 <script>window.ACTIVE_PM_APP = "TONG_DAN";</script>
 <script src="./js/config.js?v=20261216k"></script>
-<script src="./js/sheets-fast-engine.js?v=20261218h"></script>
+<script src="./js/sheets-fast-engine.js?v=20261218i"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261218q"></script>
+<script src="./js/shared-layout.js?v=20261218r"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -2628,7 +2628,7 @@
         '<option value="NGUNG"' + (/ngưng/i.test(f.note || "") ? ' selected' : '') + '>⏸️ Ngưng nuôi</option>' +
         '<option value="TRONG"' + (/trống chuồng/i.test(f.note || "") ? ' selected' : '') + '>🏚️ Trống chuồng</option>' +
         '</select></td>' +
-        '<td><input type="number" class="form-control form-control-sm vg-upd-herd" value="' + (f.herd || 0) + '"></td>' +
+        '<td><input type="number" class="form-control form-control-sm vg-upd-herd" value="' + (/ngưng|trống chuồng/i.test(f.note || "") ? 0 : (f.herd || 0)) + '"' + (/ngưng|trống chuồng/i.test(f.note || "") ? ' disabled title="Ngưng nuôi/trống chuồng: tổng đàn hiện tại bằng 0"' : '') + '></td>' +
         '<td><input type="number" class="form-control form-control-sm vg-upd-herdprev" value="' + (f.herdPrev || 0) + '"></td>' +
         '<td><input type="text" class="form-control form-control-sm vg-upd-certno" value="' + escVg_(f.certNo || "") + '" placeholder="VD: VietGAHP-CN-22-04-79-0014-001"></td>' +
         '<td><input type="date" class="form-control form-control-sm vg-upd-issue" value="' + vgDateInputVal_(f.issueDateStr) + '"></td>' +
@@ -2642,9 +2642,10 @@
   function vgActivityChanged(sel) {
     const tr = sel.closest("tr[data-vg-row]");
     if (!tr) return;
-    if (sel.value !== "ACTIVE") {
-      const herdInp = tr.querySelector(".vg-upd-herd");
-      if (herdInp) herdInp.value = 0;
+    const herdInp = tr.querySelector(".vg-upd-herd");
+    if (herdInp) {
+      if (sel.value !== "ACTIVE") { herdInp.value = 0; herdInp.disabled = true; }
+      else { herdInp.disabled = false; }
     }
   }
 
@@ -2663,7 +2664,7 @@
       station: f.station || "",
       product: f.product || "",
       activityStatus: (tr.querySelector(".vg-upd-activity") || {}).value || "ACTIVE",
-      herd: Number(tr.querySelector(".vg-upd-herd").value || 0),
+      herd: ((tr.querySelector(".vg-upd-activity") || {}).value || "ACTIVE") !== "ACTIVE" ? 0 : Number(tr.querySelector(".vg-upd-herd").value || 0),
       herdPrev: Number(tr.querySelector(".vg-upd-herdprev").value || 0),
       certNo: tr.querySelector(".vg-upd-certno").value.trim(),
       issueDate: tr.querySelector(".vg-upd-issue").value,

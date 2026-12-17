@@ -821,12 +821,20 @@
 
             <div id="boxVgSimpleUpdate" class="d-none mb-3 p-3 rounded-3 bg-success-subtle border border-success">
               <div class="fw-bold text-success mb-1">🌿 CẬP NHẬT VIETGAHP GỌN TRONG 1 BẢNG (không cần mở Google Sheets)</div>
-              <div class="small mb-2">Mỗi dòng là 1 cơ sở trong sheet <code>DANH SÁCH VIETGAHP</code>: sửa <b>tổng đàn hiện tại</b> và <b>tổng đàn cùng kỳ</b> (số liệu báo cáo của kỳ, <b>không phải quy mô ghi trên giấy chứng nhận</b>), <b>số GCN/mã số phụ</b>, <b>ngày cấp</b>, <b>ngày hết hạn</b>, chọn <b>file giấy chứng nhận</b> (PDF/ảnh) rồi bấm <b>Lưu</b> ở cuối dòng. Hệ thống tự ghi vào sheet gốc, tự đưa file vào thư mục Drive TK_VIETGAHP theo công ty và tự gắn giấy cho cơ sở ở Tab 4.</div>
+              <div class="small mb-2">Mỗi dòng là 1 cơ sở trong sheet <code>DANH SÁCH VIETGAHP</code>: sửa <b>tổng đàn hiện tại</b> và <b>tổng đàn cùng kỳ</b> (số liệu báo cáo của kỳ, <b>không phải quy mô ghi trên giấy chứng nhận</b>), <b>số GCN/mã số phụ</b>, <b>ngày cấp</b>, <b>ngày hết hạn</b>, chọn <b>file giấy chứng nhận</b> (PDF/ảnh), chọn <b>trạng thái nuôi</b> (Đang nuôi / Ngưng nuôi / Trống chuồng — chọn ngưng hoặc trống thì tổng đàn hiện tại tự về 0 và cơ sở không tính vào bảng GỘP) rồi bấm <b>Lưu</b> ở cuối dòng. Hệ thống tự ghi vào sheet gốc, tự đưa file vào thư mục Drive TK_VIETGAHP theo công ty và tự gắn giấy cho cơ sở ở Tab 4.</div>
               <div class="row g-2 mb-2">
-                <div class="col-12 col-md-8">
+                <div class="col-12 col-md-5">
                   <input type="text" id="txtVgUpdSearch" class="form-control form-control-sm" placeholder="🔍 Tìm cơ sở theo tên, mã hộ, số GCN (không cần dấu)..." oninput="renderVgSimpleUpdate()">
                 </div>
-                <div class="col-12 col-md-4">
+                <div class="col-6 col-md-3">
+                  <select id="selVgUpdActivity" class="form-select form-select-sm" onchange="renderVgSimpleUpdate()">
+                    <option value="ALL">Tất cả trạng thái nuôi</option>
+                    <option value="ACTIVE">Đang nuôi</option>
+                    <option value="NGUNG">Ngưng nuôi</option>
+                    <option value="TRONG">Trống chuồng</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-4">
                   <select id="selVgUpdKv" class="form-select form-select-sm" onchange="renderVgSimpleUpdate()">
                     <option value="ALL">Tất cả Trạm KV</option>
                     <option value="KV1">KV1</option><option value="KV2">KV2</option><option value="KV3">KV3</option>
@@ -1031,7 +1039,7 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218h"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261218p"></script>
+<script src="./js/shared-layout.js?v=20261218q"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -2596,8 +2604,13 @@
     const facs = (PORTAL_BUNDLE && PORTAL_BUNDLE.vietgahpSummary && PORTAL_BUNDLE.vietgahpSummary.facilities) || [];
     const kw = removeDiacriticsLower_((document.getElementById("txtVgUpdSearch") || {}).value || "");
     const kv = (document.getElementById("selVgUpdKv") || {}).value || "ALL";
+    const act = (document.getElementById("selVgUpdActivity") || {}).value || "ALL";
     const rows = facs.filter(function(f) {
       if (kv !== "ALL" && String(f.station || "").toUpperCase() !== kv) return false;
+      const noteLc = String(f.note || "").toLowerCase();
+      if (act === "NGUNG" && noteLc.indexOf("ngưng") === -1) return false;
+      if (act === "TRONG" && noteLc.indexOf("trống chuồng") === -1) return false;
+      if (act === "ACTIVE" && (noteLc.indexOf("ngưng") !== -1 || noteLc.indexOf("trống chuồng") !== -1)) return false;
       if (!kw) return true;
       return removeDiacriticsLower_([f.name, f.maHo, f.certNo, f.address, f.product].join(" ")).indexOf(kw) !== -1;
     });
@@ -2609,7 +2622,12 @@
       return '<tr data-vg-row="' + f.rowNum + '">' +
         '<td><div class="fw-semibold">' + escVg_(f.name) + '</div>' +
         '<div class="small text-muted">Mã hộ: ' + escVg_(f.maHo || "—") + ' · ' + escVg_(f.station || "") + ' · ' + escVg_(f.product || "") + '</div>' +
-        (f.cert && f.cert.maGCN ? '<div class="small text-success">' + escVg_(f.cert.maGCN) + '</div>' : '<div class="small text-danger">Chưa gắn giấy</div>') + '</td>' +
+        (f.cert && f.cert.maGCN ? '<div class="small text-success">' + escVg_(f.cert.maGCN) + '</div>' : '<div class="small text-danger">Chưa gắn giấy</div>') +
+        '<select class="form-select form-select-sm vg-upd-activity mt-1" onchange="vgActivityChanged(this)">' +
+        '<option value="ACTIVE"' + (!/ngưng|trống chuồng/i.test(f.note || "") ? ' selected' : '') + '>🟢 Đang nuôi</option>' +
+        '<option value="NGUNG"' + (/ngưng/i.test(f.note || "") ? ' selected' : '') + '>⏸️ Ngưng nuôi</option>' +
+        '<option value="TRONG"' + (/trống chuồng/i.test(f.note || "") ? ' selected' : '') + '>🏚️ Trống chuồng</option>' +
+        '</select></td>' +
         '<td><input type="number" class="form-control form-control-sm vg-upd-herd" value="' + (f.herd || 0) + '"></td>' +
         '<td><input type="number" class="form-control form-control-sm vg-upd-herdprev" value="' + (f.herdPrev || 0) + '"></td>' +
         '<td><input type="text" class="form-control form-control-sm vg-upd-certno" value="' + escVg_(f.certNo || "") + '" placeholder="VD: VietGAHP-CN-22-04-79-0014-001"></td>' +
@@ -2619,6 +2637,15 @@
         '<td class="text-center"><button type="button" class="btn btn-sm btn-success fw-bold" onclick="saveVgSimpleRow(this)">💾 Lưu</button></td>' +
         '</tr>';
     }).join("") || '<tr><td colspan="8" class="text-center text-muted py-3">Không có cơ sở phù hợp.</td></tr>';
+  }
+
+  function vgActivityChanged(sel) {
+    const tr = sel.closest("tr[data-vg-row]");
+    if (!tr) return;
+    if (sel.value !== "ACTIVE") {
+      const herdInp = tr.querySelector(".vg-upd-herd");
+      if (herdInp) herdInp.value = 0;
+    }
   }
 
   function saveVgSimpleRow(btn) {
@@ -2635,6 +2662,7 @@
       facilityName: f.name || "",
       station: f.station || "",
       product: f.product || "",
+      activityStatus: (tr.querySelector(".vg-upd-activity") || {}).value || "ACTIVE",
       herd: Number(tr.querySelector(".vg-upd-herd").value || 0),
       herdPrev: Number(tr.querySelector(".vg-upd-herdprev").value || 0),
       certNo: tr.querySelector(".vg-upd-certno").value.trim(),

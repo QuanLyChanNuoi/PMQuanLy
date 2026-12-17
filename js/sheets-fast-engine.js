@@ -238,8 +238,9 @@
 
       qmSheet: fetchSheetGridFast(ids.QUY_MO_ID, "PL QUY MÔ CHĂN NUÔI", false, "A1:AQ15").catch(e => ({ err: e.message })),
       cncSheet: fetchSheetGridFast(ids.CNC_3CS_ID, "CNC GỘP", false, "A1:P25").catch(e => ({ err: e.message })),
-      vgSheet: fetchSheetGridFast(ids.VIETGAHP_ID, "Rà soát cập nhật VietGAHP", false, "A1:R500").catch(e => ({ err: e.message })),
+      vgSheet: fetchSheetGridFast(ids.VIETGAHP_ID, "DANH SÁCH VIETGAHP", false, "A1:R500").catch(e => ({ err: e.message })),
       vgCertSheet: fetchSheetGridFast(ids.VIETGAHP_ID, "GCN", false, "A1:L500").catch(e => ({ err: e.message })),
+      vgLinkSheet: fetchSheetGridFast(ids.VIETGAHP_ID, "CO_SO_GCN", false, "A1:J500").catch(e => ({ err: e.message })),
       gtTrai1: fetchSheetGridFast(ids.GIA_THANH_ID, "TRẠI 1", false, "A1:Z75").catch(e => ({ err: e.message })),
       gtPrev: fetchSheetGridFast(ids.GIA_THANH_ID, "TRẠI 1 (Tháng trước)", false, "A1:Z75").catch(e => ({ err: e.message })),
       gtW1: fetchSheetGridFast(ids.GIA_THANH_ID, "Tuần 1", false, "A1:F25").catch(() => ({ err: "" })),
@@ -711,6 +712,21 @@
         });
       }
 
+      const linkByMaHo = {};
+      const linkByName = {};
+      if (data.vgLinkSheet && !data.vgLinkSheet.err && data.vgLinkSheet.values) {
+        data.vgLinkSheet.values.forEach(function(lr) {
+          const maHo = String((lr && lr[2]) || "").trim();
+          const nm = normKey_(String((lr && lr[3]) || ""));
+          const info = { maGCN: String(lr[0] || "").trim(), certNo: String(lr[9] || "").trim() };
+          if (!info.certNo && (!info.maGCN || info.maGCN === "Chưa gắn GCN")) return;
+          if (maHo) linkByMaHo[maHo] = info;
+          if (nm) linkByName[nm] = info;
+        });
+      }
+      const certByMaGCN = {};
+      Object.keys(certMap).forEach(function(k) { if (certMap[k].maGCN) certByMaGCN[certMap[k].maGCN] = certMap[k]; });
+
       for (let i = 3; i < vgv.length; i++) {
         const r = vgv[i] || [];
         const name = String(r[2] || "").trim();
@@ -732,8 +748,19 @@
           maHo: String(r[3] || "").trim(),
           address: String(r[5] || "").trim(),
           station: kvCode || kvRaw,
-          certNo: String(r[7] || "").trim(),
-          cert: certMap[String(r[7] || "").trim()] || null,
+          certNo: (function() {
+            const direct = String(r[7] || "").trim();
+            if (direct) return direct;
+            const lk = linkByMaHo[String(r[3] || "").trim()] || linkByName[normKey_(name)];
+            return lk ? lk.certNo : "";
+          })(),
+          cert: (function() {
+            const direct = String(r[7] || "").trim();
+            if (direct && certMap[direct]) return certMap[direct];
+            const lk = linkByMaHo[String(r[3] || "").trim()] || linkByName[normKey_(name)];
+            if (!lk) return null;
+            return certMap[lk.certNo] || certByMaGCN[lk.maGCN] || null;
+          })(),
           issueDateStr: (vgd[i] && vgd[i][8]) || fmtDateVn_(issueDate),
           expDateStr: (vgd[i] && vgd[i][9]) || fmtDateVn_(expDate),
           expTs: expDate ? expDate.getTime() : null,

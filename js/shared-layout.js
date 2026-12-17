@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.18.3";
+  const PM_SOFTWARE_VERSION = "2026.12.18.4";
   const PM_SOFTWARE_UPDATED = "18/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -419,9 +419,73 @@
       '    overflow-y: auto;' +
       '    overflow-x: hidden;' +
       '    scrollbar-width: thin;' +
+      '    transition: flex-basis .25s ease, width .25s ease, max-width .25s ease, opacity .2s ease, margin .25s ease;' +
       '  }' +
-      '}';
+      '  .portal-page-shell > .main-container {' +
+      '    flex: 1 1 0 !important;' +
+      '    width: auto !important;' +
+      '    min-width: 0 !important;' +
+      '  }' +
+      '  body.pm-sidebar-collapsed .portal-page-shell > aside.portal-left-sidebar {' +
+      '    flex: 0 0 0 !important;' +
+      '    width: 0 !important;' +
+      '    max-width: 0 !important;' +
+      '    margin-right: -18px !important;' +
+      '    opacity: 0;' +
+      '    pointer-events: none;' +
+      '  }' +
+      '  #pmSidebarHoverZone {' +
+      '    position: fixed; left: 0; top: 0; bottom: 0; width: 16px;' +
+      '    z-index: 1040; cursor: pointer;' +
+      '  }' +
+      '  #pmSidebarHoverZone::after {' +
+      '    content: "»"; position: absolute; left: 0; top: 50%;' +
+      '    transform: translateY(-50%); width: 16px; height: 72px;' +
+      '    display: flex; align-items: center; justify-content: center;' +
+      '    background: #005baa; color: #fff; font-size: 15px; font-weight: 700;' +
+      '    border-radius: 0 8px 8px 0; box-shadow: 2px 2px 8px rgba(0,0,0,.25);' +
+      '    opacity: 0; transition: opacity .2s ease;' +
+      '  }' +
+      '  body.pm-sidebar-collapsed #pmSidebarHoverZone::after { opacity: 1; }' +
+      '}' +
+      '@media (max-width: 991.98px) { #pmSidebarHoverZone { display: none !important; } }' +
+      'html[data-portal-mode="facility"] #pmSidebarHoverZone,' +
+      'body[data-portal-mode="facility"] #pmSidebarHoverZone { display: none !important; }';
     (document.head || document.documentElement).appendChild(stickyStyleEl);
+
+    // Tự ẩn danh mục bên trái trên máy tính; rê chuột vào cạnh trái để hiện lại
+    function setupSidebarAutoHide_() {
+      if (document.getElementById("pmSidebarHoverZone")) return;
+      const aside = document.querySelector(".portal-page-shell > aside.portal-left-sidebar");
+      if (!aside || !document.body) return;
+      const zone = document.createElement("div");
+      zone.id = "pmSidebarHoverZone";
+      zone.title = "Rê chuột vào đây để hiện Danh mục công cụ";
+      document.body.appendChild(zone);
+      let hideTimer = null;
+      function showSidebar() {
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        document.body.classList.remove("pm-sidebar-collapsed");
+      }
+      function scheduleHide() {
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(function() {
+          if (aside.contains(document.activeElement)) return;
+          document.body.classList.add("pm-sidebar-collapsed");
+        }, 350);
+      }
+      zone.addEventListener("mouseenter", showSidebar);
+      aside.addEventListener("mouseenter", showSidebar);
+      aside.addEventListener("mouseleave", scheduleHide);
+      if (window.innerWidth >= 992) {
+        document.body.classList.add("pm-sidebar-collapsed");
+      }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", setupSidebarAutoHide_);
+    } else {
+      setupSidebarAutoHide_();
+    }
 
     const earlyUser = getCurrentSessionUser_();
     const earlyHasUser = Boolean(earlyUser && earlyUser.username);

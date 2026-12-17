@@ -787,7 +787,7 @@
 
             <div id="boxVgSimpleUpdate" class="d-none mb-3 p-3 rounded-3 bg-success-subtle border border-success">
               <div class="fw-bold text-success mb-1">🌿 CẬP NHẬT VIETGAHP GỌN TRONG 1 BẢNG (không cần mở Google Sheets)</div>
-              <div class="small mb-2">Mỗi dòng là 1 cơ sở trong sheet <code>DANH SÁCH VIETGAHP</code>: sửa <b>tổng đàn hiện tại</b>, <b>tổng đàn cùng kỳ</b>, <b>số GCN/mã số phụ</b>, <b>ngày cấp</b>, <b>ngày hết hạn</b>, chọn <b>file giấy chứng nhận</b> (PDF/ảnh) rồi bấm <b>Lưu</b> ở cuối dòng. Hệ thống tự ghi vào sheet gốc, tự đưa file vào thư mục Drive TK_VIETGAHP theo công ty và tự gắn giấy cho cơ sở ở Tab 4.</div>
+              <div class="small mb-2">Mỗi dòng là 1 cơ sở trong sheet <code>DANH SÁCH VIETGAHP</code>: sửa <b>tổng đàn hiện tại</b> và <b>tổng đàn cùng kỳ</b> (số liệu báo cáo của kỳ, <b>không phải quy mô ghi trên giấy chứng nhận</b>), <b>số GCN/mã số phụ</b>, <b>ngày cấp</b>, <b>ngày hết hạn</b>, chọn <b>file giấy chứng nhận</b> (PDF/ảnh) rồi bấm <b>Lưu</b> ở cuối dòng. Hệ thống tự ghi vào sheet gốc, tự đưa file vào thư mục Drive TK_VIETGAHP theo công ty và tự gắn giấy cho cơ sở ở Tab 4.</div>
               <div class="row g-2 mb-2">
                 <div class="col-12 col-md-8">
                   <input type="text" id="txtVgUpdSearch" class="form-control form-control-sm" placeholder="🔍 Tìm cơ sở theo tên, mã hộ, số GCN (không cần dấu)..." oninput="renderVgSimpleUpdate()">
@@ -807,8 +807,8 @@
                   <thead class="table-success text-center sticky-top">
                     <tr>
                       <th style="min-width:210px;">Cơ sở</th>
-                      <th style="min-width:110px;">Tổng đàn hiện tại</th>
-                      <th style="min-width:110px;">Tổng đàn cùng kỳ</th>
+                      <th style="min-width:110px;">Tổng đàn hiện tại<br><span class="small fw-normal">(báo cáo kỳ)</span></th>
+                      <th style="min-width:110px;">Tổng đàn cùng kỳ<br><span class="small fw-normal">(báo cáo kỳ)</span></th>
                       <th style="min-width:190px;">Số GCN / Mã số phụ</th>
                       <th style="min-width:125px;">Ngày cấp</th>
                       <th style="min-width:125px;">Ngày hết hạn</th>
@@ -980,7 +980,7 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218e"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261218i"></script>
+<script src="./js/shared-layout.js?v=20261218j"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;

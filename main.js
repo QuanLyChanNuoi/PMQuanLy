@@ -90,6 +90,9 @@ async function createWindow() {
     minWidth: 1024,
     minHeight: 700,
     title: "PM Quan Ly Chan Nuoi",
+    icon: fs.existsSync(path.join(__dirname, "assets", "icon.png"))
+      ? path.join(__dirname, "assets", "icon.png")
+      : undefined,
     backgroundColor: "#ffffff",
     webPreferences: {
       contextIsolation: true,

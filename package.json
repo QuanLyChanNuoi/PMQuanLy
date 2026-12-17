@@ -1,6 +1,6 @@
 {
   "name": "pmquanly",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Phan mem Quan ly Chan nuoi",
   "main": "main.js",
   "author": "Chi cuc Chan nuoi va Thu y TP.HCM",
@@ -11,7 +11,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win --x64 --publish never"
+    "build:win": "node scripts/generate-icon.js && electron-builder --win --x64 --publish never"
   },
   "dependencies": {
     "electron-updater": "^6.6.2"
@@ -26,10 +26,12 @@
     "asar": true,
     "files": [
       "**/*",
-      "!dist"
+      "!dist",
+      "!build"
     ],
     "win": {
-      "signAndEditExecutable": false,
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true,
       "target": [
         {
           "target": "nsis",
@@ -57,7 +59,9 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "artifactName": "PMQuanLy-Windows-x64-${version}-Setup.exe"
+      "artifactName": "PMQuanLy-Windows-x64-${version}-Setup.exe",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
     },
     "msi": {
       "createDesktopShortcut": false,

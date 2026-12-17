@@ -785,6 +785,42 @@
               </div>
             </div>
 
+            <div id="boxVgSimpleUpdate" class="d-none mb-3 p-3 rounded-3 bg-success-subtle border border-success">
+              <div class="fw-bold text-success mb-1">🌿 CẬP NHẬT VIETGAHP GỌN TRONG 1 BẢNG (không cần mở Google Sheets)</div>
+              <div class="small mb-2">Mỗi dòng là 1 cơ sở trong sheet <code>DANH SÁCH VIETGAHP</code>: sửa <b>tổng đàn hiện tại</b>, <b>tổng đàn cùng kỳ</b>, <b>số GCN/mã số phụ</b>, <b>ngày cấp</b>, <b>ngày hết hạn</b>, chọn <b>file giấy chứng nhận</b> (PDF/ảnh) rồi bấm <b>Lưu</b> ở cuối dòng. Hệ thống tự ghi vào sheet gốc, tự đưa file vào thư mục Drive TK_VIETGAHP theo công ty và tự gắn giấy cho cơ sở ở Tab 4.</div>
+              <div class="row g-2 mb-2">
+                <div class="col-12 col-md-8">
+                  <input type="text" id="txtVgUpdSearch" class="form-control form-control-sm" placeholder="🔍 Tìm cơ sở theo tên, mã hộ, số GCN (không cần dấu)..." oninput="renderVgSimpleUpdate()">
+                </div>
+                <div class="col-12 col-md-4">
+                  <select id="selVgUpdKv" class="form-select form-select-sm" onchange="renderVgSimpleUpdate()">
+                    <option value="ALL">Tất cả Trạm KV</option>
+                    <option value="KV1">KV1</option><option value="KV2">KV2</option><option value="KV3">KV3</option>
+                    <option value="KV4">KV4</option><option value="KV5">KV5</option><option value="KV6">KV6</option>
+                    <option value="KV7">KV7</option><option value="KV8">KV8</option><option value="KV9">KV9</option>
+                  </select>
+                </div>
+              </div>
+              <div class="small fw-bold text-secondary mb-1" id="lblVgUpdCount"></div>
+              <div class="table-responsive border rounded-3 bg-white" style="max-height: 520px; overflow: auto;">
+                <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 12.5px;">
+                  <thead class="table-success text-center sticky-top">
+                    <tr>
+                      <th style="min-width:210px;">Cơ sở</th>
+                      <th style="min-width:110px;">Tổng đàn hiện tại</th>
+                      <th style="min-width:110px;">Tổng đàn cùng kỳ</th>
+                      <th style="min-width:190px;">Số GCN / Mã số phụ</th>
+                      <th style="min-width:125px;">Ngày cấp</th>
+                      <th style="min-width:125px;">Ngày hết hạn</th>
+                      <th style="min-width:200px;">File giấy chứng nhận</th>
+                      <th style="min-width:80px;">Lưu</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblVgUpdBody"></tbody>
+                </table>
+              </div>
+            </div>
+
             <div id="boxVietgahpSyncOpt" class="d-none mb-2 p-2 rounded bg-success-subtle border border-success-subtle d-flex justify-content-between align-items-center flex-wrap gap-2">
               <div class="form-check m-0">
                 <input class="form-check-input" type="checkbox" id="chkSyncBothVietgahp" checked>
@@ -942,9 +978,9 @@
 
 <script>window.ACTIVE_PM_APP = "TONG_DAN";</script>
 <script src="./js/config.js?v=20261216k"></script>
-<script src="./js/sheets-fast-engine.js?v=20261218d"></script>
+<script src="./js/sheets-fast-engine.js?v=20261218e"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261218h"></script>
+<script src="./js/shared-layout.js?v=20261218i"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -2257,6 +2293,11 @@
       if (fileKey === "VIETGAHP_ID") boxVg.classList.remove("d-none");
       else boxVg.classList.add("d-none");
     }
+    const boxVgSimple = document.getElementById("boxVgSimpleUpdate");
+    if (boxVgSimple) {
+      if (fileKey === "VIETGAHP_ID") { boxVgSimple.classList.remove("d-none"); renderVgSimpleUpdate(); }
+      else boxVgSimple.classList.add("d-none");
+    }
 
     const items = (SHEETS_CATALOG_CACHE && SHEETS_CATALOG_CACHE[fileKey]) ? SHEETS_CATALOG_CACHE[fileKey] : [];
     const extraCncSheets = fileKey === "CNC_3CS_ID" ? [
@@ -2433,6 +2474,95 @@
         alert("Lỗi khi lưu: " + err.message);
       })
       .saveEditableSheetGrid(payload);
+  }
+
+  function vgDateInputVal_(s) {
+    const m = String(s || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (!m) return "";
+    return m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
+  }
+
+  function renderVgSimpleUpdate() {
+    const tbody = document.getElementById("tblVgUpdBody");
+    if (!tbody) return;
+    const facs = (PORTAL_BUNDLE && PORTAL_BUNDLE.vietgahpSummary && PORTAL_BUNDLE.vietgahpSummary.facilities) || [];
+    const kw = removeDiacriticsLower_((document.getElementById("txtVgUpdSearch") || {}).value || "");
+    const kv = (document.getElementById("selVgUpdKv") || {}).value || "ALL";
+    const rows = facs.filter(function(f) {
+      if (kv !== "ALL" && String(f.station || "").toUpperCase() !== kv) return false;
+      if (!kw) return true;
+      return removeDiacriticsLower_([f.name, f.maHo, f.certNo, f.address, f.product].join(" ")).indexOf(kw) !== -1;
+    });
+    const lbl = document.getElementById("lblVgUpdCount");
+    if (lbl) lbl.innerText = "Hiển thị " + rows.length + " / " + facs.length + " cơ sở";
+    tbody.innerHTML = rows.map(function(f) {
+      const link = (f.cert && /^https?:\/\//i.test(f.cert.linkGCN || ""))
+        ? '<div class="small"><a target="_blank" rel="noopener" href="' + escVg_(f.cert.linkGCN) + '">📄 Đã có file giấy</a></div>' : '<div class="small text-muted">Chưa có file giấy</div>';
+      return '<tr data-vg-row="' + f.rowNum + '">' +
+        '<td><div class="fw-semibold">' + escVg_(f.name) + '</div>' +
+        '<div class="small text-muted">Mã hộ: ' + escVg_(f.maHo || "—") + ' · ' + escVg_(f.station || "") + ' · ' + escVg_(f.product || "") + '</div>' +
+        (f.cert && f.cert.maGCN ? '<div class="small text-success">' + escVg_(f.cert.maGCN) + '</div>' : '<div class="small text-danger">Chưa gắn giấy</div>') + '</td>' +
+        '<td><input type="number" class="form-control form-control-sm vg-upd-herd" value="' + (f.herd || 0) + '"></td>' +
+        '<td><input type="number" class="form-control form-control-sm vg-upd-herdprev" value="' + (f.herdPrev || 0) + '"></td>' +
+        '<td><input type="text" class="form-control form-control-sm vg-upd-certno" value="' + escVg_(f.certNo || "") + '" placeholder="VD: VietGAHP-CN-22-04-79-0014-001"></td>' +
+        '<td><input type="date" class="form-control form-control-sm vg-upd-issue" value="' + vgDateInputVal_(f.issueDateStr) + '"></td>' +
+        '<td><input type="date" class="form-control form-control-sm vg-upd-exp" value="' + vgDateInputVal_(f.expDateStr) + '"></td>' +
+        '<td>' + link + '<input type="file" class="form-control form-control-sm vg-upd-file" accept=".pdf,image/*"></td>' +
+        '<td class="text-center"><button type="button" class="btn btn-sm btn-success fw-bold" onclick="saveVgSimpleRow(this)">💾 Lưu</button></td>' +
+        '</tr>';
+    }).join("") || '<tr><td colspan="8" class="text-center text-muted py-3">Không có cơ sở phù hợp.</td></tr>';
+  }
+
+  function saveVgSimpleRow(btn) {
+    if (!PORTAL_USER) { alert("🔒 Vui lòng đăng nhập tài khoản cán bộ trước khi lưu!"); return; }
+    const tr = btn.closest("tr[data-vg-row]");
+    if (!tr) return;
+    const rowNum = parseInt(tr.getAttribute("data-vg-row"), 10);
+    const facs = (PORTAL_BUNDLE && PORTAL_BUNDLE.vietgahpSummary && PORTAL_BUNDLE.vietgahpSummary.facilities) || [];
+    const f = facs.filter(function(x) { return x.rowNum === rowNum; })[0] || {};
+    const payload = {
+      user: PORTAL_USER,
+      rowNum: rowNum,
+      maHo: f.maHo || "",
+      facilityName: f.name || "",
+      station: f.station || "",
+      product: f.product || "",
+      herd: Number(tr.querySelector(".vg-upd-herd").value || 0),
+      herdPrev: Number(tr.querySelector(".vg-upd-herdprev").value || 0),
+      certNo: tr.querySelector(".vg-upd-certno").value.trim(),
+      issueDate: tr.querySelector(".vg-upd-issue").value,
+      expDate: tr.querySelector(".vg-upd-exp").value,
+      fileName: "", fileMime: "", fileBase64: ""
+    };
+    const fileInp = tr.querySelector(".vg-upd-file");
+    const file = fileInp && fileInp.files && fileInp.files[0];
+    const send = function() {
+      btn.disabled = true; btn.innerText = "Đang lưu...";
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.innerText = "💾 Lưu";
+          alert(res && res.message ? res.message : "Đã lưu.");
+          if (res && res.success) loadPortalData();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false; btn.innerText = "💾 Lưu";
+          alert("Lỗi khi lưu: " + err.message + "\nNếu lỗi báo chưa có hàm saveVietGahpFacility, cần dán code Apps Script bổ sung và deploy bản mới.");
+        })
+        .saveVietGahpFacility(payload);
+    };
+    if (file) {
+      if (file.size > 15 * 1024 * 1024) { alert("File quá lớn (trên 15 MB), vui lòng nén hoặc quét lại nhẹ hơn."); return; }
+      const reader = new FileReader();
+      reader.onload = function() {
+        payload.fileName = file.name;
+        payload.fileMime = file.type || "application/pdf";
+        payload.fileBase64 = String(reader.result).split(",")[1] || "";
+        send();
+      };
+      reader.readAsDataURL(file);
+    } else {
+      send();
+    }
   }
 
   function collectMonthlyExportParams() {

@@ -768,6 +768,7 @@
           product: String(r[10] || "").trim(),
           certType: String(r[13] || "").trim(),
           herd,
+          herdPrev: toNumFast_(r[15]),
           note: String(r[16] || "").trim(),
           status: !expDate ? "Chưa có ngày hết hạn" : (isExpired ? "Đã hết hạn" : (daysLeft <= 30 ? "Sắp hết hạn (≤30 ngày)" : (daysLeft <= 90 ? "Sắp hết hạn (≤90 ngày)" : "Còn hiệu lực")))
         });

@@ -755,7 +755,7 @@
                 <select id="selUpdFileKey" class="form-select form-select-sm fw-bold border-primary" onchange="onUpdFileKeyChange()">
                   <option value="THONG_KE_3CS_ID" selected>1. Tổng đàn chăn nuôi 3 Cơ sở (12 sheet)</option>
                   <option value="CNC_3CS_ID">2. Chăn nuôi Công nghệ cao CNC (14 sheet)</option>
-                  <option value="VIETGAHP_ID">3. Chứng nhận VietGAHP / Hữu cơ (3 sheet)</option>
+                  <option value="VIETGAHP_ID">3. Chứng nhận VietGAHP / Hữu cơ (sheet gốc)</option>
                   <option value="QUY_MO_ID">4. Phân loại Quy mô trang trại (2 sheet)</option>
                   <option value="GIA_THANH_ID">5. Giá thị trường tuần &amp; Giá thành (6 sheet)</option>
                 </select>
@@ -997,7 +997,7 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218e"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261218l"></script>
+<script src="./js/shared-layout.js?v=20261218m"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -2322,7 +2322,9 @@
       { sheet: "DSNongHoCS1", label: "Danh sách nông hộ CNC — Cơ sở 1" },
       { sheet: "DSNongHoCS1CungKy", label: "Danh sách nông hộ CNC — Cơ sở 1 (cùng kỳ)" }
     ] : [];
-    const editableItems = fileKey === "CNC_3CS_ID"
+    const editableItems = fileKey === "VIETGAHP_ID"
+      ? [{ sheet: "DANH SÁCH VIETGAHP", label: "DANH SÁCH VIETGAHP (sheet gốc)" }]
+      : fileKey === "CNC_3CS_ID"
       ? items.filter(function(it) { return it.sheet !== "CNC GỘP"; }).concat(
         extraCncSheets.filter(function(extra) {
           return !items.some(function(it) { return it.sheet === extra.sheet; });

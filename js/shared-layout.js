@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.18.1";
+  const PM_SOFTWARE_VERSION = "2026.12.18.2";
   const PM_SOFTWARE_UPDATED = "18/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -403,6 +403,24 @@
       '  }' +
       '}';
     (document.head || document.documentElement).appendChild(styleEl);
+
+    // Danh mục công cụ bên trái đứng yên (sticky) khi cột phải cuộn lên/xuống
+    const stickyStyleEl = document.createElement("style");
+    stickyStyleEl.id = "sharedStickySidebarCss";
+    stickyStyleEl.textContent =
+      '@media (min-width: 992px) {' +
+      '  .portal-page-shell { align-items: flex-start; }' +
+      '  .portal-page-shell > aside.portal-left-sidebar {' +
+      '    position: sticky;' +
+      '    top: 12px;' +
+      '    align-self: flex-start;' +
+      '    max-height: calc(100vh - 24px);' +
+      '    overflow-y: auto;' +
+      '    overflow-x: hidden;' +
+      '    scrollbar-width: thin;' +
+      '  }' +
+      '}';
+    (document.head || document.documentElement).appendChild(stickyStyleEl);
 
     const earlyUser = getCurrentSessionUser_();
     const earlyHasUser = Boolean(earlyUser && earlyUser.username);

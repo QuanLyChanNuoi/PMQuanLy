@@ -12,6 +12,14 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
+    /* Bảng 168 địa bàn: xếp gọn vừa khung, không kéo ngang */
+    .ward168-wrap { overflow-x: hidden !important; }
+    .ward168-table { width: 100%; table-layout: fixed; font-size: 11.5px; }
+    .ward168-table th, .ward168-table td { padding: 3px 4px !important; vertical-align: middle; }
+    .ward168-table thead th { text-align: center; white-space: normal; line-height: 1.25; overflow-wrap: break-word; }
+    .ward168-table tbody td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ward168-table tbody td:nth-child(2) { white-space: normal; overflow-wrap: break-word; line-height: 1.25; }
+    .ward168-table .badge { font-size: 10px; padding: 2px 5px; white-space: nowrap; }
     .species-card-active {
       outline: 3px solid #f58220 !important;
       outline-offset: 1px;
@@ -266,28 +274,48 @@
 
             <div id="boxWard168Missing" class="alert alert-warning py-2 px-3 mb-3 d-none" style="font-size: 13px;"></div>
 
-            <div class="table-responsive" style="max-height: 520px; overflow-y: auto;">
-              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 12.8px;">
+            <div class="table-responsive ward168-wrap" style="max-height: 520px; overflow-y: auto;">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0 ward168-table">
+                <colgroup>
+                  <col style="width:3%">
+                  <col style="width:13%">
+                  <col style="width:4%">
+                  <col style="width:8%">
+                  <col style="width:4%">
+                  <col style="width:7.5%">
+                  <col style="width:4%">
+                  <col style="width:5.5%">
+                  <col style="width:4%">
+                  <col style="width:5%">
+                  <col style="width:4.5%">
+                  <col style="width:8%">
+                  <col style="width:5%">
+                  <col style="width:6%">
+                  <col style="width:4%">
+                  <col style="width:4.5%">
+                  <col style="width:4.5%">
+                  <col style="width:5.5%">
+                </colgroup>
                 <thead class="table-primary text-center sticky-top">
                   <tr>
-                    <th style="width:48px;">STT</th>
+                    <th>STT</th>
                     <th>Xã / Phường / Đặc khu</th>
-                    <th style="width:76px;">Trạm</th>
-                    <th style="width:105px;">Theo dõi BC</th>
-                    <th class="text-end text-nowrap">Hộ/CS Heo</th>
-                    <th class="text-end">Tổng đàn Heo</th>
-                    <th class="text-end text-nowrap">Hộ/CS Trâu, Bò</th>
-                    <th class="text-end">Trâu, Bò</th>
-                    <th class="text-end text-nowrap">Hộ/CS Dê, Cừu</th>
-                    <th class="text-end">Dê, Cừu</th>
-                    <th class="text-end text-nowrap">Hộ/CS Gia cầm</th>
-                    <th class="text-end">Gia cầm</th>
-                    <th class="text-end text-nowrap">Hộ Chó, Mèo</th>
-                    <th class="text-end">Chó, Mèo</th>
-                    <th class="text-end text-nowrap">Chủ nhà yến</th>
-                    <th class="text-end">Nhà yến</th>
-                    <th class="text-end text-nowrap">Hộ/CS ĐV khác</th>
-                    <th class="text-end">ĐV khác</th>
+                    <th>Trạm</th>
+                    <th>Theo dõi BC</th>
+                    <th>Hộ/CS<br>Heo</th>
+                    <th>Tổng đàn<br>Heo</th>
+                    <th>Hộ/CS<br>Trâu, Bò</th>
+                    <th>Tổng đàn<br>Trâu, Bò</th>
+                    <th>Hộ/CS<br>Dê, Cừu</th>
+                    <th>Tổng đàn<br>Dê, Cừu</th>
+                    <th>Hộ/CS<br>Gia cầm</th>
+                    <th>Tổng đàn<br>Gia cầm</th>
+                    <th>Hộ<br>Chó, Mèo</th>
+                    <th>Tổng đàn<br>Chó, Mèo</th>
+                    <th>Chủ<br>nhà yến</th>
+                    <th>Nhà<br>yến</th>
+                    <th>Hộ/CS<br>ĐV khác</th>
+                    <th>Tổng đàn<br>ĐV khác</th>
                   </tr>
                 </thead>
                 <tbody id="tblWard168Body">
@@ -876,7 +904,7 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261216k"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261217c"></script>
+<script src="./js/shared-layout.js?v=20261218a"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1629,8 +1657,8 @@
 
     tbody.innerHTML = filtered.map(function(w, idx) {
       const statusBadge = w.hasReport
-        ? '<span class="badge bg-success">✅ Đã có BC</span>'
-        : '<span class="badge bg-warning text-dark">⏳ Chưa có BC</span>';
+        ? '<span class="badge bg-success">✅ Đã BC</span>'
+        : '<span class="badge bg-warning text-dark">⏳ Chưa BC</span>';
       return '<tr>' +
         '<td class="text-center fw-semibold">' + (idx + 1) + '</td>' +
         '<td class="fw-bold text-dark">' + (w.wardName || "") + '</td>' +

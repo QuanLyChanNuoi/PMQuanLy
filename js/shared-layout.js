@@ -7,8 +7,8 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.16.11";
-  const PM_SOFTWARE_UPDATED = "16/12/2026";
+  const PM_SOFTWARE_VERSION = "2026.12.17.1";
+  const PM_SOFTWARE_UPDATED = "17/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
   const SHARED_ORG_CONFIG = {
@@ -1479,6 +1479,15 @@
   // Tự động kiểm tra bản mới nhất trên GitHub (commit mới nhất của nhánh main)
   function checkLatestSoftwareVersion_() {
     const statusEl = document.getElementById("pmVersionCheckStatus");
+    // Chỉ kiểm tra 1 lần trong mỗi phiên mở trình duyệt, tránh gọi GitHub
+    // ở mọi lần chuyển trang và tránh banner lặp lại liên tục.
+    try {
+      const cachedStatus = sessionStorage.getItem("PMQL_VERSION_CHECK_STATUS");
+      if (cachedStatus) {
+        if (statusEl) statusEl.textContent = cachedStatus;
+        return;
+      }
+    } catch (e) {}
     fetch("https://api.github.com/repos/QuanLyChanNuoi/PMQuanLy/commits/main", {
       headers: { "Accept": "application/vnd.github+json" }
     })
@@ -1492,9 +1501,9 @@
           : "";
         const seenSha = localStorage.getItem("PMQL_SEEN_COMMIT_SHA") || "";
 
-        if (statusEl) {
-          statusEl.textContent = "Bản mới nhất trên GitHub: " + shortSha + (dateText ? " (" + dateText + ")" : "");
-        }
+        const statusText = "Bản mới nhất trên GitHub: " + shortSha + (dateText ? " (" + dateText + ")" : "");
+        if (statusEl) statusEl.textContent = statusText;
+        try { sessionStorage.setItem("PMQL_VERSION_CHECK_STATUS", statusText); } catch (e) {}
 
         if (!seenSha) {
           localStorage.setItem("PMQL_SEEN_COMMIT_SHA", sha);
@@ -1529,6 +1538,9 @@
       window.location.replace(url.toString());
     });
     document.getElementById("pmBtnUpdateLater").addEventListener("click", function() {
+      // Nhớ là đã xem bản này, nếu không banner sẽ hiện lại ở mọi lần mở trang
+      // dù GitHub không có chỉnh sửa mới nào.
+      localStorage.setItem("PMQL_SEEN_COMMIT_SHA", sha);
       banner.remove();
     });
   }

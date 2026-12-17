@@ -588,6 +588,46 @@
                 <tbody id="tblVgAlertBody"></tbody>
               </table>
             </div>
+
+            <h6 class="fw-bold text-success mt-4 mb-2">📋 Danh sách đầy đủ cơ sở VietGAHP / Hữu cơ</h6>
+            <div class="row g-2 mb-2">
+              <div class="col-12 col-md-7">
+                <input type="text" id="txtVgSearch" class="form-control" placeholder="🔍 Tìm cơ sở theo tên, mã hộ, số GCN, địa chỉ, sản phẩm (không cần dấu)..." oninput="renderVgFullTable()">
+              </div>
+              <div class="col-12 col-md-3">
+                <select id="selVgStatus" class="form-select" onchange="renderVgFullTable()">
+                  <option value="ALL">Tất cả trạng thái GCN</option>
+                  <option value="VALID">Còn hiệu lực</option>
+                  <option value="SOON90">Sắp hết hạn (≤90 ngày)</option>
+                  <option value="SOON30">Sắp hết hạn (≤30 ngày)</option>
+                  <option value="EXPIRED">Đã hết hạn</option>
+                  <option value="NOHERD">Chưa có tổng đàn</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-2 d-flex align-items-center">
+                <span class="small fw-bold text-muted" id="lblVgFullCount"></span>
+              </div>
+            </div>
+            <div class="table-responsive" style="max-height: 560px; overflow-y: auto;">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 12.5px;">
+                <thead class="table-success text-center sticky-top">
+                  <tr>
+                    <th>STT</th>
+                    <th>Tên cơ sở / Mã hộ / Địa chỉ</th>
+                    <th>Trạm</th>
+                    <th>Sản phẩm</th>
+                    <th>Số GCN</th>
+                    <th>Ngày cấp</th>
+                    <th>Ngày hết hạn</th>
+                    <th>Tổng đàn</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="tblVgFullBody">
+                  <tr><td colspan="9" class="text-center text-muted py-3">Đang tải danh sách cơ sở VietGAHP...</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <!-- TAB 5: GIÁ THÀNH SẢN XUẤT & GIÁ BÁN THỊ TRƯỜNG HEO HƠI -->
@@ -902,9 +942,9 @@
 
 <script>window.ACTIVE_PM_APP = "TONG_DAN";</script>
 <script src="./js/config.js?v=20261216k"></script>
-<script src="./js/sheets-fast-engine.js?v=20261216k"></script>
+<script src="./js/sheets-fast-engine.js?v=20261218a"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261218d"></script>
+<script src="./js/shared-layout.js?v=20261218e"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1509,6 +1549,63 @@
     }
   }
 
+
+  function escVg_(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderVgFullTable() {
+    const tbody = document.getElementById("tblVgFullBody");
+    if (!tbody) return;
+    const all = window.__vgFacilities || [];
+    const kw = removeDiacriticsLower_(document.getElementById("txtVgSearch") ? document.getElementById("txtVgSearch").value : "");
+    const st = document.getElementById("selVgStatus") ? document.getElementById("selVgStatus").value : "ALL";
+    const rows = all.filter(function(f) {
+      if (st === "VALID" && !(f.daysLeft !== null && f.daysLeft > 90)) return false;
+      if (st === "SOON90" && !(f.daysLeft !== null && f.daysLeft >= 0 && f.daysLeft <= 90)) return false;
+      if (st === "SOON30" && !(f.daysLeft !== null && f.daysLeft >= 0 && f.daysLeft <= 30)) return false;
+      if (st === "EXPIRED" && !(f.daysLeft !== null && f.daysLeft < 0)) return false;
+      if (st === "NOHERD" && !(Number(f.herd || 0) <= 0)) return false;
+      if (kw) {
+        const hay = removeDiacriticsLower_([f.name, f.maHo, f.certNo, f.address, f.product, f.station].join(" "));
+        if (hay.indexOf(kw) === -1) return false;
+      }
+      return true;
+    }).slice().sort(function(a, b) {
+      const ta = a.expTs === null ? Infinity : a.expTs;
+      const tb = b.expTs === null ? Infinity : b.expTs;
+      return ta - tb;
+    });
+    const lbl = document.getElementById("lblVgFullCount");
+    if (lbl) lbl.innerText = rows.length + " / " + all.length + " cơ sở";
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">Không tìm thấy cơ sở phù hợp.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(function(f, idx) {
+      let badgeCls = "bg-success";
+      if (f.daysLeft === null) badgeCls = "bg-secondary";
+      else if (f.daysLeft < 0) badgeCls = "bg-danger";
+      else if (f.daysLeft <= 30) badgeCls = "bg-danger";
+      else if (f.daysLeft <= 90) badgeCls = "bg-warning text-dark";
+      const daysTxt = f.daysLeft === null ? "" :
+        (f.daysLeft < 0 ? '<div class="small text-danger fw-bold">Quá hạn ' + Math.abs(f.daysLeft) + ' ngày</div>'
+                        : '<div class="small fw-bold">Còn ' + f.daysLeft + ' ngày</div>');
+      return '<tr>' +
+        '<td class="text-center">' + (idx + 1) + '</td>' +
+        '<td><div class="fw-semibold">' + escVg_(f.name) + '</div>' +
+          '<div class="small text-muted">' + escVg_(f.maHo ? ("Mã hộ: " + f.maHo + " · ") : "") + escVg_(f.address) + '</div></td>' +
+        '<td class="text-center fw-bold text-primary">' + escVg_(f.station) + '</td>' +
+        '<td>' + escVg_(f.product) + '</td>' +
+        '<td class="text-center">' + escVg_(f.certNo || "—") + '</td>' +
+        '<td class="text-center">' + escVg_(f.issueDateStr || "—") + '</td>' +
+        '<td class="text-center">' + escVg_(f.expDateStr || "—") + daysTxt + '</td>' +
+        '<td class="text-end fw-bold">' + fmtNum(f.herd) + '</td>' +
+        '<td class="text-center"><span class="badge ' + badgeCls + '">' + escVg_(f.status) + '</span></td>' +
+        '</tr>';
+    }).join("");
+  }
+
   function renderWard168Table() {
     const tbody = document.getElementById("tblWard168Body");
     if (!tbody) return;
@@ -1952,6 +2049,8 @@
       document.getElementById("valVgAlert").innerText = v.validMissingHerd + " thiếu đàn / " + v.expiringSoonCount + " sắp hết hạn";
       document.getElementById("subVgAlert").innerText = "Đã hết hạn GCN: " + v.expiredCount + " cơ sở";
 
+      window.__vgFacilities = v.facilities || [];
+      renderVgFullTable();
       const tbVg = document.getElementById("tblVgAlertBody");
       if (tbVg) {
         if (!v.alertList || v.alertList.length === 0) {

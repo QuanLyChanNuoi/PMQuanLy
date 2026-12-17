@@ -692,6 +692,7 @@
       let validHeoHerd = 0, validGcHerd = 0, validMissingHerd = 0;
       let expiringSoonCount = 0, expiredCount = 0;
       const alertList = [];
+      const facilities = [];
 
       for (let i = 3; i < vgv.length; i++) {
         const r = vgv[i] || [];
@@ -703,10 +704,28 @@
         if (stFilter !== "ALL" && kvCode && stFilter !== kvCode) continue;
 
         const expDate = parseGvizDate_(r[9]);
+        const issueDate = parseGvizDate_(r[8]);
         const prod = String(r[10] || "").trim().toLowerCase();
         const herd = toNumFast_(r[14]);
         const isExpired = expDate ? (expDate < today) : false;
         const isSoon = expDate ? (!isExpired && expDate <= in30) : false;
+        const daysLeft = expDate ? Math.round((expDate - today) / 86400000) : null;
+        facilities.push({
+          rowNum: i + 1, name,
+          maHo: String(r[3] || "").trim(),
+          address: String(r[5] || "").trim(),
+          station: kvCode || kvRaw,
+          certNo: String(r[7] || "").trim(),
+          issueDateStr: (vgd[i] && vgd[i][8]) || fmtDateVn_(issueDate),
+          expDateStr: (vgd[i] && vgd[i][9]) || fmtDateVn_(expDate),
+          expTs: expDate ? expDate.getTime() : null,
+          daysLeft,
+          product: String(r[10] || "").trim(),
+          certType: String(r[13] || "").trim(),
+          herd,
+          note: String(r[16] || "").trim(),
+          status: !expDate ? "Chưa có ngày hết hạn" : (isExpired ? "Đã hết hạn" : (daysLeft <= 30 ? "Sắp hết hạn (≤30 ngày)" : (daysLeft <= 90 ? "Sắp hết hạn (≤90 ngày)" : "Còn hiệu lực")))
+        });
 
         if (isExpired) {
           expiredCount++;
@@ -716,19 +735,14 @@
           else if (prod.includes("gà") || prod.includes("vịt") || prod.includes("gia cầm")) { validGc++; validGcHerd += herd; }
           else if (prod.includes("bò")) { validBo++; }
 
-          if (herd <= 0) {
-            validMissingHerd++;
+          const issues = [];
+          if (herd <= 0) { validMissingHerd++; issues.push("Chưa có tổng đàn"); }
+          if (isSoon) { expiringSoonCount++; issues.push("Sắp hết hiệu lực (≤30 ngày)"); }
+          if (issues.length) {
             alertList.push({
               rowNum: i + 1, name, station: kvCode || kvRaw, product: String(r[10] || ""),
               expDateStr: (vgd[i] && vgd[i][9]) || fmtDateVn_(expDate),
-              issue: "Còn hạn GCN nhưng chưa có tổng đàn"
-            });
-          } else if (isSoon) {
-            expiringSoonCount++;
-            alertList.push({
-              rowNum: i + 1, name, station: kvCode || kvRaw, product: String(r[10] || ""),
-              expDateStr: (vgd[i] && vgd[i][9]) || fmtDateVn_(expDate),
-              issue: "Sắp hết hiệu lực (<= 30 ngày)"
+              issue: issues.join(" + ")
             });
           }
         }
@@ -738,7 +752,8 @@
         totalValid, validHeo, validGc, validBo,
         validHeoHerd, validGcHerd, totalValidHerd: validHeoHerd + validGcHerd,
         validMissingHerd, expiringSoonCount, expiredCount,
-        alertList: alertList.slice(0, 30)
+        alertList: alertList.slice(0, 30),
+        facilities: facilities
       };
     } catch (e4) {
       result.errors.push("Tệp VietGAHP: " + e4.message);

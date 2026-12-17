@@ -7,14 +7,14 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.17.2";
+  const PM_SOFTWARE_VERSION = "2026.12.17.3";
   const PM_SOFTWARE_UPDATED = "17/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
   const SHARED_ORG_CONFIG = {
     parentOrg: "CHI CỤC CHĂN NUÔI VÀ THÚ Y THÀNH PHỐ HỒ CHÍ MINH",
     mainOrg: "PHÒNG QUẢN LÝ CHĂN NUÔI",
-    logoUrl: "./assets/icon-quan-ly-chan-nuoi.svg?v=20261217b",
+    logoUrl: "./assets/logo-quan-ly-chan-nuoi-tron.svg?v=20261217c",
     govPortalUrl: "https://chicuccntyhcm.gov.vn",
     homeHref: "./index.html",
     address: "151 Lý Thường Kiệt, Phường Minh Phụng (Quận 11 cũ), Thành phố Hồ Chí Minh",
@@ -456,7 +456,7 @@
         '<div class="main-container py-0 gov-header-inner">' +
           '<div class="gov-brand-wrap">' +
             '<a href="' + SHARED_ORG_CONFIG.homeHref + '" class="gov-logo-circle text-decoration-none" title="Về Trang chủ Hệ thống">' +
-              '<img src="' + SHARED_ORG_CONFIG.logoUrl + '" alt="Icon Phần mềm Quản lý Chăn nuôi" style="border-radius:22%;" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'block\';">' +
+              '<img src="' + SHARED_ORG_CONFIG.logoUrl + '" alt="Logo Phần mềm Quản lý Chăn nuôi" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'block\';">' +
               '<svg style="display:none; width:28px; height:28px;" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
                 '<circle cx="32" cy="32" r="30" fill="#005baa"/>' +
                 '<path d="M18 36c6-12 22-12 28 0" stroke="#ffd700" stroke-width="4" fill="none" stroke-linecap="round"/>' +

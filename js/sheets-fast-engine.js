@@ -756,10 +756,10 @@
           })(),
           cert: (function() {
             const direct = String(r[7] || "").trim();
-            if (direct && certMap[direct]) return certMap[direct];
+            if (direct && (certMap[direct] || certMap[direct.slice(0, -4)])) return certMap[direct] || certMap[direct.slice(0, -4)];
             const lk = linkByMaHo[String(r[3] || "").trim()] || linkByName[normKey_(name)];
             if (!lk) return null;
-            return certMap[lk.certNo] || certByMaGCN[lk.maGCN] || null;
+            return certMap[lk.certNo] || certMap[lk.certNo.slice(0, -4)] || certByMaGCN[lk.maGCN] || null;
           })(),
           issueDateStr: (vgd[i] && vgd[i][8]) || fmtDateVn_(issueDate),
           expDateStr: (vgd[i] && vgd[i][9]) || fmtDateVn_(expDate),

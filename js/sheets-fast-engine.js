@@ -802,7 +802,7 @@
           const gv = data.vgGopSheet.values;
           const gd = data.vgGopSheet.displays || [];
           const label = function(r) { return String((gv[r] && gv[r][1]) || "").trim(); };
-          const num = function(r, c) { return toNumFast_(gv[r] && gv[r][c]); };
+          const num = function(r, c) { return Math.round(toNumFast_(gv[r] && gv[r][c])); };
           const disp = function(r, c) { return String((gd[r] && gd[r][c]) || "").trim(); };
           gop = { updatedNote: label(1), byStation: [], herdByStation: [], byGroup: [] };
           let block = 0;

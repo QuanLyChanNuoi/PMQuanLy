@@ -2,9 +2,6 @@ name: Release Windows app
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - "**"
 
 permissions:
   contents: read

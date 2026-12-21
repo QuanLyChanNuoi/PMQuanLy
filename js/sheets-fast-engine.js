@@ -752,9 +752,11 @@
           station: kvCode || kvRaw,
           certNo: (function() {
             const direct = String(r[7] || "").trim();
-            if (direct) return direct;
             const lk = linkByMaHo[String(r[3] || "").trim()] || linkByName[normKey_(name)];
-            return lk ? lk.certNo : "";
+            const linked = lk ? String(lk.certNo || "").trim() : "";
+            // Ưu tiên mã số phụ đầy đủ ở CO_SO_GCN nếu dài hơn số giấy gốc ở cột H
+            if (linked && linked.length > direct.length) return linked;
+            return direct || linked;
           })(),
           cert: (function() {
             const direct = String(r[7] || "").trim();

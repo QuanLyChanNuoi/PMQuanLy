@@ -1039,7 +1039,7 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261218s"></script>
+<script src="./js/shared-layout.js?v=20261222a"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1785,12 +1785,15 @@
       document.getElementById("txtWard168Search") ? document.getElementById("txtWard168Search").value : ""
     );
 
-    const scopedWards = allWards.filter(function(w) {
+    const isUnassigned_ = function(w) { return /chưa gắn xã/i.test(w.wardName || ""); };
+    const scopedAll = allWards.filter(function(w) {
       if (stFilter && stFilter !== "ALL") {
         if (String(w.stationCode || "").toUpperCase() !== stFilter.toUpperCase()) return false;
       }
       return true;
     });
+    const scopedWards = scopedAll.filter(function(w) { return !isUnassigned_(w); });
+    const unassignedWards = scopedAll.filter(isUnassigned_);
 
     const reportedCount = scopedWards.filter(function(w) { return w.hasReport; }).length;
     const emptyCount = scopedWards.length - reportedCount;
@@ -1841,7 +1844,7 @@
       return true;
     });
 
-    const sumStats = filtered.reduce(function(acc, w) {
+    const sumStats = filtered.concat(unassignedWards).reduce(function(acc, w) {
       acc.farms += Number(w.totalFarms || 0);
       acc.heo += Number(w.heoTotal || 0);
       acc.trauBo += Number(w.trauBoTotal || 0);

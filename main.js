@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, shell } = require("electron");
+const { app, BrowserWindow, dialog, shell, Menu } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const http = require("http");
 const fs = require("fs");
@@ -7,11 +7,104 @@ const path = require("path");
 let server;
 let mainWindow;
 
+const UPDATE_INTERVALS = {
+  startup: 0,
+  "4h": 4 * 60 * 60 * 1000,
+  daily: 24 * 60 * 60 * 1000,
+  weekly: 7 * 24 * 60 * 60 * 1000,
+  off: -1
+};
+let updateTimer = null;
+let checkForUpdatesFn = null;
+
+function updateSettingsPath() {
+  return path.join(app.getPath("userData"), "update-settings.json");
+}
+function loadUpdateInterval() {
+  try {
+    const data = JSON.parse(fs.readFileSync(updateSettingsPath(), "utf8"));
+    if (Object.prototype.hasOwnProperty.call(UPDATE_INTERVALS, data.interval)) return data.interval;
+  } catch (e) {}
+  return "4h";
+}
+function saveUpdateInterval(interval) {
+  try {
+    fs.mkdirSync(path.dirname(updateSettingsPath()), { recursive: true });
+    fs.writeFileSync(updateSettingsPath(), JSON.stringify({ interval }), "utf8");
+  } catch (e) { console.error("Không lưu được tùy chọn cập nhật:", e); }
+}
+function scheduleUpdateChecks(interval) {
+  if (updateTimer) { clearInterval(updateTimer); updateTimer = null; }
+  const ms = UPDATE_INTERVALS[interval];
+  if (ms > 0 && checkForUpdatesFn) {
+    updateTimer = setInterval(checkForUpdatesFn, ms);
+    updateTimer.unref();
+  }
+}
+function buildAppMenu() {
+  const current = loadUpdateInterval();
+  const choices = [
+    ["startup", "Chỉ khi mở phần mềm"],
+    ["4h", "Mỗi 4 giờ"],
+    ["daily", "Mỗi ngày"],
+    ["weekly", "Mỗi tuần"],
+    ["off", "Tắt kiểm tra tự động"]
+  ];
+  const template = [
+    {
+      label: "Cập nhật",
+      submenu: [
+        {
+          label: "Kiểm tra bản mới ngay",
+          click: () => { if (checkForUpdatesFn) checkForUpdatesFn(true); }
+        },
+        { type: "separator" },
+        { label: "Tần suất kiểm tra tự động", enabled: false },
+        ...choices.map(([value, label]) => ({
+          label,
+          type: "radio",
+          checked: current === value,
+          click: () => {
+            saveUpdateInterval(value);
+            scheduleUpdateChecks(value);
+            buildAppMenu();
+            if (value !== "off" && checkForUpdatesFn) checkForUpdatesFn();
+          }
+        }))
+      ]
+    }
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
 function startAutoUpdates() {
+  buildAppMenu();
   if (!app.isPackaged) return;
 
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
+
+  let notifiedVersion = null;
+  autoUpdater.on("update-available", async (info) => {
+    const version = (info && info.version) || "";
+    if (notifiedVersion === version) return;
+    notifiedVersion = version;
+    const options = {
+      type: "info",
+      title: "Có phiên bản mới",
+      message: version
+        ? `PM Quan Ly Chan Nuoi đã có phiên bản ${version}.`
+        : "PM Quan Ly Chan Nuoi đã có phiên bản mới.",
+      detail: "Bản mới đang được tải tự động ở nền. Tải xong phần mềm sẽ hỏi khởi động lại để cập nhật.",
+      buttons: ["Đã hiểu"]
+    };
+    try {
+      if (mainWindow && !mainWindow.isDestroyed()) await dialog.showMessageBox(mainWindow, options);
+      else await dialog.showMessageBox(options);
+    } catch (error) {
+      console.error("Không thể hiển thị thông báo phiên bản mới:", error);
+    }
+  });
 
   let updateDialogShownFor = null;
   autoUpdater.on("update-downloaded", async (info) => {
@@ -47,15 +140,32 @@ function startAutoUpdates() {
     console.error("Lỗi tự động cập nhật:", error);
   });
 
-  const checkForUpdates = () => {
-    autoUpdater.checkForUpdates().catch((error) => {
+  checkForUpdatesFn = (manual) => {
+    autoUpdater.checkForUpdates().then((result) => {
+      if (manual && (!result || !result.updateInfo || result.updateInfo.version === app.getVersion())) {
+        dialog.showMessageBox(mainWindow, {
+          type: "info",
+          title: "Kiểm tra cập nhật",
+          message: "Phần mềm đang ở phiên bản mới nhất.",
+          buttons: ["Đã hiểu"]
+        }).catch(() => {});
+      }
+    }).catch((error) => {
       console.error("Không thể kiểm tra cập nhật:", error);
+      if (manual) {
+        dialog.showMessageBox(mainWindow, {
+          type: "warning",
+          title: "Kiểm tra cập nhật",
+          message: "Chưa kiểm tra được bản mới. Vui lòng kiểm tra kết nối mạng rồi thử lại.",
+          buttons: ["Đã hiểu"]
+        }).catch(() => {});
+      }
     });
   };
 
-  checkForUpdates();
-  const updateCheckInterval = setInterval(checkForUpdates, 4 * 60 * 60 * 1000);
-  updateCheckInterval.unref();
+  const interval = loadUpdateInterval();
+  if (interval !== "off") checkForUpdatesFn();
+  scheduleUpdateChecks(interval);
 }
 
 function contentType(filePath) {

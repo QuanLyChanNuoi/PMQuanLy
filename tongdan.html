@@ -1086,7 +1086,7 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261224a"></script>
+<script src="./js/shared-layout.js?v=20261225a"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1686,7 +1686,7 @@
       // GIAI ĐOẠN 2: XÓA (%) — quét 1 trạm thì KHÔNG xóa trước, bước 3 thay riêng phần của trạm
       if (stationVal === "ALL") {
         startSmoothStepTimer_(stagePct, "clear", 92, function() { refreshBoard(false); });
-        const res2 = await callGasStepPromise_("step2ClearAllCsdlSheets", [PORTAL_USER, stationVal]);
+        const res2 = await callGasStepPromise_("step2ClearAllCsdlSheets", [PORTAL_USER, stationVal, pVal]);
         stopSmoothStepTimer_();
         if (!res2 || !res2.success) throw new Error((res2 && res2.message) || "Lỗi xóa dữ liệu cũ.");
         const totalCleared = Object.values(res2.clearedSummary || {}).reduce(function(a, b) { return a + Number(b || 0); }, 0);

@@ -161,11 +161,22 @@
                     <option value="11" selected>Thang_11</option><option value="12">Thang_12</option>
                   </select>
                 </div>
-                <div class="col-12 col-md-3">
+                <div class="col-6 col-md-2">
+                  <label class="form-label small fw-bold mb-1">Trạm quét:</label>
+                  <select id="aggStationSelect" class="form-select form-select-sm fw-bold">
+                    <option value="ALL" selected>Tất cả 9 trạm</option>
+                    <option value="KV1">Chỉ KV1</option><option value="KV2">Chỉ KV2</option>
+                    <option value="KV3">Chỉ KV3</option><option value="KV4">Chỉ KV4</option>
+                    <option value="KV5">Chỉ KV5</option><option value="KV6">Chỉ KV6</option>
+                    <option value="KV7">Chỉ KV7</option><option value="KV8">Chỉ KV8</option>
+                    <option value="KV9">Chỉ KV9</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-3">
                   <label class="form-label small fw-bold mb-1">Kỳ báo cáo (Tháng/Năm):</label>
                   <input type="text" id="aggPeriodInput" class="form-control form-control-sm fw-bold" value="11/2026" placeholder="VD: 11/2026 hoặc 12/2026">
                 </div>
-                <div class="col-12 col-md-5">
+                <div class="col-12 col-md-3">
                   <button type="button" id="btnRunStationAggregator" class="btn btn-sm btn-primary fw-bold w-100 py-2" onclick="runStationAggregatorFromTab0()" disabled>
                     🔒 Chỉ tài khoản Phòng QLCN / Admin được quét CSDL
                   </button>
@@ -175,6 +186,42 @@
                 🔒 <b>Yêu cầu phân quyền:</b> Vui lòng đăng nhập bằng tài khoản <b>Phòng Quản lý chăn nuôi (QLCN)</b> hoặc <b>Quản trị viên (Admin)</b> để mở khóa nút quét thư mục, sao lưu Excel và cập nhật CSDL.
               </div>
               <div id="boxAggregatorRunLog" class="d-none mt-2 p-2 rounded bg-white border small" style="max-height: 240px; overflow-y: auto;"></div>
+            </div>
+
+
+            <!-- BẢNG ĐIỀU KHIỂN QUẢN TRỊ & THỐNG KÊ (chỉ Admin, mở khi nhấn nhãn All-Quản trị viên) -->
+            <div id="adminDashboardPanel" class="d-none p-3 mb-3 rounded-3 border border-dark-subtle bg-white">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <div class="fw-bold text-dark">🛡️ BẢNG ĐIỀU KHIỂN QUẢN TRỊ &amp; THỐNG KÊ</div>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="document.getElementById('adminDashboardPanel').classList.add('d-none')">Đóng</button>
+              </div>
+              <div id="adminDashboardStats" class="small mb-3">Đang tải thống kê...</div>
+              <div class="fw-bold small text-primary mb-1">⏰ Quét tự động theo lịch (ngày 2 lần, trong khoảng ngày đã chọn)</div>
+              <div class="row g-2 align-items-end">
+                <div class="col-6 col-md-2"><label class="form-label small fw-bold mb-1">Từ ngày:</label>
+                  <input type="date" id="autoScanFromDate" class="form-control form-control-sm"></div>
+                <div class="col-6 col-md-2"><label class="form-label small fw-bold mb-1">Đến ngày:</label>
+                  <input type="date" id="autoScanToDate" class="form-control form-control-sm"></div>
+                <div class="col-4 col-md-2"><label class="form-label small fw-bold mb-1">Giờ quét 1:</label>
+                  <input type="time" id="autoScanTime1" class="form-control form-control-sm" value="07:00"></div>
+                <div class="col-4 col-md-2"><label class="form-label small fw-bold mb-1">Giờ quét 2:</label>
+                  <input type="time" id="autoScanTime2" class="form-control form-control-sm" value="15:00"></div>
+                <div class="col-4 col-md-2"><label class="form-label small fw-bold mb-1">Trạm quét:</label>
+                  <select id="autoScanStation" class="form-select form-select-sm fw-bold">
+                    <option value="ALL" selected>Tất cả 9 trạm</option>
+                    <option value="KV1">Chỉ KV1</option><option value="KV2">Chỉ KV2</option>
+                    <option value="KV3">Chỉ KV3</option><option value="KV4">Chỉ KV4</option>
+                    <option value="KV5">Chỉ KV5</option><option value="KV6">Chỉ KV6</option>
+                    <option value="KV7">Chỉ KV7</option><option value="KV8">Chỉ KV8</option>
+                    <option value="KV9">Chỉ KV9</option>
+                  </select></div>
+                <div class="col-6 col-md-1"><div class="form-check mb-1">
+                  <input type="checkbox" id="autoScanEnabled" class="form-check-input">
+                  <label class="form-check-label small fw-bold" for="autoScanEnabled">Bật</label></div></div>
+                <div class="col-6 col-md-1">
+                  <button type="button" class="btn btn-sm btn-dark fw-bold w-100" onclick="saveAutoScanConfigFromAdmin_()">Lưu lịch</button></div>
+              </div>
+              <div id="autoScanStatus" class="small text-muted mt-2">Chưa tải cấu hình lịch quét tự động.</div>
             </div>
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -1039,7 +1086,7 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261222a"></script>
+<script src="./js/shared-layout.js?v=20261224a"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1095,6 +1142,100 @@
       r.indexOf("phong quan ly chan nuoi") !== -1 ||
       r.indexOf("qlcn") !== -1
     );
+  }
+
+
+  function isAdminUser_(user) {
+    if (!user || typeof user !== "object") return false;
+    const u = String(user.username || "").trim().toLowerCase();
+    const st = String(user.stationCode || "").trim().toUpperCase();
+    const r = removeDiacriticsLower_(user.role || "");
+    return u === "admin" || st === "ALL" || r.indexOf("quan tri") !== -1;
+  }
+
+  function openAdminDashboard_() {
+    if (!isAdminUser_(PORTAL_USER)) return;
+    const panel = document.getElementById("adminDashboardPanel");
+    if (!panel) return;
+    panel.classList.remove("d-none");
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    renderAdminDashboardStats_();
+    loadAutoScanConfig_();
+  }
+
+  function renderAdminDashboardStats_() {
+    const box = document.getElementById("adminDashboardStats");
+    if (!box) return;
+    const rows = getWard168RowsFromBundle_(PORTAL_BUNDLE);
+    if (!rows.length) { box.innerHTML = "Chưa có dữ liệu Tab 0 để thống kê (đang tải hoặc chưa quét)."; return; }
+    const byStation = {};
+    let rep = 0, heo = 0, gc = 0;
+    rows.forEach(function(w) {
+      const st = w.stationCode || "?";
+      if (!byStation[st]) byStation[st] = { total: 0, reported: 0, missing: [] };
+      byStation[st].total++;
+      if (w.hasReport) { byStation[st].reported++; rep++; } else byStation[st].missing.push(w.wardName);
+      heo += w.heoTotal; gc += w.giaCamTotal;
+    });
+    const stationRows = Object.keys(byStation).sort().map(function(st) {
+      const v = byStation[st];
+      return "<tr><td class='fw-bold'>" + st + "</td><td>" + v.reported + "/" + v.total + "</td><td>" +
+        (v.missing.length ? "<span class='text-danger'>" + v.missing.join(", ") + "</span>" : "<span class='text-success'>Đủ</span>") + "</td></tr>";
+    }).join("");
+    box.innerHTML =
+      "<div class='mb-2'>Địa bàn đã báo cáo: <b>" + rep + "/" + rows.length + "</b> · Tổng heo: <b>" + fmtNum(heo) +
+      "</b> · Tổng gia cầm: <b>" + fmtNum(gc) + "</b> · <span id='adminLastScan'>Lần quét gần nhất: đang tải...</span></div>" +
+      "<div class='table-responsive'><table class='table table-sm table-bordered mb-0'><thead><tr><th>Trạm</th><th>Đã báo cáo</th><th>Địa bàn chưa có báo cáo</th></tr></thead><tbody>" +
+      stationRows + "</tbody></table></div>";
+  }
+
+  async function loadAutoScanConfig_() {
+    const status = document.getElementById("autoScanStatus");
+    try {
+      const res = await callGasStepPromise_("getAutoScanConfig", [PORTAL_USER]);
+      if (!res || !res.success) throw new Error((res && res.message) || "Không tải được cấu hình.");
+      const cfg = res.config || {};
+      const setVal = function(id, v) { const el = document.getElementById(id); if (el && v) el.value = v; };
+      setVal("autoScanFromDate", cfg.fromDate); setVal("autoScanToDate", cfg.toDate);
+      setVal("autoScanTime1", (cfg.times || [])[0]); setVal("autoScanTime2", (cfg.times || [])[1]);
+      setVal("autoScanStation", cfg.station || "ALL");
+      const en = document.getElementById("autoScanEnabled"); if (en) en.checked = Boolean(cfg.enabled);
+      const last = res.lastAutoRun;
+      if (status) status.innerHTML = cfg.enabled
+        ? "✅ Đang bật: quét " + (cfg.station === "ALL" ? "cả 9 trạm" : "chỉ " + cfg.station) + " lúc " + (cfg.times || []).join(" và ") +
+          " hằng ngày, từ " + cfg.fromDate + " đến " + cfg.toDate + " (" + (res.triggerCount || 0) + " lịch hẹn trên máy chủ)." +
+          (last ? " Lần tự quét gần nhất: " + last.at + " — " + last.message : "")
+        : "⏸️ Đang tắt quét tự động." + (last ? " Lần tự quét gần nhất: " + last.at + " — " + last.message : "");
+      const ls = document.getElementById("adminLastScan");
+      if (ls) ls.innerText = res.lastScan
+        ? "Lần quét gần nhất: " + res.lastScan.at + " (" + (res.lastScan.station === "ALL" ? "9 trạm" : res.lastScan.station) + ", kỳ " + res.lastScan.period + ")"
+        : "Lần quét gần nhất: chưa ghi nhận";
+    } catch (err) {
+      if (status) status.innerHTML = "<span class='text-danger'>Không tải được lịch quét tự động: " + err.message +
+        " (cần dán bản .gs mới và triển khai lại Apps Script).</span>";
+    }
+  }
+
+  async function saveAutoScanConfigFromAdmin_() {
+    if (!isAdminUser_(PORTAL_USER)) { alert("Chỉ Admin mới cấu hình được quét tự động."); return; }
+    const cfg = {
+      enabled: document.getElementById("autoScanEnabled").checked,
+      fromDate: document.getElementById("autoScanFromDate").value,
+      toDate: document.getElementById("autoScanToDate").value,
+      times: [document.getElementById("autoScanTime1").value, document.getElementById("autoScanTime2").value].filter(Boolean),
+      station: document.getElementById("autoScanStation").value
+    };
+    if (cfg.enabled && (!cfg.fromDate || !cfg.toDate)) { alert("Chọn đủ Từ ngày và Đến ngày."); return; }
+    const status = document.getElementById("autoScanStatus");
+    if (status) status.innerText = "Đang lưu lịch quét tự động...";
+    try {
+      const res = await callGasStepPromise_("saveAutoScanConfig", [cfg, PORTAL_USER]);
+      if (!res || !res.success) throw new Error((res && res.message) || "Lưu lịch thất bại.");
+      alert("✅ Đã lưu lịch quét tự động" + (res.config.enabled ? " (" + res.triggerCount + " lịch hẹn/ngày)" : " (đang tắt)") + ".");
+      loadAutoScanConfig_();
+    } catch (err) {
+      if (status) status.innerHTML = "<span class='text-danger'>Lỗi lưu lịch: " + err.message + "</span>";
+    }
   }
 
   function updateStationAggregatorPermissionUI_(user) {
@@ -1178,6 +1319,14 @@
 
     const badgeArea = document.getElementById("userBadgeArea");
     const badgeSt = document.getElementById("badgeStation");
+    [badgeSt, document.getElementById("sidebarBadgeStation")].forEach(function(el) {
+      if (!el) return;
+      if (isAdminUser_(user)) {
+        el.style.cursor = "pointer";
+        el.title = "Nhấn để mở BẢNG ĐIỀU KHIỂN QUẢN TRỊ & THỐNG KÊ";
+        el.onclick = function() { openAdminDashboard_(); };
+      } else { el.style.cursor = ""; el.title = ""; el.onclick = null; }
+    });
     if (badgeArea) badgeArea.classList.remove("d-none");
     if (badgeSt) badgeSt.innerText = "🏢 " + user.stationCode + " - " + user.fullName;
 
@@ -1217,6 +1366,8 @@
 
   function logoutPortal() {
     PORTAL_USER = null;
+    const dash = document.getElementById("adminDashboardPanel");
+    if (dash) dash.classList.add("d-none");
     updateStationAggregatorPermissionUI_(null);
 
     try {
@@ -1491,11 +1642,14 @@
       ? document.getElementById("aggPeriodInput").value.trim()
       : (String(mVal).padStart(2, "0") + "/" + yVal);
 
+    const stationVal = document.getElementById("aggStationSelect") ? document.getElementById("aggStationSelect").value : "ALL";
+    const stationLabel = stationVal === "ALL" ? "cả 9 trạm" : "chỉ trạm " + stationVal;
     const confirmed = confirm(
-      "Xác nhận quy trình cập nhật CSDL kỳ " + pVal + ":\n" +
+      "Xác nhận quy trình cập nhật CSDL kỳ " + pVal + " (" + stationLabel + "):\n" +
       "1. Sao lưu file Excel (.xlsx) vào thư mục Nam_" + yVal + "/Thang_" + mVal + ";\n" +
-      "2. Xóa toàn bộ dữ liệu cũ trên 7 sheet CSDL;\n" +
-      "3. Quét lại toàn bộ báo cáo trạm và cập nhật dữ liệu mới.\n\n" +
+      (stationVal === "ALL"
+        ? "2. Xóa toàn bộ dữ liệu cũ trên 7 sheet CSDL;\n3. Quét lại toàn bộ báo cáo 9 trạm và cập nhật dữ liệu mới.\n\n"
+        : "2. Giữ nguyên dữ liệu của 8 trạm còn lại;\n3. Quét riêng báo cáo " + stationVal + " và thay đúng phần dữ liệu của trạm này.\n\n") +
       "Bạn có muốn tiếp tục?"
     );
     if (!confirmed) return;
@@ -1529,19 +1683,23 @@
       stageNote.backup = '<a href="' + res1.backupFile.fileUrl + '" target="_blank" rel="noopener">' + res1.backupFile.fileName + '</a>';
       refreshBoard(false);
 
-      // GIAI ĐOẠN 2: XÓA (%)
-      startSmoothStepTimer_(stagePct, "clear", 92, function() { refreshBoard(false); });
-      const res2 = await callGasStepPromise_("step2ClearAllCsdlSheets", [PORTAL_USER]);
-      stopSmoothStepTimer_();
-      if (!res2 || !res2.success) throw new Error((res2 && res2.message) || "Lỗi xóa dữ liệu cũ.");
-      const totalCleared = Object.values(res2.clearedSummary || {}).reduce(function(a, b) { return a + Number(b || 0); }, 0);
+      // GIAI ĐOẠN 2: XÓA (%) — quét 1 trạm thì KHÔNG xóa trước, bước 3 thay riêng phần của trạm
+      if (stationVal === "ALL") {
+        startSmoothStepTimer_(stagePct, "clear", 92, function() { refreshBoard(false); });
+        const res2 = await callGasStepPromise_("step2ClearAllCsdlSheets", [PORTAL_USER, stationVal]);
+        stopSmoothStepTimer_();
+        if (!res2 || !res2.success) throw new Error((res2 && res2.message) || "Lỗi xóa dữ liệu cũ.");
+        const totalCleared = Object.values(res2.clearedSummary || {}).reduce(function(a, b) { return a + Number(b || 0); }, 0);
+        stageNote.clear = "Đã xóa " + fmtNum(totalCleared) + " dòng cũ";
+      } else {
+        stageNote.clear = "Giữ dữ liệu 8 trạm còn lại, chỉ thay phần " + stationVal;
+      }
       stagePct.clear = 100;
-      stageNote.clear = "Đã xóa " + fmtNum(totalCleared) + " dòng cũ";
       refreshBoard(false);
 
       // GIAI ĐOẠN 3: CẬP NHẬT (%)
       startSmoothStepTimer_(stagePct, "update", 90, function() { refreshBoard(false); });
-      const res3 = await callGasStepPromise_("step3ScanAndPopulateCsdl", [yVal, mVal, pVal, PORTAL_USER]);
+      const res3 = await callGasStepPromise_("step3ScanAndPopulateCsdl", [yVal, mVal, pVal, PORTAL_USER, stationVal]);
       stopSmoothStepTimer_();
       if (!res3 || !res3.success) throw new Error((res3 && res3.message) || "Lỗi quét và cập nhật dữ liệu mới.");
 

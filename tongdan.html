@@ -1086,7 +1086,7 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261225a"></script>
+<script src="./js/shared-layout.js?v=20261225b"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1462,6 +1462,11 @@
   }
 
   function onChangeWard168HistoryPeriod() {
+    const sel = document.getElementById("selWard168HistoryPeriod");
+    if (sel && !sel.value && sel.options.length > 1) {
+      // "Kỳ mới nhất" = kỳ đầu danh sách; gửi kỳ cụ thể để không tụt về 0.
+      sel.value = sel.options[1].value;
+    }
     loadPortalData();
   }
 

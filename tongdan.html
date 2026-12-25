@@ -319,6 +319,7 @@
               </div>
             </div>
 
+            <div id="boxWard168SpeciesDetail" class="d-none mb-3"></div>
             <div id="boxWard168Missing" class="alert alert-warning py-2 px-3 mb-3 d-none" style="font-size: 13px;"></div>
 
             <div class="table-responsive ward168-wrap" style="max-height: 520px; overflow-y: auto;">
@@ -1086,7 +1087,7 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261225b"></script>
+<script src="./js/shared-layout.js?v=20261225c"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -2187,10 +2188,78 @@
     }
   }
 
+  let WARD168_SPECIES_ACTIVE_ = "";
+  function showWard168SpeciesDetail_(key) {
+    const box = document.getElementById("boxWard168SpeciesDetail");
+    if (!box) return;
+    document.querySelectorAll("[data-ward168-species]").forEach(function(c) {
+      c.style.outline = c.dataset.ward168Species === key ? "3px solid #fd7e14" : "";
+    });
+    if (WARD168_SPECIES_ACTIVE_ === key) {
+      WARD168_SPECIES_ACTIVE_ = ""; box.className = "d-none mb-3"; box.innerHTML = "";
+      document.querySelectorAll("[data-ward168-species]").forEach(function(c){ c.style.outline = ""; });
+      return;
+    }
+    WARD168_SPECIES_ACTIVE_ = key;
+    const meta = {
+      heo: ["🐖 Tổng đàn Heo", "heoTotal", "heoFarms"], trauBo: ["🐂 Tổng đàn Trâu, Bò", "trauBoTotal", "trauBoFarms"],
+      deCuu: ["🐐 Đàn Dê, Cừu", "deCuuTotal", "deCuuFarms"], giaCam: ["🐓 Tổng đàn Gia cầm", "giaCamTotal", "giaCamFarms"],
+      choMeo: ["🐕 Đàn Chó, Mèo", "choMeoTotal", "choMeoFarms"], chimYen: ["🕊️ Nhà yến", "chimYenHouses", "chimYenFarms"],
+      dvKhac: ["🦌 Động vật khác", "dvKhacTotal", "dvKhacFarms"]
+    }[key];
+    if (!meta) return;
+    const rows = getWard168RowsFromBundle_(PORTAL_BUNDLE)
+      .filter(function(w){ return !/chưa gắn xã/i.test(w.wardName || ""); });
+    const byStation = {};
+    rows.forEach(function(w) {
+      const st = String(w.stationCode || "—").toUpperCase();
+      if (!byStation[st]) byStation[st] = { total: 0, farms: 0, wards: 0, reported: 0 };
+      byStation[st].total += Number(w[meta[1]] || 0);
+      byStation[st].farms += Number(w[meta[2]] || 0);
+      byStation[st].wards++;
+      if (Number(w[meta[1]] || 0) > 0) byStation[st].reported++;
+    });
+    const stations = Object.keys(byStation).sort();
+    const grand = stations.reduce(function(a, st){ return a + byStation[st].total; }, 0);
+    const top = rows.filter(function(w){ return Number(w[meta[1]] || 0) > 0; })
+      .sort(function(a, b){ return Number(b[meta[1]]) - Number(a[meta[1]]); }).slice(0, 10);
+    box.className = "border border-warning rounded-3 p-3 mb-3 bg-warning-subtle";
+    box.innerHTML =
+      '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">' +
+      '<h6 class="fw-bold m-0">' + meta[0] + ' — chi tiết theo 9 Trạm Khu vực (tổng ' + fmtNum(grand) + ')</h6>' +
+      '<button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="showWard168SpeciesDetail_(\'' + key + '\')">Đóng</button></div>' +
+      '<div class="table-responsive"><table class="table table-sm table-bordered bg-white align-middle mb-2" style="font-size:13px">' +
+      '<thead class="table-light text-center"><tr><th>Trạm</th><th>Địa bàn có đàn</th><th>Hộ/CS</th><th>Tổng đàn</th><th>Tỷ trọng</th></tr></thead><tbody>' +
+      stations.map(function(st) {
+        const d = byStation[st];
+        return '<tr><td class="text-center fw-bold">' + st + '</td><td class="text-center">' + d.reported + '/' + d.wards +
+          '</td><td class="text-end">' + fmtNum(d.farms) + '</td><td class="text-end fw-bold">' + fmtNum(d.total) +
+          '</td><td class="text-end">' + (grand > 0 ? (d.total * 100 / grand).toFixed(1).replace(".", ",") + "%" : "—") + '</td></tr>';
+      }).join("") + '</tbody></table></div>' +
+      '<div class="small"><b>10 địa bàn lớn nhất:</b> ' +
+      (top.length ? top.map(function(w){ return w.wardName + " (" + w.stationCode + "): " + fmtNum(w[meta[1]]); }).join(" · ") : "chưa có dữ liệu") +
+      '</div>';
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
   function bindSpeciesCardClicks_() {
     const map = { valHeoTotal: "heo", valTrauBoTotal: "trauBo", valGiaCamTotal: "giaCam",
                   valDeCuuTotal: "deCuu", valChoMeoTotal: "choMeo", valChimYenTotal: "chimYen",
                   valDvKhacSummary: "dvKhac" };
+    const map168 = { kpiW168Heo: "heo", kpiW168TrauBo: "trauBo", kpiW168DeCuu: "deCuu",
+                     kpiW168GiaCam: "giaCam", kpiW168ChoMeo: "choMeo", kpiW168ChimYen: "chimYen",
+                     kpiW168DvKhac: "dvKhac" };
+    Object.keys(map168).forEach(function(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const card = el.closest("div.rounded-3") || el;
+      if (card.dataset.ward168Bound) return;
+      card.dataset.ward168Bound = "1";
+      card.dataset.ward168Species = map168[id];
+      card.style.cursor = "pointer";
+      card.title = "Nhấn để xem chi tiết loại này theo 9 Trạm Khu vực";
+      card.addEventListener("click", function() { showWard168SpeciesDetail_(map168[id]); });
+    });
     Object.keys(map).forEach(function(id) {
       const el = document.getElementById(id);
       if (!el) return;

@@ -556,7 +556,7 @@
     const quarterVal = qEl ? qEl.value : "ALL";
 
     if (!window.google || !window.google.script || !window.google.script.run) return;
-    setHubLoading(true, "Đang đồng bộ Dashboard 9 Trạm Khu vực...");
+    setHubLoading(true, "Đang cập nhật số liệu 9 trạm khu vực…");
     google.script.run
       .withSuccessHandler(function(res) {
         setHubLoading(false);

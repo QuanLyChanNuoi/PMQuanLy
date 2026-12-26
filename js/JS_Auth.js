@@ -517,6 +517,12 @@ function backToPortalChoice() {
   document.getElementById("dualPortalCardsRow")?.classList.remove("d-none");
   document.getElementById("authScreen")?.classList.remove("d-none");
   if (typeof switchAuthPortal === "function") switchAuthPortal("none");
+  const bar = document.getElementById("portalChoiceStatusBar");
+  if (bar) {
+    const who = CURRENT_USER ? (CURRENT_USER.facilityName || CURRENT_USER.fullName || CURRENT_USER.username || "") : "";
+    bar.className = "alert alert-success py-2 px-3 mb-3 small fw-bold";
+    bar.textContent = "✅ Đang đăng nhập" + (who ? ": " + who : "") + " — chọn hình thức kê khai bên dưới. Phiên đăng nhập vẫn giữ, muốn kết thúc bấm Đăng xuất ở trên.";
+  }
   if (typeof loadDashboardStats === "function") loadDashboardStats();
   document.getElementById("dualPortalCardsRow")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -532,6 +538,13 @@ function logout() {
   document.getElementById("authScreen")?.classList.remove("d-none");
   document.getElementById("globalAdminMenu")?.classList.add("d-none");
   document.getElementById("adminChiCucToolsPanel")?.classList.add("d-none");
+  document.getElementById("dualPortalCardsRow")?.classList.remove("d-none");
+  if (typeof switchAuthPortal === "function") switchAuthPortal("none");
+  const bar = document.getElementById("portalChoiceStatusBar");
+  if (bar) {
+    bar.className = "alert alert-secondary py-2 px-3 mb-3 small fw-bold";
+    bar.textContent = "Đã đăng xuất. Vui lòng đăng nhập để kê khai.";
+  }
 
   loadDashboardStats();
 }

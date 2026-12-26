@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.31";
+  const PM_SOFTWARE_VERSION = "2026.12.27.32";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -1898,11 +1898,9 @@
           badgeEmail.classList.toggle("d-none", !em);
         }
 
-        if (!isFac) {
-          if (authBox) authBox.classList.add("d-none");
-          if (loggedBox) loggedBox.classList.remove("d-none");
-          if (sideBadge) sideBadge.innerText = "🏢 " + label;
-        }
+        if (authBox) authBox.classList.add("d-none");
+        if (loggedBox) loggedBox.classList.remove("d-none");
+        if (sideBadge) sideBadge.innerText = "🏢 " + label;
       } else {
         if (badgeArea) badgeArea.classList.add("d-none");
         if (btnHeaderLogin) btnHeaderLogin.classList.remove("d-none");

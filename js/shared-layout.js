@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.13";
+  const PM_SOFTWARE_VERSION = "2026.12.27.14";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -671,7 +671,7 @@
                   '<div class="fw-bold mb-2" style="color:#146c43;">🏡 Cơ sở chăn nuôi (Hộ / Trang trại / Doanh nghiệp)</div>' +
                   '<p class="small text-dark mb-3">Tự kê khai phiếu điều tra chăn nuôi hàng quý (Heo, Gia cầm, Trâu Bò Dê Cừu) và theo dõi trạng thái xác nhận của Trạm Khu vực.</p>' +
                   '<div class="mt-auto">' +
-                    '<button type="button" class="btn btn-outline-danger bg-white fw-bold w-100 mb-2" onclick="sharedGmailLogin_()">Đăng nhập bằng Gmail</button>' +
+                    '<button type="button" class="btn btn-outline-danger bg-white fw-bold w-100 mb-2" onclick="sharedGmailLogin_()"><span class="shared-gmail-login-label">Đăng nhập bằng Gmail</span></button>' +
                     '<div class="d-flex gap-2 flex-wrap">' +
                       '<button type="button" class="btn btn-success fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">🔑 Đăng nhập Cơ sở</button>' +
                       '<button type="button" class="btn btn-outline-success bg-white fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'register\')">📝 Đăng ký Cơ sở mới</button>' +
@@ -696,6 +696,7 @@
       '</div>';
 
     document.body.insertAdjacentHTML("beforeend", overlayHtml);
+    if (window.refreshSharedGmailLabels_) window.refreshSharedGmailLabels_();
   }
 
   function populateDiaBanSelect_(list) {
@@ -754,7 +755,7 @@
 
               '<form id="sharedPopupLoginForm" onsubmit="sharedSubmitAuthPopupLogin(event)">' +
                 '<div id="popGmailLoginBox" class="mb-3">' +
-                  '<button type="button" class="btn btn-outline-danger w-100 fw-bold py-2 shadow-sm" onclick="sharedGmailLogin_()">Đăng nhập bằng Gmail</button>' +
+                  '<button type="button" class="btn btn-outline-danger w-100 fw-bold py-2 shadow-sm" onclick="sharedGmailLogin_()"><span class="shared-gmail-login-label">Đăng nhập bằng Gmail</span></button>' +
                   '<div class="small text-muted text-center mt-1">Quên mật khẩu Gmail vui lòng khôi phục qua Google; đổi Gmail liên hệ trạm khu vực.</div>' +
                   '<div class="d-flex align-items-center gap-2 my-3"><hr class="flex-fill m-0" /><span class="small text-muted fw-bold">Tài khoản do Chi cục cấp</span><hr class="flex-fill m-0" /></div>' +
                 '</div>' +
@@ -1058,9 +1059,25 @@
     }
   };
 
+  window.refreshSharedGmailLabels_ = function() {
+    let email = "";
+    try { email = String(localStorage.getItem("CCCNTY_SAVED_DEVICE_GMAIL") || "").trim().toLowerCase(); } catch (e) {}
+    if (!email && typeof DETECTED_BROWSER_GMAIL !== "undefined") email = String(DETECTED_BROWSER_GMAIL || "").trim().toLowerCase();
+    document.querySelectorAll(".shared-gmail-login-label").forEach(function(el) {
+      el.textContent = email ? ("Đăng nhập bằng " + email) : "Đăng nhập bằng Gmail";
+    });
+    return email;
+  };
+
   window.sharedGmailLogin_ = function() {
+    const email = window.refreshSharedGmailLabels_();
+    window.__GMAIL_LOGIN_USER_CLICKED = true;
+    if (email && typeof showGmailConfirm_ === "function") {
+      showGmailConfirm_(email, typeof DETECTED_BROWSER_NAME !== "undefined" ? DETECTED_BROWSER_NAME : "");
+      return;
+    }
     if (typeof handleSingleGmailLogin === "function") { handleSingleGmailLogin(); return; }
-    window.location.href = "dieutra.html";
+    window.location.href = "dieutra.html?gmailLogin=1";
   };
 
 
@@ -1155,6 +1172,7 @@
     });
 
     window.switchSharedAuthTab(initialMode || "login");
+    if (window.refreshSharedGmailLabels_) window.refreshSharedGmailLabels_();
 
     const modalEl = document.getElementById("sharedAuthActionModal");
     if (!modalEl) return;

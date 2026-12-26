@@ -767,6 +767,9 @@ function setDetectedGmailUI(email, displayName) {
   if (inputQuick && !inputQuick.value) {
     inputQuick.value = DETECTED_BROWSER_GMAIL;
   }
+  document.querySelectorAll(".shared-gmail-login-label").forEach(function(el) {
+    el.textContent = DETECTED_BROWSER_GMAIL ? ("Đăng nhập bằng " + DETECTED_BROWSER_GMAIL) : "Đăng nhập bằng Gmail";
+  });
 }
 
 function triggerAutoDetectedGmail() {

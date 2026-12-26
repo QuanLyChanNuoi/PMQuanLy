@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.15";
+  const PM_SOFTWARE_VERSION = "2026.12.27.16";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -670,19 +670,15 @@
                 '<div class="p-4 rounded-3 h-100 d-flex flex-column" style="background:#eaf6ee;border:1.5px solid #198754;">' +
                   '<div class="fw-bold mb-2" style="color:#146c43;">🏡 Cơ sở chăn nuôi (Hộ / Trang trại / Doanh nghiệp)</div>' +
                   '<p class="small text-dark mb-3">Tự kê khai phiếu điều tra chăn nuôi hàng quý (Heo, Gia cầm, Trâu Bò Dê Cừu) và theo dõi trạng thái xác nhận của Trạm Khu vực.</p>' +
-                  '<div class="mt-auto">' +
-                    '<button type="button" class="btn btn-outline-danger bg-white fw-bold w-100 mb-2" onclick="sharedGmailLogin_()"><span class="shared-gmail-login-label">Đăng nhập bằng Gmail</span></button>' +
-                    '<div class="d-flex gap-2 flex-wrap">' +
-                      '<button type="button" class="btn btn-success fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">🔑 Đăng nhập tài khoản cấp</button>' +
-                      '<button type="button" class="btn btn-outline-success bg-white fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'register\')">📝 Đăng ký Cơ sở mới</button>' +
-                    '</div>' +
-                    '<a href="javascript:void(0)" class="small fw-semibold text-decoration-none d-inline-block mt-2" onclick="openSharedAuthPopup(\'FACILITY\', \'forgot\')">Quên mật khẩu tài khoản cấp?</a>' +
+                  '<div class="d-flex gap-2 flex-wrap mt-auto">' +
+                    '<button type="button" class="btn btn-success fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">🔑 Đăng nhập Cơ sở</button>' +
+                    '<button type="button" class="btn btn-outline-success bg-white fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'register\')">📝 Đăng ký Cơ sở mới</button>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
               '<div class="col-md-6">' +
                 '<div class="p-4 rounded-3 h-100 d-flex flex-column" style="background:#e8f2fc;border:1.5px solid #0b6fbd;">' +
-                  '<div class="fw-bold mb-2" style="color:#0b5fa5;">🏢 Cán bộ Trạm Khu vực &amp; Phòng QLCN</div>' +
+                  '<div class="fw-bold mb-2" style="color:#0b5fa5;">🏢 Cán bộ 09 Trạm Khu vực &amp; Phòng QLCN</div>' +
                   '<p class="small text-dark mb-3">Phê duyệt phiếu điều tra cơ sở, nhập liệu kiểm tra, tổng hợp số liệu tổng đàn, quy mô, CNC, VietGAHP và xuất báo cáo tháng.</p>' +
                   '<div class="d-flex gap-2 flex-wrap mt-auto">' +
                     '<button type="button" class="btn btn-primary fw-bold px-3" onclick="openSharedAuthPopup(\'STAFF\', \'login\')">🔑 Đăng nhập Cán bộ</button>' +

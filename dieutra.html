@@ -1227,8 +1227,16 @@
     const backBtnBar = document.getElementById("dashBackToSurveyBar");
 
     function syncSidebarAuthUI() {
-      if (!badgeArea || !sideActions || !sideStatus) return;
-      const isLoggedIn = !badgeArea.classList.contains("d-none");
+      const badgeAreaNow = document.getElementById("userBadgeArea");
+      const sideActionsNow = document.getElementById("sidebarAuthActionsBox");
+      const sideStatusNow = document.getElementById("sidebarUserStatusBox");
+      const sideBadgeNow = document.getElementById("sidebarBadgeStation");
+      const badgeTextNow = document.getElementById("badgeStation");
+      if (!badgeAreaNow || !sideActionsNow || !sideStatusNow) return;
+      let hasSession = false;
+      try { hasSession = Boolean(localStorage.getItem("QLCN_GLOBAL_SESSION_V1") || sessionStorage.getItem("PMQL_CURRENT_USER")); } catch (e) {}
+      const isLoggedIn = hasSession || !badgeAreaNow.classList.contains("d-none");
+      const sideActions = sideActionsNow, sideStatus = sideStatusNow, sideBadge = sideBadgeNow, badgeText = badgeTextNow;
       if (isLoggedIn) {
         sideActions.classList.add("d-none");
         sideStatus.classList.remove("d-none");
@@ -1266,8 +1274,8 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227ad"></script>
-<script src="./js/JS_Auth.js?v=20261227l"></script>
+<script src="./js/shared-layout.js?v=20261227ae"></script>
+<script src="./js/JS_Auth.js?v=20261227m"></script>
 <script src="./js/JS_Signature.js"></script>
 <script src="./js/JS_Survey_Core.js"></script>
 <script src="./js/JS_Survey_Heo_CNC.js"></script>

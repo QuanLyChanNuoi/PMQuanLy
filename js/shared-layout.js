@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.32";
+  const PM_SOFTWARE_VERSION = "2026.12.27.33";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -1882,7 +1882,7 @@
       const btnHeaderLogin = document.getElementById("btnHeaderLogin");
       const sideBadge = document.getElementById("sidebarBadgeStation");
 
-      if (user && user.username) {
+      if (user && (user.username || user.fullName || user.stationCode || user.facilityName)) {
         const isFac = isFacilityAccount_(user);
         const label = isFac
           ? ("CS: " + (user.facilityName || user.fullName || user.username) + (user.xaPhuong ? " (" + user.xaPhuong + ")" : ""))
@@ -1958,6 +1958,8 @@
     } catch (e) {}
   }
 
+  window.syncSharedAuthUI = syncSharedAuthUI_;
+
   function bootstrapSharedLayout() {
     const curPage = getCurrentPageName_();
     renderSharedHeader_(curPage);
@@ -1967,6 +1969,9 @@
     ensureAuthActionModalDom_();
     ensureChangePasswordModalDom_();
     syncSharedAuthUI_();
+    // Cot trai luon theo trang thai dang nhap, ke ca dang nhap tu tab Dieu tra.
+    setInterval(syncSharedAuthUI_, 1000);
+    window.addEventListener("storage", syncSharedAuthUI_);
   }
 
   if (document.readyState === "loading") {

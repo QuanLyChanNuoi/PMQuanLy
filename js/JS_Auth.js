@@ -505,6 +505,7 @@ function onAuthSuccess(user, isRestoring) {
 
   if (typeof loadRecentList === "function") loadRecentList(1);
   if (!isRestoring) saveSessionCache();
+  if (typeof window.syncSharedAuthUI === "function") window.syncSharedAuthUI();
 }
 
 function backToPortalChoice() {
@@ -523,6 +524,7 @@ function backToPortalChoice() {
     bar.className = "alert alert-success py-2 px-3 mb-3 small fw-bold";
     bar.textContent = "✅ Đang đăng nhập" + (who ? ": " + who : "") + " — chọn hình thức kê khai bên dưới. Phiên đăng nhập vẫn giữ, muốn kết thúc bấm Đăng xuất ở trên.";
   }
+  if (typeof window.syncSharedAuthUI === "function") window.syncSharedAuthUI();
   if (typeof loadDashboardStats === "function") loadDashboardStats();
   document.getElementById("dualPortalCardsRow")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -546,6 +548,7 @@ function logout() {
     bar.textContent = "Đã đăng xuất. Vui lòng đăng nhập để kê khai.";
   }
 
+  if (typeof window.syncSharedAuthUI === "function") window.syncSharedAuthUI();
   loadDashboardStats();
 }
 

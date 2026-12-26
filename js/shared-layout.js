@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.19";
+  const PM_SOFTWARE_VERSION = "2026.12.27.20";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -653,6 +653,85 @@
       '</div>';
   }
 
+
+  // Khung nhắc ngày lễ & lịch nghỉ cán bộ, công chức + hiệu ứng theo mùa (bổ sung, không đổi thiết kế mặt tiền)
+  var PM_HOLIDAYS_ = [
+    ["Tết Dương lịch", "2026-01-01", "2026-01-04", "Nghỉ 01–04/01/2026, làm bù thứ Bảy 10/01/2026 (theo thông báo chính thức)"],
+    ["Tết Nguyên đán Bính Ngọ", "2026-02-14", "2026-02-22", "Nghỉ 14–22/02/2026 (27 tháng Chạp – mùng 6 tháng Giêng)"],
+    ["Giỗ Tổ Hùng Vương", "2026-04-25", "2026-04-27", "Nghỉ 25–27/04/2026 (10/3 âm lịch vào Chủ nhật 26/04, nghỉ bù thứ Hai)"],
+    ["Ngày Chiến thắng 30/4 & Quốc tế Lao động 1/5", "2026-04-30", "2026-05-03", "Nghỉ 30/04–03/05/2026"],
+    ["Quốc khánh 2/9", "2026-08-29", "2026-09-02", "Nghỉ 29/08–02/09/2026, hoán đổi làm thứ Bảy 22/08/2026"],
+    ["Lễ Giáng sinh (Noel)", "2026-12-25", "2026-12-25", "Dịp lễ hội, không phải ngày nghỉ lễ"],
+    ["Tết Dương lịch", "2027-01-01", "2027-01-01", "Nghỉ 01/01/2027 theo quy định; lịch nghỉ liền kề: chờ thông báo chính thức"],
+    ["Tết Nguyên đán Đinh Mùi", "2027-02-04", "2027-02-10", "Nghỉ 04–10/02/2027 (28 tháng Chạp – mùng 5 tháng Giêng), Thông báo 11483/TB-BNV"],
+    ["Giỗ Tổ Hùng Vương", "2027-04-16", "2027-04-16", "Nghỉ 16/04/2027 (10/3 âm lịch) theo quy định; lịch nghỉ liền kề: chờ thông báo chính thức"],
+    ["Ngày Chiến thắng 30/4 & Quốc tế Lao động 1/5", "2027-04-30", "2027-05-01", "Nghỉ 30/04 và 01/05/2027 theo quy định; lịch nghỉ bù: chờ thông báo chính thức"],
+    ["Quốc khánh 2/9", "2027-09-02", "2027-09-05", "Nghỉ 02–05/09/2027, Thông báo 11483/TB-BNV"],
+    ["Lễ Giáng sinh (Noel)", "2027-12-25", "2027-12-25", "Dịp lễ hội, không phải ngày nghỉ lễ"]
+  ];
+  var PM_TET_WINDOWS_ = [["2026-02-10","2026-02-21"],["2027-01-30","2027-02-10"]];
+
+  function pmSeason_() {
+    var now = new Date(); var y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+    var iso = y + "-" + String(m).padStart(2,"0") + "-" + String(d).padStart(2,"0");
+    if ((m === 12 && d >= 18 && d <= 31)) return { type: "noel", label: "tuyết Noel" };
+    for (var i = 0; i < PM_TET_WINDOWS_.length; i++) {
+      if (iso >= PM_TET_WINDOWS_[i][0] && iso <= PM_TET_WINDOWS_[i][1]) return { type: "tet", label: "hoa mai, hoa đào Tết" };
+    }
+    return null;
+  }
+  function pmEffectOff_() {
+    try { if (localStorage.getItem("PMQL_SEASON_EFFECT") === "off") return true; } catch (e) {}
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+    if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2)) return true;
+    return false;
+  }
+  function pmStartSeasonEffect_() {
+    var old = document.getElementById("pmSeasonEffectLayer"); if (old) old.remove();
+    var season = pmSeason_(); if (!season || pmEffectOff_()) return;
+    var layer = document.createElement("div"); layer.id = "pmSeasonEffectLayer"; layer.setAttribute("aria-hidden","true");
+    layer.style.cssText = "position:fixed;inset:0;z-index:1060;pointer-events:none;overflow:hidden;";
+    var glyphs = season.type === "noel" ? ["❄","❅","•"] : ["🌸","🌼","✿"];
+    var css = document.createElement("style");
+    css.textContent = "@keyframes pmSeasonFall{0%{transform:translateY(-5vh) rotate(0deg)}100%{transform:translateY(105vh) rotate(320deg)}}";
+    layer.appendChild(css);
+    for (var i = 0; i < 28; i++) {
+      var sp = document.createElement("span");
+      sp.textContent = glyphs[i % glyphs.length];
+      var size = 10 + Math.round(Math.random() * 14);
+      sp.style.cssText = "position:absolute;top:-5vh;left:" + (Math.random()*100).toFixed(1) + "%;font-size:" + size + "px;opacity:" + (0.45 + Math.random()*0.5).toFixed(2) + ";animation:pmSeasonFall " + (9 + Math.random()*9).toFixed(1) + "s linear " + (-Math.random()*12).toFixed(1) + "s infinite;";
+      layer.appendChild(sp);
+    }
+    document.body.appendChild(layer);
+  }
+  window.togglePmSeasonEffect_ = function() {
+    var off = false;
+    try { off = localStorage.getItem("PMQL_SEASON_EFFECT") === "off"; localStorage.setItem("PMQL_SEASON_EFFECT", off ? "on" : "off"); } catch (e) {}
+    pmStartSeasonEffect_();
+    var btn = document.getElementById("pmSeasonToggleBtn");
+    if (btn) btn.textContent = pmEffectOff_() ? "Bật hiệu ứng theo mùa" : "Tắt hiệu ứng theo mùa";
+  };
+  function pmHolidayFrameHtml_() {
+    var today = new Date(); today.setHours(0,0,0,0);
+    var upcoming = PM_HOLIDAYS_.filter(function(h){ return new Date(h[2] + "T23:59:59") >= today; }).slice(0, 3);
+    if (!upcoming.length) return "";
+    function fmt(iso){ var p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+    var items = upcoming.map(function(h){
+      var start = new Date(h[1] + "T00:00:00");
+      var days = Math.round((start - today) / 86400000);
+      var when = days <= 0 ? "đang diễn ra" : ("còn " + days + " ngày");
+      var range = h[1] === h[2] ? fmt(h[1]) : (fmt(h[1]) + " – " + fmt(h[2]));
+      return '<li style="margin-bottom:2px;"><strong>' + h[0] + '</strong> (' + range + ', ' + when + '): ' + h[3] + '.</li>';
+    }).join("");
+    var season = pmSeason_();
+    var toggle = season ? '<button type="button" id="pmSeasonToggleBtn" class="btn btn-sm btn-outline-secondary py-0" style="font-size:.75rem;" onclick="togglePmSeasonEffect_()">' + (pmEffectOff_() ? "Bật hiệu ứng theo mùa" : "Tắt hiệu ứng theo mùa") + '</button>' : "";
+    return '<div class="mt-3 p-3 rounded-3" style="background:#f4f8fc;border:1px solid #cfe3f5;">' +
+      '<div class="d-flex justify-content-between align-items-center gap-2 mb-1"><span class="fw-bold small" style="color:#0b5fa5;">🗓️ Ngày lễ sắp tới &amp; lịch nghỉ cán bộ, công chức</span>' + toggle + '</div>' +
+      '<ul class="small text-dark mb-1" style="padding-left:1.1rem;">' + items + '</ul>' +
+      '<div class="text-muted" style="font-size:.72rem;">Lịch nghỉ theo thông báo chính thức của cơ quan có thẩm quyền; dịp chưa có thông báo ghi “chờ thông báo”, không tự suy ngày nghỉ bù.</div>' +
+    '</div>';
+  }
+
   function renderGuestWelcomeBanner_(curPage) {
     if (curPage !== "index.html" && curPage !== "") return;
     if (document.getElementById("sharedGuestWelcomeBox")) return;
@@ -688,11 +767,13 @@
                 '</div>' +
               '</div>' +
             '</div>' +
+            pmHolidayFrameHtml_() +
           '</div>' +
         '</div>' +
       '</div>';
 
     document.body.insertAdjacentHTML("beforeend", overlayHtml);
+    pmStartSeasonEffect_();
     if (window.refreshSharedGmailLabels_) window.refreshSharedGmailLabels_();
   }
 

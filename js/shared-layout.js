@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.20";
+  const PM_SOFTWARE_VERSION = "2026.12.27.21";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -288,6 +288,10 @@
       '  display: none !important;' +
       '}' +
       '@media (min-width: 768px) { #sharedGuestWelcomeBox .row { flex-wrap: nowrap; } #sharedGuestWelcomeBox .col-md-6 { flex: 0 0 50%; max-width: 50%; } }' +
+      '#sharedGuestWelcomeBox .pm-reg-btn-green { color:#146c43 !important; background:#fff !important; }' +
+      '#sharedGuestWelcomeBox .pm-reg-btn-green:hover, #sharedGuestWelcomeBox .pm-reg-btn-green:focus { color:#0f5132 !important; background:#d1e7dd !important; }' +
+      '#sharedGuestWelcomeBox .pm-reg-btn-blue { color:#0b5fa5 !important; background:#fff !important; }' +
+      '#sharedGuestWelcomeBox .pm-reg-btn-blue:hover, #sharedGuestWelcomeBox .pm-reg-btn-blue:focus { color:#084a82 !important; background:#cfe3f5 !important; }' +
       '#sharedGuestWelcomeBox {' +
       '  position: fixed;' +
       '  inset: 0;' +
@@ -752,17 +756,17 @@
                   '<p class="small text-dark mb-3">Tự kê khai phiếu điều tra chăn nuôi hàng quý (Heo, Gia cầm, Trâu Bò Dê Cừu) và theo dõi trạng thái xác nhận của Trạm Khu vực.</p>' +
                   '<div class="d-flex gap-2 mt-auto" style="align-items:stretch;">' +
                     '<button type="button" class="btn btn-success fw-bold" style="flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding-left:.5rem;padding-right:.5rem;font-size:.94rem;line-height:1.2;white-space:normal;text-align:center;" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">🔑 Đăng nhập Cơ sở</button>' +
-                    '<button type="button" class="btn btn-outline-success bg-white fw-bold" style="flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding-left:.5rem;padding-right:.5rem;font-size:.94rem;line-height:1.2;white-space:normal;text-align:center;" onclick="openSharedAuthPopup(\'FACILITY\', \'register\')">📝 Đăng ký Cơ sở mới</button>' +
+                    '<button type="button" class="btn btn-outline-success fw-bold pm-reg-btn-green" style="flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding-left:.5rem;padding-right:.5rem;font-size:.94rem;line-height:1.2;white-space:normal;text-align:center;" onclick="openSharedAuthPopup(\'FACILITY\', \'register\')">📝 Đăng ký Cơ sở mới</button>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
               '<div class="col-md-6">' +
                 '<div class="p-4 rounded-3 h-100 d-flex flex-column" style="background:#e8f2fc;border:1.5px solid #0b6fbd;">' +
-                  '<div class="fw-bold mb-2" style="color:#0b5fa5;">🏢 Cán bộ 09 Trạm Khu vực &amp; Phòng QLCN</div>' +
+                  '<div class="fw-bold mb-2" style="color:#0b5fa5;">🏢 Trạm Khu vực &amp; Phòng QLCN</div>' +
                   '<p class="small text-dark mb-3">Phê duyệt phiếu điều tra cơ sở, nhập liệu kiểm tra, tổng hợp số liệu tổng đàn, quy mô, CNC, VietGAHP và xuất báo cáo tháng.</p>' +
                   '<div class="d-flex gap-2 mt-auto" style="align-items:stretch;">' +
-                    '<button type="button" class="btn btn-primary fw-bold" style="flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding-left:.5rem;padding-right:.5rem;font-size:.94rem;line-height:1.2;white-space:normal;text-align:center;" onclick="openSharedAuthPopup(\'STAFF\', \'login\')">🔑 Đăng nhập Cán bộ</button>' +
-                    '<button type="button" class="btn btn-outline-primary bg-white fw-bold" style="flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding-left:.5rem;padding-right:.5rem;font-size:.94rem;line-height:1.2;white-space:normal;text-align:center;" onclick="openSharedAuthPopup(\'STAFF\', \'register\')">📝 Đăng ký Cán bộ</button>' +
+                    '<button type="button" class="btn btn-primary fw-bold" style="flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding-left:.5rem;padding-right:.5rem;font-size:.94rem;line-height:1.2;white-space:normal;text-align:center;" onclick="openSharedAuthPopup(\'STAFF\', \'login\')">🔑 Đăng nhập</button>' +
+                    '<button type="button" class="btn btn-outline-primary fw-bold pm-reg-btn-blue" style="flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding-left:.5rem;padding-right:.5rem;font-size:.94rem;line-height:1.2;white-space:normal;text-align:center;" onclick="openSharedAuthPopup(\'STAFF\', \'register\')">📝 Đăng ký</button>' +
                   '</div>' +
                 '</div>' +
               '</div>' +

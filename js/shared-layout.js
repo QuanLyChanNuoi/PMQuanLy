@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.22";
+  const PM_SOFTWARE_VERSION = "2026.12.27.23";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -1619,6 +1619,7 @@
     }
 
     syncSharedAuthUI_();
+    initPwaInstall_();
   };
 
   window.sharedClearCacheAndRefresh = async function(btnEl) {
@@ -1824,6 +1825,52 @@
         if (badgeArea) badgeArea.classList.add("d-none");
         if (authBox) authBox.classList.remove("d-none");
         if (loggedBox) loggedBox.classList.add("d-none");
+      }
+    } catch (e) {}
+  }
+
+
+  /* PWA: cai tren dien thoai Android/iPhone tu webapp, khong qua cua hang */
+  function initPwaInstall_() {
+    try {
+      if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      }
+      var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (standalone) return;
+      try { if (localStorage.getItem("pmPwaInstallDismissed") === "1") return; } catch (e) {}
+      var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      var deferred = null;
+      function showBar(html, withInstall) {
+        if (document.getElementById("pmPwaInstallBar")) return;
+        var bar = document.createElement("div");
+        bar.id = "pmPwaInstallBar";
+        bar.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #cfe3f5;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:13.5px;color:#123;";
+        bar.innerHTML = '<img src="./assets/icon-pwa.svg" alt="" style="width:38px;height:38px;border-radius:9px;flex:0 0 auto;">' +
+          '<div style="flex:1;line-height:1.35;">' + html + '</div>' +
+          (withInstall ? '<button type="button" id="pmPwaInstallBtn" style="background:#0b5fa5;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:700;white-space:nowrap;">Cài đặt</button>' : '') +
+          '<button type="button" id="pmPwaInstallClose" aria-label="Đóng" style="background:transparent;border:0;font-size:18px;line-height:1;color:#567;padding:4px;">×</button>';
+        document.body.appendChild(bar);
+        document.getElementById("pmPwaInstallClose").onclick = function () {
+          try { localStorage.setItem("pmPwaInstallDismissed", "1"); } catch (e) {}
+          bar.remove();
+        };
+        var btn = document.getElementById("pmPwaInstallBtn");
+        if (btn) btn.onclick = function () {
+          if (!deferred) return;
+          deferred.prompt();
+          deferred.userChoice.then(function () { deferred = null; bar.remove(); });
+        };
+      }
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferred = e;
+        showBar("<b>Cài Quản lý Chăn nuôi</b> lên màn hình chính để mở như ứng dụng.", true);
+      });
+      if (isIos) {
+        setTimeout(function () {
+          showBar("<b>Thêm vào Màn hình chính:</b> bấm nút <b>Chia sẻ</b> rồi chọn <b>Thêm vào Màn hình chính</b>.", false);
+        }, 1200);
       }
     } catch (e) {}
   }

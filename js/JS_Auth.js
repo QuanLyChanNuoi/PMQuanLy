@@ -702,7 +702,7 @@ function submitForgotPassword() {
 
 // ================= ĐỒNG BỘ GMAIL =================
 const SAVED_GMAIL_KEY = "CCCNTY_SAVED_DEVICE_GMAIL";
-const GOOGLE_OAUTH_CLIENT_ID = "";
+const GOOGLE_OAUTH_CLIENT_ID = "497963581185-rq78luh2k0i7n5h9i4g8f61j0k9p4o3m.apps.googleusercontent.com";
 let DETECTED_BROWSER_GMAIL = "";
 let DETECTED_BROWSER_NAME = "";
 

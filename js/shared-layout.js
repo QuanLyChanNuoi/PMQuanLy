@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.4";
+  const PM_SOFTWARE_VERSION = "2026.12.27.5";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -701,7 +701,7 @@
     const sel = document.getElementById("popRegXaPhuong");
     if (!sel || !Array.isArray(list) || list.length === 0) return;
     const currentVal = sel.value;
-    const optsHtml = ['<option value="">-- Chọn Xã / Phường / Đặc khu --</option>'].concat(
+    const optsHtml = ['<option value="">-- Chọn xã / phường --</option>'].concat(
       list.map(function(item) {
         const ward = String(item.xaPhuong || item[1] || "").trim();
         const kv = String(item.maTram || item[2] || "").trim();
@@ -776,6 +776,14 @@
               '</form>' +
 
               '<form id="sharedPopupRegisterForm" class="d-none" onsubmit="sharedSubmitAuthPopupRegister(event)">' +
+                '<div id="popRegMethodBox" class="mb-3">' +
+                  '<div class="small fw-bold mb-2">Cách đăng nhập sau này</div>' +
+                  '<div class="row g-2">' +
+                    '<div class="col-md-6"><label class="border rounded p-2 d-flex gap-2 align-items-start w-100 h-100" style="cursor:pointer"><input type="radio" name="popRegMethod" value="GMAIL" checked onchange="sharedRegMethodChange_()" class="form-check-input mt-1" /><span><b>Đăng nhập bằng Gmail</b> <span class="badge text-bg-success">Khuyên dùng</span><br /><span class="small text-muted">Không cần tạo mật khẩu.</span></span></label></div>' +
+                    '<div class="col-md-6"><label class="border rounded p-2 d-flex gap-2 align-items-start w-100 h-100" style="cursor:pointer"><input type="radio" name="popRegMethod" value="ISSUED" onchange="sharedRegMethodChange_()" class="form-check-input mt-1" /><span><b>Tài khoản do Chi cục cấp</b><br /><span class="small text-muted">Đăng nhập bằng số điện thoại và mật khẩu.</span></span></label></div>' +
+                  '</div>' +
+                  '<div id="popRegMethodNote" class="alert alert-info py-2 px-3 small mt-2 mb-0"></div>' +
+                '</div>' +
                 '<div id="popRegFacFields" class="row g-2">' +
                   '<div class="col-12">' +
                     '<label for="popRegOwnerName" class="form-label small fw-bold mb-1">Họ tên người cung cấp / Chủ cơ sở (*)</label>' +
@@ -798,14 +806,14 @@
                     '<input type="text" id="popRegPhone" class="form-control form-control-sm" />' +
                   '</div>' +
                   '<div class="col-md-6">' +
-                    '<label for="popRegEmail" class="form-label small fw-bold mb-1">Gmail (nếu có)</label>' +
-                    '<input type="email" id="popRegEmail" class="form-control form-control-sm" />' +
+                    '<label id="lblPopRegEmail" for="popRegEmail" class="form-label small fw-bold mb-1">Gmail (*)</label>' +
+                    '<input type="email" id="popRegEmail" class="form-control form-control-sm" placeholder="VD: tencoso@gmail.com" />' +
                   '</div>' +
-                  '<div class="col-md-6">' +
+                  '<div class="col-12">' +
                     '<label for="popRegXaPhuong" class="form-label small fw-bold mb-1">Xã / Phường / Đặc khu (*)</label>' +
-                    '<select id="popRegXaPhuong" class="form-select form-select-sm"><option value="">-- Đang tải địa bàn... --</option></select>' +
+                    '<select id="popRegXaPhuong" class="form-select form-select-sm w-100"><option value="">-- Chọn xã / phường --</option></select>' +
                   '</div>' +
-                  '<div class="col-md-6">' +
+                  '<div class="col-12">' +
                     '<label for="popRegApDiaChi" class="form-label small fw-bold mb-1">Ấp/Khu phố, Số nhà, Đường</label>' +
                     '<input type="text" id="popRegApDiaChi" class="form-control form-control-sm" />' +
                   '</div>' +
@@ -847,14 +855,14 @@
                   '</div>' +
                 '</div>' +
 
-                '<div class="row g-2 mt-1">' +
+                '<div id="popRegPassRow" class="row g-2 mt-1 d-none">' +
                   '<div class="col-md-6">' +
                     '<label for="popRegPass" class="form-label small fw-bold mb-1">Mật khẩu (*)</label>' +
-                    '<input type="password" id="popRegPass" class="form-control form-control-sm" minlength="4" required />' +
+                    '<input type="password" id="popRegPass" class="form-control form-control-sm" minlength="4" />' +
                   '</div>' +
                   '<div class="col-md-6">' +
                     '<label for="popRegPassConfirm" class="form-label small fw-bold mb-1">Nhập lại mật khẩu (*)</label>' +
-                    '<input type="password" id="popRegPassConfirm" class="form-control form-control-sm" minlength="4" required />' +
+                    '<input type="password" id="popRegPassConfirm" class="form-control form-control-sm" minlength="4" />' +
                   '</div>' +
                 '</div>' +
 
@@ -1054,6 +1062,31 @@
     window.location.href = "dieutra.html";
   };
 
+
+  window.sharedRegMethodChange_ = function() {
+    const isFacility = activeAuthAccountType_ === "FACILITY";
+    const checked = document.querySelector('input[name="popRegMethod"]:checked');
+    const method = isFacility ? (checked ? checked.value : "GMAIL") : "ISSUED";
+    const isGmail = method === "GMAIL";
+    const box = document.getElementById("popRegMethodBox");
+    const note = document.getElementById("popRegMethodNote");
+    const passRow = document.getElementById("popRegPassRow");
+    const lblEmail = document.getElementById("lblPopRegEmail");
+    const inpEmail = document.getElementById("popRegEmail");
+    const inpPass = document.getElementById("popRegPass");
+    const inpPass2 = document.getElementById("popRegPassConfirm");
+    if (box) box.classList.toggle("d-none", !isFacility);
+    if (passRow) passRow.classList.toggle("d-none", isGmail);
+    if (lblEmail) lblEmail.textContent = isGmail ? "Gmail (*)" : "Gmail (nếu có)";
+    if (inpEmail) inpEmail.required = isGmail;
+    if (inpPass) inpPass.required = !isGmail;
+    if (inpPass2) inpPass2.required = !isGmail;
+    if (note) note.innerHTML = isGmail
+      ? "Không cần tạo mật khẩu. Sau khi gửi đăng ký, tài khoản ở trạng thái <b>chờ trạm/Phòng duyệt gắn cơ sở</b>; duyệt xong đăng nhập bằng Gmail này."
+      : "Quên mật khẩu vui lòng liên hệ trạm/Phòng để được đặt lại mật khẩu tạm. Gmail không bắt buộc.";
+    return method;
+  };
+
   window.switchSharedAuthTab = function(mode) {
     activeAuthTabMode_ = (mode === "register" || mode === "forgot") ? mode : "login";
     const isReg = activeAuthTabMode_ === "register";
@@ -1100,6 +1133,7 @@
     if (lblUser) lblUser.textContent = isFacility ? "Số điện thoại hoặc tên đăng nhập (*)" : "Tài khoản SĐT / Mã NV (*)";
     if (inpUser) inpUser.placeholder = isFacility ? "VD: 0909123456" : "VD: kv1 hoặc admin";
 
+    if (isReg) window.sharedRegMethodChange_();
     if (isFacility && isReg) ensureDiaBanOptionsLoaded_();
   };
 
@@ -1326,10 +1360,14 @@
     };
     if (alertEl) { alertEl.textContent = ""; alertEl.classList.add("d-none"); }
 
-    const pass = String(document.getElementById("popRegPass")?.value || "").trim();
+    const regMethod = (activeAuthAccountType_ === "FACILITY") ? window.sharedRegMethodChange_() : "ISSUED";
+    const isGmailReg = regMethod === "GMAIL";
+    const pass = isGmailReg ? "" : String(document.getElementById("popRegPass")?.value || "").trim();
     const pass2 = String(document.getElementById("popRegPassConfirm")?.value || "").trim();
-    if (!pass || pass.length < 4) { showErr("Mật khẩu phải có ít nhất 4 ký tự!"); return; }
-    if (pass !== pass2) { showErr("Mật khẩu nhập lại không khớp!"); return; }
+    if (!isGmailReg) {
+      if (!pass || pass.length < 4) { showErr("Mật khẩu phải có ít nhất 4 ký tự!"); return; }
+      if (pass !== pass2) { showErr("Mật khẩu nhập lại không khớp!"); return; }
+    }
 
     let fnName = "registerFacilityUser";
     let payload = {};
@@ -1347,6 +1385,10 @@
         showErr("Vui lòng nhập đầy đủ Họ tên, Số điện thoại và Xã/Phường/Đặc khu!");
         return;
       }
+      if (isGmailReg && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showErr("Đăng nhập bằng Gmail: vui lòng nhập đúng địa chỉ Gmail!");
+        return;
+      }
       fnName = "registerFacilityUser";
       payload = {
         ownerName: ownerName,
@@ -1356,6 +1398,7 @@
         email: email,
         xaPhuong: xaPhuong,
         apDiaChi: apDiaChi,
+        loginMethod: regMethod,
         password: pass
       };
     } else {
@@ -1386,6 +1429,7 @@
         return;
       }
       document.getElementById("sharedPopupRegisterForm")?.reset();
+      window.sharedRegMethodChange_();
       window.closeSharedAuthPopup();
       if (res.user && res.user.username) {
         persistAndNotifyLogin_(res.user, document.getElementById("sbQuickPass"));

@@ -1023,6 +1023,7 @@
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
 
   function handleSingleGmailLogin() {
+    window.__GMAIL_LOGIN_USER_CLICKED = true;
     if (typeof DETECTED_BROWSER_GMAIL !== "undefined" && DETECTED_BROWSER_GMAIL) {
       triggerAutoDetectedGmail();
       return;
@@ -1223,8 +1224,8 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227c"></script>
-<script src="./js/JS_Auth.js"></script>
+<script src="./js/shared-layout.js?v=20261227d"></script>
+<script src="./js/JS_Auth.js?v=20261227d"></script>
 <script src="./js/JS_Signature.js"></script>
 <script src="./js/JS_Survey_Core.js"></script>
 <script src="./js/JS_Survey_Heo_CNC.js"></script>

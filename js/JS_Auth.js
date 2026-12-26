@@ -720,7 +720,7 @@ function initGoogleAutoSync() {
 
   if (GOOGLE_OAUTH_CLIENT_ID && window.google && google.accounts && google.accounts.id) {
     try {
-      google.accounts.id.initialize({ client_id: GOOGLE_OAUTH_CLIENT_ID, callback: handleGoogleCredentialResponse, auto_select: true });
+      google.accounts.id.initialize({ client_id: GOOGLE_OAUTH_CLIENT_ID, callback: handleGoogleCredentialResponse, auto_select: false, cancel_on_tap_outside: true });
       const btnBox = document.getElementById("googleGsiButtonContainer");
       if (btnBox) google.accounts.id.renderButton(btnBox, { theme: "outline", size: "large", text: "continue_with", width: 320 });
     } catch (errGsi) { console.warn("GSI init error:", errGsi); }
@@ -739,8 +739,13 @@ function decodeJwtPayload(token) {
 function handleGoogleCredentialResponse(response) {
   const info = decodeJwtPayload(response.credential);
   if (info && info.email) {
+    // Chỉ hiện email trên nút; không tự đăng nhập khi Google trả credential.
+    // Đăng nhập chỉ chạy khi người dùng đã bấm nút Gmail.
     setDetectedGmailUI(info.email, info.name || "");
-    executeGmailSyncLogin(info.email, info.name || "");
+    if (window.__GMAIL_LOGIN_USER_CLICKED) {
+      window.__GMAIL_LOGIN_USER_CLICKED = false;
+      executeGmailSyncLogin(info.email, info.name || "");
+    }
   }
 }
 
@@ -760,6 +765,7 @@ function setDetectedGmailUI(email, displayName) {
 }
 
 function triggerAutoDetectedGmail() {
+  // Hàm này chỉ được gọi từ nút bấm của người dùng, không gọi khi tải trang.
   if (!DETECTED_BROWSER_GMAIL) return;
   executeGmailSyncLogin(DETECTED_BROWSER_GMAIL, DETECTED_BROWSER_NAME);
 }

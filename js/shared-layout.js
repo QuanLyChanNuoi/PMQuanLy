@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.29";
+  const PM_SOFTWARE_VERSION = "2026.12.27.30";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -521,8 +521,9 @@
         '<span id="badgeStation" class="badge bg-light text-dark mb-1 mb-sm-0">ALL</span>' +
         '<span id="badgeUserEmail" class="badge bg-warning text-dark ms-1 mb-1 mb-sm-0 d-none"></span>' +
         '<button type="button" id="btnHeaderChangePwd" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" onclick="openSharedChangePasswordModal()" title="Đổi mật khẩu">🔑 Đổi MK</button>' +
-        '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' + logoutExpr + '">Thoát</button>' +
-      '</div>';
+        '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' + logoutExpr + '">Đăng xuất</button>' +
+      '</div>' +
+      '<button type="button" id="btnHeaderLogin" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">Đăng nhập</button>';
 
     const headerHtml =
       '<div class="gov-topbar">' +
@@ -645,7 +646,7 @@
         '<button type="button" id="btnToggleAdminPanel" class="btn btn-sm btn-outline-dark w-100 fw-bold py-0 mb-2 d-none" onclick="toggleAdminPanelVisibility_()">Ẩn bảng quản trị</button>' +
         '<div class="d-flex gap-1">' +
           '<button type="button" class="btn btn-sm btn-outline-primary flex-fill py-0 fw-bold" onclick="openSharedChangePasswordModal()">🔑 Đổi MK</button>' +
-          '<button type="button" class="btn btn-sm btn-outline-danger flex-fill py-0 fw-bold" onclick="' + logoutExpr + '">Thoát</button>' +
+          '<button type="button" class="btn btn-sm btn-outline-danger flex-fill py-0 fw-bold" onclick="' + logoutExpr + '">Đăng xuất</button>' +
         '</div>' +
       '</div>';
 
@@ -1878,6 +1879,7 @@
       const badgeText = document.getElementById("badgeStation");
       const authBox = document.getElementById("sidebarAuthActionsBox");
       const loggedBox = document.getElementById("sidebarUserStatusBox");
+      const btnHeaderLogin = document.getElementById("btnHeaderLogin");
       const sideBadge = document.getElementById("sidebarBadgeStation");
 
       if (user && user.username) {
@@ -1887,6 +1889,7 @@
           : ((user.stationCode || "") + " - " + (user.fullName || user.username));
 
         if (badgeArea) badgeArea.classList.remove("d-none");
+        if (btnHeaderLogin) btnHeaderLogin.classList.add("d-none");
         if (badgeText) badgeText.innerText = "🏢 " + label;
         const badgeEmail = document.getElementById("badgeUserEmail");
         if (badgeEmail) {
@@ -1902,6 +1905,7 @@
         }
       } else {
         if (badgeArea) badgeArea.classList.add("d-none");
+        if (btnHeaderLogin) btnHeaderLogin.classList.remove("d-none");
         if (authBox) authBox.classList.remove("d-none");
         if (loggedBox) loggedBox.classList.add("d-none");
       }

@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.12";
+  const PM_SOFTWARE_VERSION = "2026.12.27.13";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -873,7 +873,7 @@
 
               '<form id="sharedPopupForgotForm" class="d-none" onsubmit="sharedSubmitForgotPassword(event)">' +
                 '<div id="popForgotFacHint" class="alert alert-info py-2 px-3 small mb-2">' +
-                  'Quên mật khẩu chỉ áp dụng <b>tài khoản do Chi cục cấp</b>: vui lòng liên hệ Cán bộ Trạm CNTY phụ trách địa bàn hoặc Phòng Quản lý chăn nuôi (ĐT: <b>0932818832</b>) để được đặt lại mật khẩu tạm. Đăng nhập bằng Gmail thì khôi phục mật khẩu qua Google.' +
+                  'Quên mật khẩu chỉ áp dụng <b>tài khoản do Chi cục cấp</b>: vui lòng liên hệ Cán bộ Trạm CNTY phụ trách địa bàn hoặc Phòng Quản lý chăn nuôi để được đặt lại mật khẩu tạm. Đăng nhập bằng Gmail thì khôi phục mật khẩu qua Google.' +
                 '</div>' +
                 '<div id="popForgotStaffFields">' +
                   '<div class="mb-2">' +
@@ -1138,6 +1138,13 @@
     if (isFacility && isReg) ensureDiaBanOptionsLoaded_();
   };
 
+  function setGuestWelcomeVisible_(visible) {
+    const welcome = document.getElementById("sharedGuestWelcomeBox");
+    if (!welcome) return;
+    welcome.style.display = visible ? "" : "none";
+    welcome.setAttribute("aria-hidden", visible ? "false" : "true");
+  }
+
   window.openSharedAuthPopup = function(accountType, initialMode) {
     ensureAuthActionModalDom_();
     activeAuthAccountType_ = (accountType === "STAFF") ? "STAFF" : "FACILITY";
@@ -1151,6 +1158,12 @@
 
     const modalEl = document.getElementById("sharedAuthActionModal");
     if (!modalEl) return;
+
+    setGuestWelcomeVisible_(false);
+    if (!modalEl.dataset.welcomeRestoreBound) {
+      modalEl.dataset.welcomeRestoreBound = "1";
+      modalEl.addEventListener("hidden.bs.modal", function() { setGuestWelcomeVisible_(true); });
+    }
 
     if (window.bootstrap && window.bootstrap.Modal) {
       authActionModalBS_ = window.bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -1175,6 +1188,7 @@
       modalEl.classList.remove("show");
       modalEl.style.display = "none";
       modalEl.setAttribute("aria-hidden", "true");
+      setGuestWelcomeVisible_(true);
     }
   };
 

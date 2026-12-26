@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.14";
+  const PM_SOFTWARE_VERSION = "2026.12.27.15";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -673,7 +673,7 @@
                   '<div class="mt-auto">' +
                     '<button type="button" class="btn btn-outline-danger bg-white fw-bold w-100 mb-2" onclick="sharedGmailLogin_()"><span class="shared-gmail-login-label">Đăng nhập bằng Gmail</span></button>' +
                     '<div class="d-flex gap-2 flex-wrap">' +
-                      '<button type="button" class="btn btn-success fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">🔑 Đăng nhập Cơ sở</button>' +
+                      '<button type="button" class="btn btn-success fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">🔑 Đăng nhập tài khoản cấp</button>' +
                       '<button type="button" class="btn btn-outline-success bg-white fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'register\')">📝 Đăng ký Cơ sở mới</button>' +
                     '</div>' +
                     '<a href="javascript:void(0)" class="small fw-semibold text-decoration-none d-inline-block mt-2" onclick="openSharedAuthPopup(\'FACILITY\', \'forgot\')">Quên mật khẩu tài khoản cấp?</a>' +

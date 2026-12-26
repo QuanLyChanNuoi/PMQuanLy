@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.21";
+  const PM_SOFTWARE_VERSION = "2026.12.27.22";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -666,10 +666,10 @@
     ["Ngày Chiến thắng 30/4 & Quốc tế Lao động 1/5", "2026-04-30", "2026-05-03", "Nghỉ 30/04–03/05/2026"],
     ["Quốc khánh 2/9", "2026-08-29", "2026-09-02", "Nghỉ 29/08–02/09/2026, hoán đổi làm thứ Bảy 22/08/2026"],
     ["Lễ Giáng sinh (Noel)", "2026-12-25", "2026-12-25", "Dịp lễ hội, không phải ngày nghỉ lễ"],
-    ["Tết Dương lịch", "2027-01-01", "2027-01-01", "Nghỉ 01/01/2027 theo quy định; lịch nghỉ liền kề: chờ thông báo chính thức"],
+    ["Tết Dương lịch", "2027-01-01", "2027-01-01", "Nghỉ 01/01/2027 theo quy định"],
     ["Tết Nguyên đán Đinh Mùi", "2027-02-04", "2027-02-10", "Nghỉ 04–10/02/2027 (28 tháng Chạp – mùng 5 tháng Giêng), Thông báo 11483/TB-BNV"],
-    ["Giỗ Tổ Hùng Vương", "2027-04-16", "2027-04-16", "Nghỉ 16/04/2027 (10/3 âm lịch) theo quy định; lịch nghỉ liền kề: chờ thông báo chính thức"],
-    ["Ngày Chiến thắng 30/4 & Quốc tế Lao động 1/5", "2027-04-30", "2027-05-01", "Nghỉ 30/04 và 01/05/2027 theo quy định; lịch nghỉ bù: chờ thông báo chính thức"],
+    ["Giỗ Tổ Hùng Vương", "2027-04-16", "2027-04-16", "Nghỉ 16/04/2027 (10/3 âm lịch) theo quy định"],
+    ["Ngày Chiến thắng 30/4 & Quốc tế Lao động 1/5", "2027-04-30", "2027-05-01", "Nghỉ 30/04 và 01/05/2027 theo quy định"],
     ["Quốc khánh 2/9", "2027-09-02", "2027-09-05", "Nghỉ 02–05/09/2027, Thông báo 11483/TB-BNV"],
     ["Lễ Giáng sinh (Noel)", "2027-12-25", "2027-12-25", "Dịp lễ hội, không phải ngày nghỉ lễ"]
   ];
@@ -732,7 +732,7 @@
     return '<div class="mt-3 p-3 rounded-3" style="background:#f4f8fc;border:1px solid #cfe3f5;">' +
       '<div class="d-flex justify-content-between align-items-center gap-2 mb-1"><span class="fw-bold small" style="color:#0b5fa5;">🗓️ Ngày lễ sắp tới &amp; lịch nghỉ cán bộ, công chức</span>' + toggle + '</div>' +
       '<ul class="small text-dark mb-1" style="padding-left:1.1rem;">' + items + '</ul>' +
-      '<div class="text-muted" style="font-size:.72rem;">Lịch nghỉ theo thông báo chính thức của cơ quan có thẩm quyền; dịp chưa có thông báo ghi “chờ thông báo”, không tự suy ngày nghỉ bù.</div>' +
+      '<div class="text-muted" style="font-size:.72rem;">Lịch nghỉ theo thông báo chính thức của cơ quan có thẩm quyền.</div>' +
     '</div>';
   }
 

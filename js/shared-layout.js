@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.16";
+  const PM_SOFTWARE_VERSION = "2026.12.27.17";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -735,7 +735,7 @@
     if (document.getElementById("sharedAuthActionModal")) return;
 
     const modalHtml =
-      '<div class="modal fade" id="sharedAuthActionModal" tabindex="-1" aria-labelledby="sharedAuthActionTitle" aria-hidden="true" style="z-index: 1060;">' +
+      '<div class="modal fade" id="sharedAuthActionModal" tabindex="-1" aria-labelledby="sharedAuthActionTitle" aria-hidden="true" style="z-index: 1070;">' +
         '<div class="modal-dialog modal-dialog-centered">' +
           '<div class="modal-content">' +
             '<div class="modal-header bg-primary text-white py-2">' +
@@ -1151,13 +1151,6 @@
     if (isFacility && isReg) ensureDiaBanOptionsLoaded_();
   };
 
-  function setGuestWelcomeVisible_(visible) {
-    const welcome = document.getElementById("sharedGuestWelcomeBox");
-    if (!welcome) return;
-    welcome.style.display = visible ? "" : "none";
-    welcome.setAttribute("aria-hidden", visible ? "false" : "true");
-  }
-
   window.openSharedAuthPopup = function(accountType, initialMode) {
     ensureAuthActionModalDom_();
     activeAuthAccountType_ = (accountType === "STAFF") ? "STAFF" : "FACILITY";
@@ -1173,12 +1166,7 @@
     const modalEl = document.getElementById("sharedAuthActionModal");
     if (!modalEl) return;
 
-    setGuestWelcomeVisible_(false);
-    if (!modalEl.dataset.welcomeRestoreBound) {
-      modalEl.dataset.welcomeRestoreBound = "1";
-      modalEl.addEventListener("hidden.bs.modal", function() { setGuestWelcomeVisible_(true); });
-    }
-
+    // Popup đăng nhập/đăng ký chồng lên trang chào mừng như phiên bản cũ.
     if (window.bootstrap && window.bootstrap.Modal) {
       authActionModalBS_ = window.bootstrap.Modal.getOrCreateInstance(modalEl);
       authActionModalBS_.show();
@@ -1202,7 +1190,6 @@
       modalEl.classList.remove("show");
       modalEl.style.display = "none";
       modalEl.setAttribute("aria-hidden", "true");
-      setGuestWelcomeVisible_(true);
     }
   };
 

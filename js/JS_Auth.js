@@ -507,6 +507,20 @@ function onAuthSuccess(user, isRestoring) {
   if (!isRestoring) saveSessionCache();
 }
 
+function backToPortalChoice() {
+  // Quay lai chon hinh thuc ke khai, khong dang xuat: giu nguyen phien dang nhap.
+  document.getElementById("homeScreen")?.classList.add("d-none");
+  document.getElementById("surveyScreen")?.classList.add("d-none");
+  document.getElementById("bottomNav")?.classList.add("d-none");
+  document.body.classList.remove("survey-mode-active");
+  document.getElementById("dashBackToSurveyBar")?.classList.add("d-none");
+  document.getElementById("dualPortalCardsRow")?.classList.remove("d-none");
+  document.getElementById("authScreen")?.classList.remove("d-none");
+  if (typeof switchAuthPortal === "function") switchAuthPortal("none");
+  if (typeof loadDashboardStats === "function") loadDashboardStats();
+  document.getElementById("dualPortalCardsRow")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function logout() {
   clearAllSessionCache();
   CURRENT_USER = null;

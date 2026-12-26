@@ -84,56 +84,14 @@ function startAutoUpdates() {
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
 
-  let notifiedVersion = null;
-  autoUpdater.on("update-available", async (info) => {
+  let installingVersion = null;
+  autoUpdater.on("update-downloaded", (info) => {
     const version = (info && info.version) || "";
-    if (notifiedVersion === version) return;
-    notifiedVersion = version;
-    const options = {
-      type: "info",
-      title: "Có phiên bản mới",
-      message: version
-        ? `PM Quan Ly Chan Nuoi đã có phiên bản ${version}.`
-        : "PM Quan Ly Chan Nuoi đã có phiên bản mới.",
-      detail: "Bản mới đang được tải tự động ở nền. Tải xong phần mềm sẽ hỏi khởi động lại để cập nhật.",
-      buttons: ["Đã hiểu"]
-    };
-    try {
-      if (mainWindow && !mainWindow.isDestroyed()) await dialog.showMessageBox(mainWindow, options);
-      else await dialog.showMessageBox(options);
-    } catch (error) {
-      console.error("Không thể hiển thị thông báo phiên bản mới:", error);
-    }
-  });
-
-  let updateDialogShownFor = null;
-  autoUpdater.on("update-downloaded", async (info) => {
-    const version = (info && info.version) || "";
-    if (updateDialogShownFor === version) return;
-    updateDialogShownFor = version;
-    const options = {
-      type: "info",
-      title: "Có bản cập nhật mới",
-      message: version
-        ? `Đã tải xong PM Quan Ly Chan Nuoi phiên bản ${version}.`
-        : "Đã tải xong bản cập nhật mới của PM Quan Ly Chan Nuoi.",
-      detail:
-        "Khởi động lại phần mềm để cập nhật ngay, hoặc chọn Để sau — bản mới sẽ tự cài khi đóng phần mềm.",
-      buttons: ["Khởi động lại và cập nhật ngay", "Để sau"],
-      defaultId: 0,
-      cancelId: 1
-    };
-    try {
-      const result =
-        mainWindow && !mainWindow.isDestroyed()
-          ? await dialog.showMessageBox(mainWindow, options)
-          : await dialog.showMessageBox(options);
-      if (result.response === 0) {
-        autoUpdater.quitAndInstall();
-      }
-    } catch (error) {
-      console.error("Không thể hiển thị thông báo cập nhật:", error);
-    }
+    if (installingVersion === version) return;
+    installingVersion = version;
+    // Cài im lặng (không hiện trình cài đặt, không hỏi Anyone/Only for me hay Next)
+    // và tự mở lại phần mềm ngay sau khi cài xong.
+    autoUpdater.quitAndInstall(true, true);
   });
 
   autoUpdater.on("error", (error) => {

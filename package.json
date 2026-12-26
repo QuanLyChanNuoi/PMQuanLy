@@ -55,9 +55,9 @@
       "artifactName": "PMQuanLy-Windows-x64-${version}-Setup.exe"
     },
     "nsis": {
-      "oneClick": false,
+      "oneClick": true,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
+      "runAfterFinish": true,
       "createDesktopShortcut": true,
       "artifactName": "PMQuanLy-Windows-x64-${version}-Setup.exe",
       "installerIcon": "build/icon.ico",

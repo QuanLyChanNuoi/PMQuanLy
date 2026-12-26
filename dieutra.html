@@ -66,8 +66,8 @@
           <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2 bg-primary-subtle rounded-3">
             <div class="fw-bold text-primary">⚙️ BẢNG ĐIỀU KHIỂN QUẢN TRỊ &amp; THỐNG KÊ</div>
             <div class="d-flex flex-wrap gap-2">
-              <button type="button" class="btn btn-sm btn-primary fw-bold shadow-sm" onclick="alert('Chức năng Quản lý Cơ sở đang phát triển...')">
-                🏢 Quản lý Cơ sở
+              <button type="button" id="btnToggleFacilityAccountManager" class="btn btn-sm btn-primary fw-bold shadow-sm" onclick="toggleFacilityAccountManagerPanel()">
+                🏢 Quản lý tài khoản cơ sở
               </button>
               <button type="button" id="btnToggleAdminAccountManager" class="btn btn-sm btn-warning text-dark fw-bold shadow-sm admin-only-menu d-none" onclick="toggleAdminAccountManagerPanel()">
                 👥 Tài khoản &amp; Phân quyền
@@ -78,6 +78,31 @@
               <button type="button" id="btnToggleAdminChiCucTools" class="btn btn-sm btn-danger fw-bold shadow-sm admin-only-menu d-none" onclick="toggleAdminChiCucToolsPanel()">
                 ⚙️ Công cụ Chi cục
               </button>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- KHUNG QUẢN LÝ TÀI KHOẢN CƠ SỞ: ĐẶT LẠI MẬT KHẨU TÀI KHOẢN CẤP -->
+        <div id="facilityAccountManagerPanel" class="card card-section border-primary shadow-sm d-none mt-2 mb-0">
+          <div class="card-header bg-primary text-white fw-bold d-flex justify-content-between align-items-center py-2">
+            <span>🏢 QUẢN LÝ TÀI KHOẢN CƠ SỞ CHĂN NUÔI</span>
+            <button type="button" class="btn btn-sm btn-light fw-bold py-0 px-2" onclick="toggleFacilityAccountManagerPanel(false)">✕ Đóng</button>
+          </div>
+          <div class="card-body p-3 bg-light">
+            <div class="small text-dark mb-2">Quên mật khẩu chỉ áp dụng <b>tài khoản do Chi cục cấp</b>. Cán bộ trạm chỉ thấy cơ sở thuộc trạm mình; Phòng Quản lý chăn nuôi và admin thấy tất cả. Cơ sở đăng nhập bằng Gmail không đặt lại mật khẩu tại đây.</div>
+            <div class="d-flex gap-2 flex-wrap mb-2">
+              <input type="text" id="txtFacilityAccountSearch" class="form-control form-control-sm" style="max-width:360px" placeholder="Tìm theo tên cơ sở, số điện thoại, Gmail..." oninput="renderFacilityAccountsTable_()">
+              <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="loadFacilityAccountsTable()">🔄 Tải lại danh sách</button>
+            </div>
+            <div class="table-responsive bg-white rounded border">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size:12.8px">
+                <thead class="table-primary text-center"><tr>
+                  <th>Cơ sở chăn nuôi</th><th style="width:150px">Số điện thoại</th><th style="width:110px">Trạm phụ trách</th>
+                  <th style="width:170px">Cách đăng nhập</th><th style="width:190px">Thao tác</th>
+                </tr></thead>
+                <tbody id="facilityAccountsTableBody"><tr><td colspan="5" class="text-center text-muted py-3">Bấm Quản lý tài khoản cơ sở để tải danh sách.</td></tr></tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -1226,12 +1251,24 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227h"></script>
-<script src="./js/JS_Auth.js?v=20261227f"></script>
+<script src="./js/shared-layout.js?v=20261227i"></script>
+<script src="./js/JS_Auth.js?v=20261227g"></script>
 <script src="./js/JS_Signature.js"></script>
 <script src="./js/JS_Survey_Core.js"></script>
 <script src="./js/JS_Survey_Heo_CNC.js"></script>
 <script src="./js/JS_Survey_GiaCam_TrauBo.js"></script>
 <script src="./js/JS_Survey_Logic.js"></script>
+
+<div id="resetFacilityPasswordModal" class="d-none" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20000;display:flex;align-items:center;justify-content:center;padding:16px">
+  <div class="bg-white rounded-3 shadow p-3" style="max-width:460px;width:100%">
+    <h6 class="fw-bold text-primary mb-2">🔑 Xác nhận đặt lại mật khẩu cơ sở</h6>
+    <div id="resetFacilityPasswordInfo" class="small mb-2"></div>
+    <div id="resetFacilityPasswordResult" class="d-none"></div>
+    <div class="d-flex justify-content-end gap-2 mt-3">
+      <button type="button" class="btn btn-sm btn-secondary fw-bold" onclick="closeResetFacilityPasswordModal_()">Hủy</button>
+      <button type="button" id="btnConfirmResetFacilityPassword" class="btn btn-sm btn-danger fw-bold" onclick="confirmResetFacilityPassword_()">Xác nhận đặt lại</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>

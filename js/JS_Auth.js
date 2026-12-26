@@ -486,17 +486,16 @@ function onAuthSuccess(user, isRestoring) {
     pendingCard?.classList.remove("d-none");
     scanUploadCard?.classList.remove("d-none");
 
+    adminMenu?.classList.remove("d-none");
     if (isCurrentUserAdmin()) {
       if (scanStationBox) scanStationBox.style.display = "block";
       if (adminReportCard) {
         adminReportCard.classList.remove("d-none");
         if (typeof updateExportColumns === "function") updateExportColumns();
       }
-      adminMenu?.classList.remove("d-none");
     } else {
       if (scanStationBox) scanStationBox.style.display = "none";
       adminReportCard?.classList.add("d-none");
-      adminMenu?.classList.add("d-none");
       toolsPanel?.classList.add("d-none");
     }
 
@@ -969,4 +968,144 @@ function navigateExternalWebApp(targetUrl) {
     return false;
   }
   return true;
+}
+
+
+// ================= QUẢN LÝ TÀI KHOẢN CƠ SỞ: ĐẶT LẠI MẬT KHẨU TÀI KHOẢN CẤP =================
+let FACILITY_ACCOUNTS_CACHE_ = [];
+let PENDING_RESET_FACILITY_ = null;
+
+function isStaffUser_() {
+  return !!CURRENT_USER && CURRENT_USER.accountType !== "FACILITY";
+}
+function staffStationScope_() {
+  const st = String((CURRENT_USER && CURRENT_USER.stationCode) || "").trim().toUpperCase();
+  const role = String((CURRENT_USER && CURRENT_USER.role) || "").toLowerCase();
+  if (isCurrentUserAdmin() || st === "ALL" || st === "QLCN" || role.indexOf("phòng quản lý") !== -1) return "";
+  return st;
+}
+function escHtml_(v) {
+  return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function facilityLoginMethod_(acc) {
+  const m = String(acc.loginMethod || acc.method || "").trim().toUpperCase();
+  if (m === "GMAIL") return "GMAIL";
+  if (m === "ISSUED") return "ISSUED";
+  const email = String(acc.email || acc.gmail || "").trim();
+  return email && !acc.hasPassword ? "GMAIL" : "ISSUED";
+}
+function toggleFacilityAccountManagerPanel(forceState) {
+  if (!isStaffUser_()) { alert("🔒 Chức năng này chỉ dành cho admin, cán bộ Phòng và cán bộ trạm!"); return; }
+  const panel = document.getElementById("facilityAccountManagerPanel");
+  if (!panel) return;
+  const shouldShow = (typeof forceState === "boolean") ? forceState : panel.classList.contains("d-none");
+  panel.classList.toggle("d-none", !shouldShow);
+  if (shouldShow) { panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); loadFacilityAccountsTable(); }
+}
+function loadFacilityAccountsTable() {
+  if (!isStaffUser_()) return;
+  const tbody = document.getElementById("facilityAccountsTableBody");
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">⏳ Đang tải danh sách cơ sở...</td></tr>';
+  const runner = google.script.run
+    .withSuccessHandler(function(res) {
+      const list = (res && (res.accounts || res.facilities || res.data)) || (Array.isArray(res) ? res : null);
+      if (!list) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-3">❌ ' + escHtml_((res && res.message) || "Backend chưa trả danh sách cơ sở. Cần thêm hàm getFacilityAccountsForStaff trong Apps Script.") + '</td></tr>';
+        return;
+      }
+      FACILITY_ACCOUNTS_CACHE_ = list;
+      renderFacilityAccountsTable_();
+    })
+    .withFailureHandler(function(err) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-3">❌ Chưa tải được danh sách cơ sở: ' + escHtml_(err && err.message) + '<br>Cần thêm hàm <code>getFacilityAccountsForStaff</code> và <code>resetFacilityPassword</code> trong Apps Script.</td></tr>';
+    });
+  if (typeof runner.getFacilityAccountsForStaff === "function") {
+    runner.getFacilityAccountsForStaff({ user: CURRENT_USER, stationCode: staffStationScope_() });
+  } else {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-3">❌ Backend chưa có hàm <code>getFacilityAccountsForStaff</code>.</td></tr>';
+  }
+}
+function renderFacilityAccountsTable_() {
+  const tbody = document.getElementById("facilityAccountsTableBody");
+  if (!tbody) return;
+  const scope = staffStationScope_();
+  const q = String((document.getElementById("txtFacilityAccountSearch") || {}).value || "").trim().toLowerCase();
+  const list = FACILITY_ACCOUNTS_CACHE_.filter(function(acc) {
+    const st = String(acc.stationCode || acc.maTram || "").trim().toUpperCase();
+    if (scope && st !== scope) return false;
+    if (!q) return true;
+    return [acc.facilityName, acc.fullName, acc.ownerName, acc.phone, acc.email, acc.gmail, acc.username]
+      .join(" ").toLowerCase().indexOf(q) !== -1;
+  });
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Không có cơ sở nào trong phạm vi phụ trách.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(function(acc, idx) {
+    const method = facilityLoginMethod_(acc);
+    const name = acc.facilityName || acc.fullName || acc.ownerName || acc.username || "";
+    const action = method === "GMAIL"
+      ? '<span class="badge bg-success">✉️ Đăng nhập Gmail</span><div class="small text-muted">Không đặt lại mật khẩu</div>'
+      : '<button type="button" class="btn btn-sm btn-outline-danger fw-bold" onclick="openResetFacilityPasswordModal_(' + FACILITY_ACCOUNTS_CACHE_.indexOf(acc) + ')">🔑 Đặt lại mật khẩu</button>';
+    return '<tr><td><div class="fw-bold">' + escHtml_(name) + '</div><div class="small text-muted">' + escHtml_(acc.email || acc.gmail || "") + '</div></td>' +
+      '<td class="text-center">' + escHtml_(acc.phone || acc.dienThoai || "") + '</td>' +
+      '<td class="text-center fw-bold">' + escHtml_(acc.stationCode || acc.maTram || "") + '</td>' +
+      '<td class="text-center">' + (method === "GMAIL" ? "Đăng nhập bằng Gmail" : "Tài khoản do Chi cục cấp") + '</td>' +
+      '<td class="text-center">' + action + '</td></tr>';
+  }).join("");
+}
+function openResetFacilityPasswordModal_(index) {
+  const acc = FACILITY_ACCOUNTS_CACHE_[index];
+  if (!acc || facilityLoginMethod_(acc) === "GMAIL") return;
+  PENDING_RESET_FACILITY_ = acc;
+  const name = acc.facilityName || acc.fullName || acc.ownerName || acc.username || "";
+  document.getElementById("resetFacilityPasswordInfo").innerHTML =
+    "Cơ sở: <b>" + escHtml_(name) + "</b><br>Số điện thoại: <b>" + escHtml_(acc.phone || acc.dienThoai || "") +
+    "</b><br>Trạm phụ trách: <b>" + escHtml_(acc.stationCode || acc.maTram || "") + "</b>" +
+    "<br><span class='text-danger'>Mật khẩu cũ sẽ hết hiệu lực. Mật khẩu tạm hiện một lần để cán bộ gửi cơ sở; cơ sở phải đổi mật khẩu khi đăng nhập lần đầu.</span>";
+  const result = document.getElementById("resetFacilityPasswordResult");
+  result.classList.add("d-none"); result.innerHTML = "";
+  document.getElementById("btnConfirmResetFacilityPassword").classList.remove("d-none");
+  const modal = document.getElementById("resetFacilityPasswordModal");
+  modal.classList.remove("d-none"); modal.style.display = "flex";
+}
+function closeResetFacilityPasswordModal_() {
+  const modal = document.getElementById("resetFacilityPasswordModal");
+  if (modal) { modal.classList.add("d-none"); modal.style.display = "none"; }
+  PENDING_RESET_FACILITY_ = null;
+}
+function confirmResetFacilityPassword_() {
+  const acc = PENDING_RESET_FACILITY_;
+  if (!acc || !isStaffUser_()) return;
+  const scope = staffStationScope_();
+  const st = String(acc.stationCode || acc.maTram || "").trim().toUpperCase();
+  if (scope && st !== scope) { alert("Cơ sở này không thuộc trạm phụ trách của bạn."); return; }
+  showLoading("Đang đặt lại mật khẩu cơ sở...");
+  google.script.run
+    .withSuccessHandler(function(res) {
+      hideLoading();
+      if (!res || !res.success) { alert((res && res.message) || "Đặt lại mật khẩu thất bại. Backend cần hàm resetFacilityPassword."); return; }
+      const temp = res.tempPassword || res.temporaryPassword || res.newPassword || "";
+      const result = document.getElementById("resetFacilityPasswordResult");
+      result.classList.remove("d-none");
+      result.innerHTML = '<div class="alert alert-success py-2 mb-0">✅ Đã đặt lại mật khẩu.' +
+        (temp ? '<br>Mật khẩu tạm (chỉ hiện một lần): <b style="font-size:18px">' + escHtml_(temp) + '</b> ' +
+          '<button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + String(temp).replace(/'/g, "\\'") + '\')">Sao chép</button>' : '') +
+        '<br><span class="small">Gửi mật khẩu tạm cho cơ sở. Cơ sở phải đổi mật khẩu khi đăng nhập lần đầu.</span></div>';
+      document.getElementById("btnConfirmResetFacilityPassword").classList.add("d-none");
+    })
+    .withFailureHandler(function(err) {
+      hideLoading();
+      alert("Chưa đặt lại được: " + (err && err.message) + "\nBackend Apps Script cần thêm hàm resetFacilityPassword.");
+    })
+    .resetFacilityPassword({
+      actor: CURRENT_USER,
+      actorUsername: CURRENT_USER.username,
+      facilityId: acc.facilityId || acc.id || "",
+      username: acc.username || "",
+      phone: acc.phone || acc.dienThoai || "",
+      stationCode: st,
+      mustChangePassword: true
+    });
 }

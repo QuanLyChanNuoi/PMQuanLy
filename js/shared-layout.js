@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.11";
+  const PM_SOFTWARE_VERSION = "2026.12.27.12";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -658,41 +658,35 @@
 
     const overlayHtml =
       '<div id="sharedGuestWelcomeBox" role="dialog" aria-modal="true" aria-labelledby="guestOverlayTitle">' +
-        '<div class="card border-0 shadow-lg overflow-hidden" style="max-width: 860px; width: 100%; border-radius: 18px;">' +
-          '<div class="text-center text-white px-3 px-md-5 py-4" style="background: linear-gradient(135deg, #0b5fa5 0%, #0a7ea4 100%);">' +
-            '<div class="small fw-bold text-uppercase mb-2" style="letter-spacing: .06em; opacity: .92;">Chi cục Chăn nuôi và Thú y TP.HCM · Phòng Quản lý Chăn nuôi</div>' +
-            '<h4 id="guestOverlayTitle" class="fw-bold mb-1 fs-4">Hệ thống Quản lý &amp; Điều tra Chăn nuôi</h4>' +
-            '<p class="small mb-0" style="opacity: .92;">Vui lòng chọn nhóm người dùng để đăng nhập hoặc đăng ký tài khoản.</p>' +
-          '</div>' +
-          '<div class="card-body p-3 p-md-4" style="background: #f6f9fc;">' +
+        '<div class="card border-0 shadow-lg" style="max-width: 860px; width: 100%; border-radius: 16px; background:#fff;">' +
+          '<div class="card-body p-4 p-md-5">' +
+            '<div class="text-center mb-4">' +
+              '<span class="badge rounded-pill px-3 py-2 mb-3" style="background:#e3f0fb;color:#0b5fa5;font-size:.78rem;letter-spacing:.02em;">CHI CỤC CHĂN NUÔI VÀ THÚ Y TP.HCM — PHÒNG QUẢN LÝ CHĂN NUÔI</span>' +
+              '<h4 id="guestOverlayTitle" class="fw-bold mb-2" style="color:#0b6fbd;">Chào mừng đến với Hệ thống Quản lý &amp; Điều tra Chăn nuôi</h4>' +
+              '<p class="small text-muted mb-0">Chọn nhóm đối tượng bên dưới để mở cửa sổ đăng nhập hoặc đăng ký tài khoản.</p>' +
+            '</div>' +
             '<div class="row g-3">' +
               '<div class="col-md-6">' +
-                '<div class="p-4 rounded-4 bg-white h-100 d-flex flex-column justify-content-between" style="border: 1px solid #d7e6f2; box-shadow: 0 6px 18px rgba(11,95,165,.08); cursor:pointer;" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">' +
-                  '<div>' +
-                    '<div class="d-flex align-items-center gap-2 mb-2"><span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white" style="width:38px;height:38px;background:#198754;font-size:18px;">🏡</span><div class="fw-bold fs-6" style="color:#0b5fa5;">Cơ sở chăn nuôi</div></div>' +
-                    '<div class="small text-muted mb-2">Hộ, trang trại, doanh nghiệp</div>' +
-                    '<p class="small text-dark mb-3">Tự kê khai phiếu điều tra hàng quý và theo dõi trạng thái xác nhận.</p>' +
-                  '</div>' +
-                  '<div onclick="event.stopPropagation()">' +
-                    '<button type="button" class="btn btn-danger fw-bold w-100 mb-2" onclick="sharedGmailLogin_()">Đăng nhập bằng Gmail</button>' +
+                '<div class="p-4 rounded-3 h-100 d-flex flex-column" style="background:#eaf6ee;border:1.5px solid #198754;">' +
+                  '<div class="fw-bold mb-2" style="color:#146c43;">🏡 Cơ sở chăn nuôi (Hộ / Trang trại / Doanh nghiệp)</div>' +
+                  '<p class="small text-dark mb-3">Tự kê khai phiếu điều tra chăn nuôi hàng quý (Heo, Gia cầm, Trâu Bò Dê Cừu) và theo dõi trạng thái xác nhận của Trạm Khu vực.</p>' +
+                  '<div class="mt-auto">' +
+                    '<button type="button" class="btn btn-outline-danger bg-white fw-bold w-100 mb-2" onclick="sharedGmailLogin_()">Đăng nhập bằng Gmail</button>' +
                     '<div class="d-flex gap-2 flex-wrap">' +
-                      '<button type="button" class="btn btn-sm btn-success fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">Đăng nhập tài khoản cấp</button>' +
-                      '<button type="button" class="btn btn-sm btn-outline-success bg-white fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'register\')">Đăng ký Cơ sở mới</button>' +
+                      '<button type="button" class="btn btn-success fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">🔑 Đăng nhập Cơ sở</button>' +
+                      '<button type="button" class="btn btn-outline-success bg-white fw-bold px-3" onclick="openSharedAuthPopup(\'FACILITY\', \'register\')">📝 Đăng ký Cơ sở mới</button>' +
                     '</div>' +
                     '<a href="javascript:void(0)" class="small fw-semibold text-decoration-none d-inline-block mt-2" onclick="openSharedAuthPopup(\'FACILITY\', \'forgot\')">Quên mật khẩu tài khoản cấp?</a>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
               '<div class="col-md-6">' +
-                '<div class="p-4 rounded-4 bg-white h-100 d-flex flex-column justify-content-between" style="border: 1px solid #d7e6f2; box-shadow: 0 6px 18px rgba(11,95,165,.08); cursor:pointer;" onclick="openSharedAuthPopup(\'STAFF\', \'login\')">' +
-                  '<div>' +
-                    '<div class="d-flex align-items-center gap-2 mb-2"><span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white" style="width:38px;height:38px;background:#0b5fa5;font-size:18px;">🏢</span><div class="fw-bold fs-6" style="color:#0b5fa5;">Cán bộ Trạm Khu vực &amp; Phòng Quản lý Chăn nuôi</div></div>' +
-                    '<div class="small text-muted mb-2">Cán bộ chuyên môn, quản lý</div>' +
-                    '<p class="small text-dark mb-3">Phê duyệt phiếu, tổng hợp số liệu và xuất báo cáo.</p>' +
-                  '</div>' +
-                  '<div class="d-flex gap-2 flex-wrap" onclick="event.stopPropagation()">' +
-                    '<button type="button" class="btn btn-sm btn-primary fw-bold px-3" onclick="openSharedAuthPopup(\'STAFF\', \'login\')">Đăng nhập</button>' +
-                    '<button type="button" class="btn btn-sm btn-outline-primary bg-white fw-bold px-3" onclick="openSharedAuthPopup(\'STAFF\', \'register\')">Đăng ký</button>' +
+                '<div class="p-4 rounded-3 h-100 d-flex flex-column" style="background:#e8f2fc;border:1.5px solid #0b6fbd;">' +
+                  '<div class="fw-bold mb-2" style="color:#0b5fa5;">🏢 Cán bộ Trạm Khu vực &amp; Phòng QLCN</div>' +
+                  '<p class="small text-dark mb-3">Phê duyệt phiếu điều tra cơ sở, nhập liệu kiểm tra, tổng hợp số liệu tổng đàn, quy mô, CNC, VietGAHP và xuất báo cáo tháng.</p>' +
+                  '<div class="d-flex gap-2 flex-wrap mt-auto">' +
+                    '<button type="button" class="btn btn-primary fw-bold px-3" onclick="openSharedAuthPopup(\'STAFF\', \'login\')">🔑 Đăng nhập Cán bộ</button>' +
+                    '<button type="button" class="btn btn-outline-primary bg-white fw-bold px-3" onclick="openSharedAuthPopup(\'STAFF\', \'register\')">📝 Đăng ký Cán bộ</button>' +
                   '</div>' +
                 '</div>' +
               '</div>' +

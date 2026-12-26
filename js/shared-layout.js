@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.3";
+  const PM_SOFTWARE_VERSION = "2026.12.27.4";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -752,6 +752,11 @@
               '</div>' +
 
               '<form id="sharedPopupLoginForm" onsubmit="sharedSubmitAuthPopupLogin(event)">' +
+                '<div id="popGmailLoginBox" class="mb-3">' +
+                  '<button type="button" class="btn btn-outline-danger w-100 fw-bold py-2 shadow-sm" onclick="sharedGmailLogin_()">Đăng nhập bằng Gmail</button>' +
+                  '<div class="small text-muted text-center mt-1">Quên mật khẩu Gmail vui lòng khôi phục qua Google; đổi Gmail liên hệ trạm khu vực.</div>' +
+                  '<div class="d-flex align-items-center gap-2 my-3"><hr class="flex-fill m-0" /><span class="small text-muted fw-bold">Tài khoản do Chi cục cấp</span><hr class="flex-fill m-0" /></div>' +
+                '</div>' +
                 '<div class="mb-2">' +
                   '<label id="lblPopupLoginUser" for="popLoginUser" class="form-label small fw-bold mb-1">Tài khoản</label>' +
                   '<input type="text" id="popLoginUser" class="form-control form-control-sm" required />' +
@@ -767,7 +772,7 @@
                   '</div>' +
                 '</div>' +
                 '<div id="popAuthAlert" class="alert alert-danger py-2 px-3 small mb-2 mt-2 d-none"></div>' +
-                '<button type="submit" id="btnPopLoginSubmit" class="btn btn-primary btn-sm w-100 fw-bold mt-2">Đăng nhập ngay</button>' +
+                '<button type="submit" id="btnPopLoginSubmit" class="btn btn-primary btn-sm w-100 fw-bold mt-2">Đăng nhập</button>' +
               '</form>' +
 
               '<form id="sharedPopupRegisterForm" class="d-none" onsubmit="sharedSubmitAuthPopupRegister(event)">' +
@@ -859,7 +864,7 @@
 
               '<form id="sharedPopupForgotForm" class="d-none" onsubmit="sharedSubmitForgotPassword(event)">' +
                 '<div id="popForgotFacHint" class="alert alert-info py-2 px-3 small mb-2">' +
-                  'Đối với <b>Cơ sở chăn nuôi</b>, nếu quên mật khẩu vui lòng liên hệ Cán bộ Trạm CNTY phụ trách địa bàn hoặc Phòng Quản lý chăn nuôi (ĐT: <b>0932818832</b>) để được kiểm tra và cấp lại.' +
+                  'Quên mật khẩu chỉ áp dụng <b>tài khoản do Chi cục cấp</b>: vui lòng liên hệ Cán bộ Trạm CNTY phụ trách địa bàn hoặc Phòng Quản lý chăn nuôi (ĐT: <b>0932818832</b>) để được đặt lại mật khẩu tạm. Đăng nhập bằng Gmail thì khôi phục mật khẩu qua Google.' +
                 '</div>' +
                 '<div id="popForgotStaffFields">' +
                   '<div class="mb-2">' +
@@ -1044,6 +1049,11 @@
     }
   };
 
+  window.sharedGmailLogin_ = function() {
+    if (typeof handleSingleGmailLogin === "function") { handleSingleGmailLogin(); return; }
+    window.location.href = "dieutra.html";
+  };
+
   window.switchSharedAuthTab = function(mode) {
     activeAuthTabMode_ = (mode === "register" || mode === "forgot") ? mode : "login";
     const isReg = activeAuthTabMode_ === "register";
@@ -1080,13 +1090,15 @@
     if (staffFields) staffFields.classList.toggle("d-none", isFacility);
     if (forgotFacHint) forgotFacHint.classList.toggle("d-none", !isFacility);
     if (forgotStaffFields) forgotStaffFields.classList.toggle("d-none", isFacility);
+    const gmailBox = document.getElementById("popGmailLoginBox");
+    if (gmailBox) gmailBox.classList.toggle("d-none", !isFacility);
 
     if (titleEl) {
       const prefix = isForgot ? "❓ Quên mật khẩu — " : (isReg ? "📝 Đăng ký — " : "🔑 Đăng nhập — ");
       titleEl.textContent = prefix + (isFacility ? "Cơ sở chăn nuôi" : "Cán bộ Trạm / Phòng");
     }
-    if (lblUser) lblUser.textContent = isFacility ? "Số điện thoại hoặc Gmail (*)" : "Tài khoản SĐT / Mã NV (*)";
-    if (inpUser) inpUser.placeholder = isFacility ? "VD: 0909123456 hoặc ten@gmail.com" : "VD: kv1 hoặc admin";
+    if (lblUser) lblUser.textContent = isFacility ? "Số điện thoại hoặc tên đăng nhập (*)" : "Tài khoản SĐT / Mã NV (*)";
+    if (inpUser) inpUser.placeholder = isFacility ? "VD: 0909123456" : "VD: kv1 hoặc admin";
 
     if (isFacility && isReg) ensureDiaBanOptionsLoaded_();
   };
@@ -1299,7 +1311,7 @@
         alertEl.classList.remove("d-none");
       }
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "Đăng nhập ngay"; }
+      if (btn) { btn.disabled = false; btn.textContent = "Đăng nhập"; }
     }
   };
 

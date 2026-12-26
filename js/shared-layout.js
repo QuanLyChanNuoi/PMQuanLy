@@ -7,8 +7,8 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.25.3";
-  const PM_SOFTWARE_UPDATED = "25/12/2026";
+  const PM_SOFTWARE_VERSION = "2026.12.27.1";
+  const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
   const SHARED_ORG_CONFIG = {

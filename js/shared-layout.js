@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.33";
+  const PM_SOFTWARE_VERSION = "2026.12.27.34";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -585,7 +585,7 @@
     const navHtml = SHARED_MENU_ITEMS.map(function(item) {
       const isActive = item.matchPages.indexOf(curPage) !== -1;
       const activeCls = isActive ? " active" : "";
-      const staffOnlyAttr = (item.id === "tongdan" || item.id === "dvvn") ? ' data-staff-only="true"' : "";
+      const staffOnlyAttr = (item.id === "dvvn") ? ' data-staff-only="true"' : "";
       if (item.isDvvn) {
         const clickHandler = (typeof openExternalDvvnTab === "function")
           ? "openExternalDvvnTab(this)"

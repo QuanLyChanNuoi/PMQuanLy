@@ -1090,12 +1090,18 @@ function confirmResetFacilityPassword_() {
       hideLoading();
       if (!res || !res.success) { alert((res && res.message) || "Đặt lại mật khẩu thất bại. Backend cần hàm resetFacilityPassword."); return; }
       const temp = res.tempPassword || res.temporaryPassword || res.newPassword || "";
+      const facilityName = acc.facilityName || acc.fullName || acc.ownerName || "";
+      const loginName = res.username || acc.username || acc.phone || acc.dienThoai || "";
+      window.__RESET_FACILITY_COPY_TEXT = (facilityName ? "Cơ sở: " + facilityName + "\n" : "") +
+        "Tên đăng nhập: " + loginName + "\nMật khẩu tạm: " + temp +
+        "\nVui lòng đổi mật khẩu khi đăng nhập lần đầu.";
       const result = document.getElementById("resetFacilityPasswordResult");
       result.classList.remove("d-none");
       result.innerHTML = '<div class="alert alert-success py-2 mb-0">✅ Đã đặt lại mật khẩu.' +
-        (temp ? '<br>Mật khẩu tạm (chỉ hiện một lần): <b style="font-size:18px">' + escHtml_(temp) + '</b> ' +
-          '<button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + String(temp).replace(/'/g, "\\'") + '\')">Sao chép</button>' : '') +
-        '<br><span class="small">Gửi mật khẩu tạm cho cơ sở. Cơ sở phải đổi mật khẩu khi đăng nhập lần đầu.</span></div>';
+        (temp ? '<br>Tên đăng nhập: <b>' + escHtml_(loginName) + '</b>' +
+          '<br>Mật khẩu tạm (chỉ hiện một lần): <b style="font-size:18px">' + escHtml_(temp) + '</b> ' +
+          '<button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="copyResetFacilityPassword_()">Sao chép</button>' : '') +
+        '<br><span class="small">Nhấn Sao chép để copy tên đăng nhập và mật khẩu tạm gửi cơ sở. Cơ sở phải đổi mật khẩu khi đăng nhập lần đầu.</span></div>';
       document.getElementById("btnConfirmResetFacilityPassword").classList.add("d-none");
     })
     .withFailureHandler(function(err) {
@@ -1111,4 +1117,13 @@ function confirmResetFacilityPassword_() {
       stationCode: st,
       mustChangePassword: true
     });
+}
+function copyResetFacilityPassword_() {
+  const text = window.__RESET_FACILITY_COPY_TEXT || "";
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){ alert("Đã sao chép tên đăng nhập và mật khẩu tạm."); });
+  } else {
+    prompt("Sao chép nội dung gửi cơ sở:", text);
+  }
 }

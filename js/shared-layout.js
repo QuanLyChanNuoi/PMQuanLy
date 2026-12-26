@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.6";
+  const PM_SOFTWARE_VERSION = "2026.12.27.7";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -514,6 +514,7 @@
       '<a id="btnHeaderHome" href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
       '<div id="userBadgeArea" class="d-none text-end">' +
         '<span id="badgeStation" class="badge bg-light text-dark mb-1 mb-sm-0">ALL</span>' +
+        '<span id="badgeUserEmail" class="badge bg-warning text-dark ms-1 mb-1 mb-sm-0 d-none"></span>' +
         '<button type="button" id="btnHeaderChangePwd" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" onclick="openSharedChangePasswordModal()" title="Đổi mật khẩu">🔑 Đổi MK</button>' +
         '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' + logoutExpr + '">Thoát</button>' +
       '</div>';
@@ -1703,6 +1704,12 @@
 
         if (badgeArea) badgeArea.classList.remove("d-none");
         if (badgeText) badgeText.innerText = "🏢 " + label;
+        const badgeEmail = document.getElementById("badgeUserEmail");
+        if (badgeEmail) {
+          const em = user.email || (String(user.username || "").indexOf("@") !== -1 ? user.username : "");
+          badgeEmail.innerText = em ? ("✉️ " + em) : "";
+          badgeEmail.classList.toggle("d-none", !em);
+        }
 
         if (!isFac) {
           if (authBox) authBox.classList.add("d-none");

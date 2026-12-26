@@ -444,6 +444,12 @@ function onAuthSuccess(user, isRestoring) {
   document.getElementById("userBadgeArea")?.classList.remove("d-none");
 
   const isFac = (user.accountType === "FACILITY");
+  const badgeEmail = document.getElementById("badgeUserEmail");
+  if (badgeEmail) {
+    const em = user.email || (String(user.username || "").indexOf("@") !== -1 ? user.username : "");
+    badgeEmail.innerText = em ? ("✉️ " + em) : "";
+    badgeEmail.classList.toggle("d-none", !em);
+  }
   const badgeSt = document.getElementById("badgeStation");
   if (badgeSt) {
     badgeSt.innerText = isFac
@@ -744,7 +750,7 @@ function handleGoogleCredentialResponse(response) {
     setDetectedGmailUI(info.email, info.name || "");
     if (window.__GMAIL_LOGIN_USER_CLICKED) {
       window.__GMAIL_LOGIN_USER_CLICKED = false;
-      executeGmailSyncLogin(info.email, info.name || "");
+      showGmailConfirm_(info.email, info.name || "");
     }
   }
 }
@@ -765,9 +771,82 @@ function setDetectedGmailUI(email, displayName) {
 }
 
 function triggerAutoDetectedGmail() {
-  // Hàm này chỉ được gọi từ nút bấm của người dùng, không gọi khi tải trang.
-  if (!DETECTED_BROWSER_GMAIL) return;
-  executeGmailSyncLogin(DETECTED_BROWSER_GMAIL, DETECTED_BROWSER_NAME);
+  // Bấm nút chỉ mở xác nhận, chưa đăng nhập ngay.
+  showGmailConfirm_(DETECTED_BROWSER_GMAIL, DETECTED_BROWSER_NAME);
+}
+
+let PENDING_GMAIL_LOGIN_ = null;
+function ensureGmailConfirmDom_() {
+  if (document.getElementById("gmailConfirmOverlay")) return;
+  const wrap = document.createElement("div");
+  wrap.id = "gmailConfirmOverlay";
+  wrap.setAttribute("role", "dialog");
+  wrap.style.cssText = "position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;";
+  wrap.innerHTML =
+    '<div style="background:#fff;border-radius:14px;max-width:430px;width:100%;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.25);text-align:center;">' +
+      '<div style="font-size:17px;font-weight:700;margin-bottom:8px;">Đăng nhập bằng Gmail này?</div>' +
+      '<div id="gmailConfirmEmail" style="font-size:16px;font-weight:700;color:#0d6efd;word-break:break-all;margin-bottom:6px;"></div>' +
+      '<div id="gmailConfirmName" class="small text-muted mb-2"></div>' +
+      '<div id="gmailConfirmChangeBox" class="d-none text-start mb-2">' +
+        '<label class="form-label small fw-bold">Nhập Gmail muốn dùng</label>' +
+        '<input type="email" id="gmailConfirmInput" class="form-control" autocomplete="email" placeholder="ten@gmail.com">' +
+        '<div class="small text-muted mt-1">Chạm vào ô để trình duyệt gợi ý tài khoản Gmail đã lưu trên máy.</div>' +
+      '</div>' +
+      '<div class="d-flex gap-2 mt-3">' +
+        '<button type="button" class="btn btn-outline-secondary fw-bold flex-fill" onclick="changeGmailAccount_()">Đổi tài khoản</button>' +
+        '<button type="button" class="btn btn-primary fw-bold flex-fill" onclick="confirmGmailLogin_()">Tiếp tục</button>' +
+      '</div>' +
+      '<button type="button" class="btn btn-link btn-sm text-muted mt-2" onclick="closeGmailConfirm_()">Hủy</button>' +
+    '</div>';
+  document.body.appendChild(wrap);
+}
+function showGmailConfirm_(email, displayName) {
+  ensureGmailConfirmDom_();
+  const clean = String(email || "").trim().toLowerCase();
+  PENDING_GMAIL_LOGIN_ = { email: clean, name: displayName || "" };
+  const elEmail = document.getElementById("gmailConfirmEmail");
+  const elName = document.getElementById("gmailConfirmName");
+  const changeBox = document.getElementById("gmailConfirmChangeBox");
+  const input = document.getElementById("gmailConfirmInput");
+  if (elEmail) elEmail.innerText = clean || "Chưa chọn Gmail";
+  if (elName) elName.innerText = displayName || "";
+  if (changeBox) changeBox.classList.toggle("d-none", !!clean);
+  if (input) input.value = clean;
+  const ov = document.getElementById("gmailConfirmOverlay");
+  if (ov) ov.style.display = "flex";
+  if (!clean && input) setTimeout(function(){ input.focus(); }, 50);
+}
+function changeGmailAccount_() {
+  // Xóa Gmail lưu sẵn để không lặng lẽ dùng lại, cho chọn/nhập tài khoản khác.
+  try { localStorage.removeItem(SAVED_GMAIL_KEY); } catch (e) {}
+  DETECTED_BROWSER_GMAIL = ""; DETECTED_BROWSER_NAME = "";
+  const lbl = document.getElementById("lblAutoDetectedGmail");
+  if (lbl) lbl.innerText = "Đăng nhập bằng Gmail";
+  if (window.google && google.accounts && google.accounts.id && GOOGLE_OAUTH_CLIENT_ID) {
+    closeGmailConfirm_();
+    window.__GMAIL_LOGIN_USER_CLICKED = true;
+    try { google.accounts.id.prompt(); return; } catch (e) {}
+  }
+  const changeBox = document.getElementById("gmailConfirmChangeBox");
+  const input = document.getElementById("gmailConfirmInput");
+  const elEmail = document.getElementById("gmailConfirmEmail");
+  if (changeBox) changeBox.classList.remove("d-none");
+  if (elEmail) elEmail.innerText = "Chọn Gmail khác";
+  if (input) { input.value = ""; input.focus(); }
+}
+function closeGmailConfirm_() {
+  const ov = document.getElementById("gmailConfirmOverlay");
+  if (ov) ov.style.display = "none";
+  PENDING_GMAIL_LOGIN_ = null;
+}
+function confirmGmailLogin_() {
+  const input = document.getElementById("gmailConfirmInput");
+  const typed = input ? String(input.value || "").trim().toLowerCase() : "";
+  const email = typed || (PENDING_GMAIL_LOGIN_ && PENDING_GMAIL_LOGIN_.email) || "";
+  if (!email || email.indexOf("@") === -1) { alert("Vui lòng nhập đúng địa chỉ Gmail!"); if (input) input.focus(); return; }
+  const name = (PENDING_GMAIL_LOGIN_ && PENDING_GMAIL_LOGIN_.name) || "";
+  closeGmailConfirm_();
+  executeGmailSyncLogin(email, name);
 }
 
 function handleQuickGmailSync() {
@@ -778,7 +857,7 @@ function handleQuickGmailSync() {
     if (emailInput) emailInput.focus();
     return;
   }
-  executeGmailSyncLogin(email, DETECTED_BROWSER_NAME);
+  showGmailConfirm_(email, DETECTED_BROWSER_NAME);
 }
 
 function executeGmailSyncLogin(email, displayName) {
@@ -791,6 +870,7 @@ function executeGmailSyncLogin(email, displayName) {
       hideLoading();
       if (!res || !res.success) { alert(res ? res.message : "Không thể đồng bộ Gmail!"); return; }
       if (res.isExisting && res.user) {
+        if (!res.user.email) res.user.email = cleanMail;
         onAuthSuccess(res.user);
         return;
       }

@@ -522,7 +522,7 @@ function backToPortalChoice() {
   if (bar) {
     const who = CURRENT_USER ? (CURRENT_USER.facilityName || CURRENT_USER.fullName || CURRENT_USER.username || "") : "";
     bar.className = "alert alert-success py-2 px-3 mb-3 small fw-bold";
-    bar.textContent = "✅ Đang đăng nhập" + (who ? ": " + who : "") + " — chọn hình thức kê khai bên dưới. Phiên đăng nhập vẫn giữ, muốn kết thúc bấm Đăng xuất ở trên.";
+    bar.textContent = "✅ Đang đăng nhập" + (who ? ": " + who : "");
   }
   if (typeof window.syncSharedAuthUI === "function") window.syncSharedAuthUI();
   if (typeof loadDashboardStats === "function") loadDashboardStats();

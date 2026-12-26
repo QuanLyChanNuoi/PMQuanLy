@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.17";
+  const PM_SOFTWARE_VERSION = "2026.12.27.18";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -287,6 +287,7 @@
       'body[data-portal-mode="facility"] .admin-only {' +
       '  display: none !important;' +
       '}' +
+      '@media (min-width: 768px) { #sharedGuestWelcomeBox .row { flex-wrap: nowrap; } #sharedGuestWelcomeBox .col-md-6 { flex: 0 0 50%; max-width: 50%; } }' +
       '#sharedGuestWelcomeBox {' +
       '  position: fixed;' +
       '  inset: 0;' +
@@ -735,7 +736,7 @@
     if (document.getElementById("sharedAuthActionModal")) return;
 
     const modalHtml =
-      '<div class="modal fade" id="sharedAuthActionModal" tabindex="-1" aria-labelledby="sharedAuthActionTitle" aria-hidden="true" style="z-index: 1070;">' +
+      '<div class="modal fade" id="sharedAuthActionModal" data-bs-backdrop="false" tabindex="-1" aria-labelledby="sharedAuthActionTitle" aria-hidden="true" style="z-index: 1070;">' +
         '<div class="modal-dialog modal-dialog-centered">' +
           '<div class="modal-content">' +
             '<div class="modal-header bg-primary text-white py-2">' +
@@ -1166,7 +1167,10 @@
     const modalEl = document.getElementById("sharedAuthActionModal");
     if (!modalEl) return;
 
-    // Popup đăng nhập/đăng ký chồng lên trang chào mừng như phiên bản cũ.
+    // Popup đăng nhập/đăng ký chồng lên trang chào mừng như phiên bản cũ:
+    // không ẩn chào mừng, hai thẻ vẫn dàn ngang phía sau.
+    const welcomeBox = document.getElementById("sharedGuestWelcomeBox");
+    if (welcomeBox) { welcomeBox.style.display = "flex"; welcomeBox.style.visibility = "visible"; welcomeBox.removeAttribute("aria-hidden"); }
     if (window.bootstrap && window.bootstrap.Modal) {
       authActionModalBS_ = window.bootstrap.Modal.getOrCreateInstance(modalEl);
       authActionModalBS_.show();

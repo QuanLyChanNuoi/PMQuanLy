@@ -1,5 +1,5 @@
 /* PMQuanLy service worker: chi cache tai nguyen tinh, khong cache dang nhap/so lieu */
-const CACHE = "pmquanly-static-v20261227";
+const CACHE = "pmquanly-static-v20261227b";
 const STATIC_RE = /\.(?:css|js|svg|png|jpg|jpeg|webp|ico|webmanifest)$/i;
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {

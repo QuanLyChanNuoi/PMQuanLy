@@ -376,7 +376,7 @@ function handleRegister() {
     fullName: document.getElementById("regName").value,
     stationCode: document.getElementById("regStation").value
   };
-  showLoading("Đang đăng ký tài khoản cán bộ...");
+  showLoading("Đang đăng ký tài khoản chuyên viên...");
   google.script.run
     .withSuccessHandler(res => {
       hideLoading();
@@ -662,7 +662,7 @@ function openForgotModal() {
   if (/^kv[1-9]$/i.test(curLoginUser)) {
     const st = curLoginUser.toUpperCase();
     if (document.getElementById("fgStation")) document.getElementById("fgStation").value = st;
-    if (document.getElementById("fgFullName")) document.getElementById("fgFullName").value = "Cán bộ điều tra " + st;
+    if (document.getElementById("fgFullName")) document.getElementById("fgFullName").value = "Chuyên viên điều tra " + st;
   }
   const modal = document.getElementById("forgotPwdModal");
   if (modal) modal.style.display = "flex";
@@ -998,7 +998,7 @@ function facilityLoginMethod_(acc) {
   return email && !acc.hasPassword ? "GMAIL" : "ISSUED";
 }
 function toggleFacilityAccountManagerPanel(forceState) {
-  if (!isStaffUser_()) { alert("🔒 Chức năng này chỉ dành cho admin, cán bộ Phòng và cán bộ trạm!"); return; }
+  if (!isStaffUser_()) { alert("🔒 Chức năng này chỉ dành cho admin, chuyên viên Phòng và chuyên viên trạm!"); return; }
   const panel = document.getElementById("facilityAccountManagerPanel");
   if (!panel) return;
   const shouldShow = (typeof forceState === "boolean") ? forceState : panel.classList.contains("d-none");
@@ -1066,7 +1066,7 @@ function openResetFacilityPasswordModal_(index) {
   document.getElementById("resetFacilityPasswordInfo").innerHTML =
     "Cơ sở: <b>" + escHtml_(name) + "</b><br>Số điện thoại: <b>" + escHtml_(acc.phone || acc.dienThoai || "") +
     "</b><br>Trạm phụ trách: <b>" + escHtml_(acc.stationCode || acc.maTram || "") + "</b>" +
-    "<br><span class='text-danger'>Mật khẩu cũ sẽ hết hiệu lực. Mật khẩu tạm hiện một lần để cán bộ gửi cơ sở; cơ sở phải đổi mật khẩu khi đăng nhập lần đầu.</span>";
+    "<br><span class='text-danger'>Mật khẩu cũ sẽ hết hiệu lực. Mật khẩu tạm hiện một lần để chuyên viên gửi cơ sở; cơ sở phải đổi mật khẩu khi đăng nhập lần đầu.</span>";
   const result = document.getElementById("resetFacilityPasswordResult");
   result.classList.add("d-none"); result.innerHTML = "";
   document.getElementById("btnConfirmResetFacilityPassword").classList.remove("d-none");

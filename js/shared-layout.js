@@ -3,11 +3,11 @@
  * CHI CỤC CHĂN NUÔI VÀ THÚ Y THÀNH PHỐ HỒ CHÍ MINH - PHÒNG QUẢN LÝ CHĂN NUÔI
  * - Co giãn Header & Topbar chuẩn điện thoại (iOS/Android), không bóp chữ dọc
  * - Tự động chuyển sang JSONP (<script>) và mở khung iframe trực tiếp khi Safari chặn
- * - Lớp phủ chào mừng toàn màn hình khi chưa đăng nhập; tách biệt Cơ sở (FACILITY) & Cán bộ (STAFF)
+ * - Lớp phủ chào mừng toàn màn hình khi chưa đăng nhập; tách biệt Cơ sở (FACILITY) & Chuyên viên (STAFF)
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.24";
+  const PM_SOFTWARE_VERSION = "2026.12.27.25";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -658,7 +658,7 @@
   }
 
 
-  // Khung nhắc ngày lễ & lịch nghỉ cán bộ, công chức + hiệu ứng theo mùa (bổ sung, không đổi thiết kế mặt tiền)
+  // Khung nhắc ngày lễ & lịch nghỉ chuyên viên, công chức + hiệu ứng theo mùa (bổ sung, không đổi thiết kế mặt tiền)
   var PM_HOLIDAYS_ = [
     ["Tết Dương lịch", "2026-01-01", "2026-01-04", "Nghỉ 01–04/01/2026, làm bù thứ Bảy 10/01/2026 (theo thông báo chính thức)"],
     ["Tết Nguyên đán Bính Ngọ", "2026-02-14", "2026-02-22", "Nghỉ 14–22/02/2026 (27 tháng Chạp – mùng 6 tháng Giêng)"],
@@ -730,7 +730,7 @@
     var season = pmSeason_();
     var toggle = season ? '<button type="button" id="pmSeasonToggleBtn" class="btn btn-sm btn-outline-secondary py-0" style="font-size:.75rem;" onclick="togglePmSeasonEffect_()">' + (pmEffectOff_() ? "Bật hiệu ứng theo mùa" : "Tắt hiệu ứng theo mùa") + '</button>' : "";
     return '<div class="mt-3 p-3 rounded-3" style="background:#f4f8fc;border:1px solid #cfe3f5;">' +
-      '<div class="d-flex justify-content-between align-items-center gap-2 mb-1"><span class="fw-bold small" style="color:#0b5fa5;">🗓️ Ngày lễ sắp tới &amp; lịch nghỉ cán bộ, công chức</span>' + toggle + '</div>' +
+      '<div class="d-flex justify-content-between align-items-center gap-2 mb-1"><span class="fw-bold small" style="color:#0b5fa5;">🗓️ Ngày lễ sắp tới &amp; lịch nghỉ chuyên viên, công chức</span>' + toggle + '</div>' +
       '<ul class="small text-dark mb-1" style="padding-left:1.1rem;">' + items + '</ul>' +
       '<div class="text-muted" style="font-size:.72rem;">Lịch nghỉ theo thông báo chính thức của cơ quan có thẩm quyền.</div>' +
     '</div>';
@@ -957,7 +957,7 @@
                     '</select>' +
                   '</div>' +
                   '<div class="col-12">' +
-                    '<label for="popRegFullName" class="form-label small fw-bold mb-1">Họ và tên cán bộ (*)</label>' +
+                    '<label for="popRegFullName" class="form-label small fw-bold mb-1">Họ và tên chuyên viên (*)</label>' +
                     '<input type="text" id="popRegFullName" class="form-control form-control-sm" />' +
                   '</div>' +
                   '<div class="col-12">' +
@@ -983,16 +983,16 @@
 
               '<form id="sharedPopupForgotForm" class="d-none" onsubmit="sharedSubmitForgotPassword(event)">' +
                 '<div id="popForgotFacHint" class="alert alert-info py-2 px-3 small mb-2">' +
-                  'Quên mật khẩu chỉ áp dụng <b>tài khoản do Chi cục cấp</b>: vui lòng liên hệ Cán bộ Trạm CNTY phụ trách địa bàn hoặc Phòng Quản lý chăn nuôi để được đặt lại mật khẩu tạm. Đăng nhập bằng Gmail thì khôi phục mật khẩu qua Google.' +
+                  'Quên mật khẩu chỉ áp dụng <b>tài khoản do Chi cục cấp</b>: vui lòng liên hệ Chuyên viên Trạm CNTY phụ trách địa bàn hoặc Phòng Quản lý chăn nuôi để được đặt lại mật khẩu tạm. Đăng nhập bằng Gmail thì khôi phục mật khẩu qua Google.' +
                 '</div>' +
                 '<div id="popForgotStaffFields">' +
                   '<div class="mb-2">' +
-                    '<label for="popForgotUser" class="form-label small fw-bold mb-1">Tài khoản cán bộ cần khôi phục (*)</label>' +
+                    '<label for="popForgotUser" class="form-label small fw-bold mb-1">Tài khoản chuyên viên cần khôi phục (*)</label>' +
                     '<input type="text" id="popForgotUser" class="form-control form-control-sm" placeholder="VD: kv1 hoặc SĐT đăng ký" />' +
                   '</div>' +
                   '<div class="row g-2 mb-2">' +
                     '<div class="col-md-6">' +
-                      '<label for="popForgotFullName" class="form-label small fw-bold mb-1">Họ tên cán bộ xác minh (*)</label>' +
+                      '<label for="popForgotFullName" class="form-label small fw-bold mb-1">Họ tên chuyên viên xác minh (*)</label>' +
                       '<input type="text" id="popForgotFullName" class="form-control form-control-sm" placeholder="Nhập đúng họ tên đã ĐK" />' +
                     '</div>' +
                     '<div class="col-md-6">' +
@@ -1255,7 +1255,7 @@
 
     if (titleEl) {
       const prefix = isForgot ? "❓ Quên mật khẩu — " : (isReg ? "📝 Đăng ký — " : "🔑 Đăng nhập — ");
-      titleEl.textContent = prefix + (isFacility ? "Cơ sở chăn nuôi" : "Cán bộ Trạm / Phòng");
+      titleEl.textContent = prefix + (isFacility ? "Cơ sở chăn nuôi" : "Chuyên viên Trạm / Phòng");
     }
     if (lblUser) lblUser.textContent = isFacility ? "Số điện thoại hoặc tên đăng nhập (*)" : "Tài khoản SĐT / Mã NV (*)";
     if (inpUser) inpUser.placeholder = isFacility ? "VD: 0909123456" : "VD: kv1 hoặc admin";
@@ -1591,7 +1591,7 @@
     const confirmPassword = String(document.getElementById("popForgotConfirmPass")?.value || "").trim();
 
     if (!username || !fullName || !stationCode || !newPassword) {
-      showMsg("Vui lòng nhập đầy đủ Tài khoản, Họ tên cán bộ, Đơn vị và Mật khẩu mới!", false);
+      showMsg("Vui lòng nhập đầy đủ Tài khoản, Họ tên chuyên viên, Đơn vị và Mật khẩu mới!", false);
       return;
     }
     if (newPassword.length < 4) {

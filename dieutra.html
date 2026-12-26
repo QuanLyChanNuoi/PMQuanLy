@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Quản lý Chăn nuôi">
-  <link rel="apple-touch-icon" href="./assets/icon-pwa.svg">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -96,7 +96,7 @@
             <button type="button" class="btn btn-sm btn-light fw-bold py-0 px-2" onclick="toggleFacilityAccountManagerPanel(false)">✕ Đóng</button>
           </div>
           <div class="card-body p-3 bg-light">
-            <div class="small text-dark mb-2">Quên mật khẩu chỉ áp dụng <b>tài khoản do Chi cục cấp</b>. Cán bộ trạm chỉ thấy cơ sở thuộc trạm mình; Phòng Quản lý chăn nuôi và admin thấy tất cả. Cơ sở đăng nhập bằng Gmail không đặt lại mật khẩu tại đây.</div>
+            <div class="small text-dark mb-2">Quên mật khẩu chỉ áp dụng <b>tài khoản do Chi cục cấp</b>. Chuyên viên trạm chỉ thấy cơ sở thuộc trạm mình; Phòng Quản lý chăn nuôi và admin thấy tất cả. Cơ sở đăng nhập bằng Gmail không đặt lại mật khẩu tại đây.</div>
             <div class="d-flex gap-2 flex-wrap mb-2">
               <input type="text" id="txtFacilityAccountSearch" class="form-control form-control-sm" style="max-width:360px" placeholder="Tìm theo tên cơ sở, số điện thoại, Gmail..." oninput="renderFacilityAccountsTable_()">
               <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="loadFacilityAccountsTable()">🔄 Tải lại danh sách</button>
@@ -132,7 +132,7 @@
                   <input type="password" id="admNewPassword" class="form-control form-control-sm" placeholder="Ít nhất 4 ký tự">
                 </div>
                 <div class="col-12 col-md-3">
-                  <label class="form-label small fw-bold mb-1">Họ và tên cán bộ (*)</label>
+                  <label class="form-label small fw-bold mb-1">Họ và tên chuyên viên (*)</label>
                   <input type="text" id="admNewFullName" class="form-control form-control-sm" placeholder="VD: Nguyễn Thị Lan">
                 </div>
                 <div class="col-6 col-md-2">
@@ -178,7 +178,7 @@
                 <thead class="table-warning text-center">
                   <tr>
                     <th style="width:120px;">Tài khoản</th>
-                    <th>Họ và tên cán bộ</th>
+                    <th>Họ và tên chuyên viên</th>
                     <th style="width:155px;">Đơn vị / Trạm KV</th>
                     <th style="width:225px;">Chức danh phân quyền</th>
                     <th style="width:95px;">Tùy chọn</th>
@@ -366,12 +366,12 @@
                     <span class="fs-4">🏢</span>
                   </div>
                   <div class="fw-bold text-primary" style="font-size:15.5px;">2. Dành cho Trạm CNTY và Nhân viên Thú y</div>
-                  <div class="small text-muted mt-1">Đăng nhập cán bộ 9 Trạm KV &amp; Phòng QLCN, đăng ký cán bộ mới, điều tra trực tiếp và ký xác nhận phiếu.</div>
+                  <div class="small text-muted mt-1">Đăng nhập chuyên viên 9 Trạm KV &amp; Phòng QLCN, đăng ký chuyên viên mới, điều tra trực tiếp và ký xác nhận phiếu.</div>
                 </div>
 
                 <div id="portalStaffArea" class="d-none mt-3 p-3 border border-primary rounded-3 bg-white shadow-sm">
                   <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="fw-bold text-primary m-0">🏢 CÁN BỘ TRẠM CNTY &amp; PHÒNG QLCN</h6>
+                    <h6 class="fw-bold text-primary m-0">🏢 CHUYÊN VIÊN TRẠM CNTY &amp; PHÒNG QLCN</h6>
                     <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="switchAuthPortal('none')">Thu gọn ✕</button>
                   </div>
 
@@ -408,7 +408,7 @@
                       <input type="password" id="regPass" class="form-control" placeholder="Tạo mật khẩu">
                     </div>
                     <div class="mb-2">
-                      <label class="form-label mb-1">Họ và tên cán bộ (*)</label>
+                      <label class="form-label mb-1">Họ và tên chuyên viên (*)</label>
                       <input type="text" id="regName" class="form-control" placeholder="VD: Nguyễn Văn A">
                     </div>
                     <div class="mb-3">
@@ -744,8 +744,8 @@
               <span id="pendingCountBadge" class="badge bg-danger ms-1">0 phiếu chờ</span>
             </div>
             <div class="d-flex align-items-center flex-wrap gap-1">
-              <button type="button" class="btn btn-sm btn-outline-primary fw-bold py-0 px-2" onclick="openSigModal('collector_default')" title="Ký hoặc cập nhật chữ ký mẫu của Cán bộ để dùng duyệt nhanh/đồng loạt">
-                🖊️ Chữ ký mẫu Cán bộ
+              <button type="button" class="btn btn-sm btn-outline-primary fw-bold py-0 px-2" onclick="openSigModal('collector_default')" title="Ký hoặc cập nhật chữ ký mẫu của Chuyên viên để dùng duyệt nhanh/đồng loạt">
+                🖊️ Chữ ký mẫu Chuyên viên
               </button>
               <button type="button" id="btnBatchConfirmSelected" class="btn btn-sm btn-success fw-bold py-0 px-2 shadow-sm" onclick="handleBatchConfirmSelected()">
                 ✅ Xác nhận &amp; Cấp số đồng loạt (<span id="lblSelectedPendingCount">0</span> phiếu)
@@ -883,10 +883,10 @@
                 </div>
 
                 <div class="col-md-6">
-                  <label class="form-label">2. Chữ ký NGƯỜI THU THẬP THÔNG TIN (Cán bộ Trạm CNTY):</label>
+                  <label class="form-label">2. Chữ ký NGƯỜI THU THẬP THÔNG TIN (Chuyên viên Trạm CNTY):</label>
                   <div id="collectorSigInteractiveBox">
                     <div class="sig-preview-box" onclick="openSigModal('collector')">
-                      <span id="sigCollectorPlaceholder" class="text-muted">✍️ Chạm vào đây để Cán bộ điều tra ký tên</span>
+                      <span id="sigCollectorPlaceholder" class="text-muted">✍️ Chạm vào đây để Chuyên viên điều tra ký tên</span>
                       <img id="sigCollectorImg" class="d-none" />
                     </div>
                     <div class="form-check mt-2">
@@ -896,8 +896,8 @@
                   </div>
                   <div id="collectorSigFacilityNotice" class="d-none border rounded-3 p-3 bg-light text-center text-secondary" style="min-height:110px; display:flex; align-items:center; justify-content:center;">
                     <div class="small">
-                      ⏳ <b>Phần ký xác nhận của Cán bộ Trạm CNTY Khu vực:</b><br/>
-                      Sau khi cơ sở gửi phiếu, Cán bộ Trạm phụ trách địa bàn sẽ kiểm tra thông tin và ký xác nhận vào bên này.
+                      ⏳ <b>Phần ký xác nhận của Chuyên viên Trạm CNTY Khu vực:</b><br/>
+                      Sau khi cơ sở gửi phiếu, Chuyên viên Trạm phụ trách địa bàn sẽ kiểm tra thông tin và ký xác nhận vào bên này.
                     </div>
                   </div>
                 </div>
@@ -965,7 +965,7 @@
       <select id="pwdTargetSelect" class="form-select form-select-sm fw-bold">
         <option value="">Đang tải danh sách tài khoản...</option>
       </select>
-      <div class="small text-muted mt-1">Admin có thể đổi mật khẩu cho chính mình hoặc đặt lại mật khẩu cho bất kỳ Trạm KV / Cán bộ nào.</div>
+      <div class="small text-muted mt-1">Admin có thể đổi mật khẩu cho chính mình hoặc đặt lại mật khẩu cho bất kỳ Trạm KV / Chuyên viên nào.</div>
     </div>
 
     <div class="mb-2">
@@ -1022,8 +1022,8 @@
     </div>
 
     <div class="mb-2">
-      <label class="form-label">3. Họ và tên cán bộ đã đăng ký (*)</label>
-      <input type="text" id="fgFullName" class="form-control" placeholder="VD: Nguyễn Văn A (hoặc: Cán bộ điều tra KV1)">
+      <label class="form-label">3. Họ và tên chuyên viên đã đăng ký (*)</label>
+      <input type="text" id="fgFullName" class="form-control" placeholder="VD: Nguyễn Văn A (hoặc: Chuyên viên điều tra KV1)">
     </div>
 
     <div class="mb-2 p-2 rounded bg-light border">
@@ -1260,8 +1260,8 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227v"></script>
-<script src="./js/JS_Auth.js?v=20261227h"></script>
+<script src="./js/shared-layout.js?v=20261227w"></script>
+<script src="./js/JS_Auth.js?v=20261227i"></script>
 <script src="./js/JS_Signature.js"></script>
 <script src="./js/JS_Survey_Core.js"></script>
 <script src="./js/JS_Survey_Heo_CNC.js"></script>

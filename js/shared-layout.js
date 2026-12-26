@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.23";
+  const PM_SOFTWARE_VERSION = "2026.12.27.24";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -736,6 +736,32 @@
     '</div>';
   }
 
+
+  /* Lien ket cai dat Android / iPhone / PC */
+  window.pmInstallApp_ = function (platform) {
+    if (platform === "android") {
+      var d = window.__pmDeferredInstall;
+      if (d) { d.prompt(); d.userChoice.then(function () { window.__pmDeferredInstall = null; }); return; }
+      alert("Cài trên Android: mở trang này bằng Chrome, bấm menu ⋮ rồi chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.");
+    } else if (platform === "iphone") {
+      alert("Cài trên iPhone: mở trang này bằng Safari, bấm nút Chia sẻ rồi chọn “Thêm vào Màn hình chính”.");
+    }
+  };
+  function pmInstallLinksHtml_(light) {
+    var color = light ? "#ffffff" : "#0b5fa5";
+    var sep = light ? "rgba(255,255,255,.6)" : "#9db9d4";
+    function link(label, action) {
+      return '<a href="#" onclick="' + action + 'return false;" style="color:' + color + ';font-weight:700;text-decoration:none;">' + label + '</a>';
+    }
+    return '<span class="pm-install-links" style="white-space:nowrap;">📲 ' +
+      link("Cài Android", "pmInstallApp_('android');") +
+      ' <span style="color:' + sep + ';">|</span> ' +
+      link("Cài iPhone", "pmInstallApp_('iphone');") +
+      ' <span style="color:' + sep + ';">|</span> ' +
+      '<a href="https://github.com/QuanLyChanNuoi/PMQuanLy/releases/latest" target="_blank" rel="noopener" style="color:' + color + ';font-weight:700;text-decoration:none;">Tải bản PC</a>' +
+      '</span>';
+  }
+
   function renderGuestWelcomeBanner_(curPage) {
     if (curPage !== "index.html" && curPage !== "") return;
     if (document.getElementById("sharedGuestWelcomeBox")) return;
@@ -772,6 +798,7 @@
               '</div>' +
             '</div>' +
             pmHolidayFrameHtml_() +
+            '<div class="text-center mt-3 small">' + pmInstallLinksHtml_(false) + '</div>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -1706,6 +1733,7 @@
           '<div class="gov-footer-bottom d-flex justify-content-between flex-wrap gap-1">' +
             '<span>' + SHARED_ORG_CONFIG.copyrightOwner + '</span>' +
             '<span>' + SHARED_ORG_CONFIG.copyrightNote + '</span>' +
+            pmInstallLinksHtml_(true) +
             '<span>Phiên bản: v' + PM_SOFTWARE_VERSION + ' (cập nhật ' + PM_SOFTWARE_UPDATED + ') &nbsp;·&nbsp; <span id="pmVersionCheckStatus">Đang kiểm tra bản mới nhất trên GitHub...</span></span>' +
           '</div>' +
         '</div>' +
@@ -1865,6 +1893,7 @@
       window.addEventListener("beforeinstallprompt", function (e) {
         e.preventDefault();
         deferred = e;
+        window.__pmDeferredInstall = e;
         showBar("<b>Cài Quản lý Chăn nuôi</b> lên màn hình chính để mở như ứng dụng.", true);
       });
       if (isIos) {

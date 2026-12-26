@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.27";
+  const PM_SOFTWARE_VERSION = "2026.12.27.28";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -754,10 +754,10 @@
     function link(label, action) {
       return '<a href="#" onclick="' + action + 'return false;" style="color:' + color + ';font-weight:700;text-decoration:none;">' + label + '</a>';
     }
-    return '<span class="pm-install-links" style="white-space:nowrap;">📲 ' +
-      link("Cài Android", "pmInstallApp_('android');") +
+    return '<span class="pm-install-links" style="display:inline-block;line-height:1.7;">📲 ' +
+      link("Cài Android từ webapp", "pmInstallApp_('android');") +
       ' <span style="color:' + sep + ';">|</span> ' +
-      '<a href="https://github.com/QuanLyChanNuoi/PMQuanLy/releases/download/android-latest/PMQuanLy-Android.apk" style="color:' + color + ';font-weight:700;text-decoration:none;">Tải APK</a>' +
+      '<a href="https://github.com/QuanLyChanNuoi/PMQuanLy/releases/download/android-latest/PMQuanLy-Android.apk" style="color:' + color + ';font-weight:700;text-decoration:none;">Tải APK Android</a>' +
       ' <span style="color:' + sep + ';">|</span> ' +
       link("Cài iPhone", "pmInstallApp_('iphone');") +
       ' <span style="color:' + sep + ';">|</span> ' +

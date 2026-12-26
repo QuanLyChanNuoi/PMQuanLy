@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.25";
+  const PM_SOFTWARE_VERSION = "2026.12.27.26";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -642,6 +642,7 @@
       '</div>' +
       '<div id="sidebarUserStatusBox" class="d-none mt-3 p-2 rounded-3 bg-success-subtle border border-success">' +
         '<div class="small fw-bold text-success mb-2" id="sidebarBadgeStation">🏢 Đã đăng nhập</div>' +
+        '<button type="button" id="btnToggleAdminPanel" class="btn btn-sm btn-outline-dark w-100 fw-bold py-0 mb-2 d-none" onclick="toggleAdminPanelVisibility_()">Ẩn bảng quản trị</button>' +
         '<div class="d-flex gap-1">' +
           '<button type="button" class="btn btn-sm btn-outline-primary flex-fill py-0 fw-bold" onclick="openSharedChangePasswordModal()">🔑 Đổi MK</button>' +
           '<button type="button" class="btn btn-sm btn-outline-danger flex-fill py-0 fw-bold" onclick="' + logoutExpr + '">Thoát</button>' +
@@ -1818,6 +1819,54 @@
     });
   }
 
+
+  function isAdminSessionUser_(user) {
+    if (!user || isFacilityAccount_(user)) return false;
+    var code = String(user.stationCode || "").toUpperCase();
+    var role = String(user.role || user.chucDanh || user.title || "").toLowerCase();
+    var name = String(user.fullName || "").toLowerCase();
+    return code === "ALL" || role.indexOf("admin") !== -1 || role.indexOf("quản trị") !== -1 || name.indexOf("quản trị viên") !== -1;
+  }
+  function adminPanelHidden_() {
+    try { return localStorage.getItem("PMQL_ADMIN_PANEL_HIDDEN") === "1"; } catch (e) { return false; }
+  }
+  function ensureSharedAdminPanel_() {
+    if (document.getElementById("globalAdminMenu") || document.getElementById("adminDashboardPanel") || document.getElementById("sharedAdminPanel")) return;
+    var main = document.querySelector("main") || document.querySelector(".portal-main-content") || document.querySelector(".main-container");
+    if (!main) return;
+    var panel = document.createElement("div");
+    panel.id = "sharedAdminPanel";
+    panel.className = "card border-primary shadow-sm mb-3";
+    panel.innerHTML = '<div class="card-body py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2 bg-primary-subtle rounded-3">' +
+      '<div class="fw-bold text-primary">⚙️ BẢNG ĐIỀU KHIỂN QUẢN TRỊ &amp; THỐNG KÊ</div>' +
+      '<div class="d-flex flex-wrap gap-2">' +
+      '<a class="btn btn-sm btn-primary fw-bold shadow-sm" href="./dieutra.html">🏢 Quản lý tài khoản cơ sở</a>' +
+      '<a class="btn btn-sm btn-warning text-dark fw-bold shadow-sm" href="./dieutra.html">👥 Tài khoản &amp; Phân quyền</a>' +
+      '<a class="btn btn-sm btn-success fw-bold shadow-sm" href="./tongdan.html">📊 Tổng đàn &amp; quét tự động</a>' +
+      '</div></div>';
+    main.insertBefore(panel, main.firstChild);
+  }
+  function applyAdminPanelVisibility_() {
+    var user = getCurrentSessionUser_();
+    var isAdmin = isAdminSessionUser_(user);
+    var btn = document.getElementById("btnToggleAdminPanel");
+    if (btn) {
+      btn.classList.toggle("d-none", !isAdmin);
+      btn.textContent = adminPanelHidden_() ? "Hiện bảng quản trị" : "Ẩn bảng quản trị";
+    }
+    if (!isAdmin) return;
+    ensureSharedAdminPanel_();
+    var hidden = adminPanelHidden_();
+    ["globalAdminMenu", "adminDashboardPanel", "sharedAdminPanel"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.toggle("d-none", hidden);
+    });
+  }
+  window.toggleAdminPanelVisibility_ = function() {
+    try { localStorage.setItem("PMQL_ADMIN_PANEL_HIDDEN", adminPanelHidden_() ? "0" : "1"); } catch (e) {}
+    applyAdminPanelVisibility_();
+  };
+
   function syncSharedAuthUI_() {
     try {
       const user = getCurrentSessionUser_();
@@ -1854,6 +1903,7 @@
         if (authBox) authBox.classList.remove("d-none");
         if (loggedBox) loggedBox.classList.add("d-none");
       }
+      applyAdminPanelVisibility_();
     } catch (e) {}
   }
 

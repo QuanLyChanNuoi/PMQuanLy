@@ -516,6 +516,7 @@ function backToPortalChoice() {
   document.body.classList.remove("survey-mode-active");
   document.getElementById("dashBackToSurveyBar")?.classList.add("d-none");
   document.getElementById("dualPortalCardsRow")?.classList.remove("d-none");
+  document.getElementById("portalDashboardArea")?.classList.add("d-none");
   document.getElementById("authScreen")?.classList.remove("d-none");
   if (typeof switchAuthPortal === "function") switchAuthPortal("none");
   const bar = document.getElementById("portalChoiceStatusBar");
@@ -525,7 +526,6 @@ function backToPortalChoice() {
     bar.textContent = "✅ Đang đăng nhập" + (who ? ": " + who : "");
   }
   if (typeof window.syncSharedAuthUI === "function") window.syncSharedAuthUI();
-  if (typeof loadDashboardStats === "function") loadDashboardStats();
   document.getElementById("dualPortalCardsRow")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 

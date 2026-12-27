@@ -434,93 +434,96 @@
               </div>
             </div>
 
-            <!-- DASHBOARD PHÂN BỐ 9 TRẠM KHU VỰC (KV1..KV9) -->
+            <!-- DASHBOARD ĐIỀU TRA CHĂN NUÔI HÀNG QUÝ (KV1..KV9) -->
             <div id="portalDashboardArea" class="pt-2 border-top">
-              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                 <div>
-                  <h6 class="fw-bold text-primary m-0">📊 DASHBOARD PHÂN BỐ SỐ LƯỢNG PHIẾU THỰC HIỆN THEO TRẠM KHU VỰC (KV1 – KV9)</h6>
-                  <div class="small text-muted" id="dashUpdatedTime">Đang đồng bộ dữ liệu thời gian thực từ Google Sheets...</div>
+                  <h6 class="fw-bold text-primary m-0">📊 DASHBOARD ĐIỀU TRA CHĂN NUÔI HÀNG QUÝ THEO TRẠM KHU VỰC (KV1 – KV9)</h6>
+                  <div class="small text-muted" id="dashUpdatedTime">Đang đồng bộ dữ liệu từ hệ thống...</div>
                 </div>
                 <div class="d-flex align-items-center gap-1 flex-wrap">
-                  <select id="dashFilterYear" class="form-select form-select-sm w-auto fw-bold" onchange="loadDashboardStats()">
-                    <option value="ALL">Tất cả năm</option>
-                    <option value="2026" selected>Năm 2026</option>
-                    <option value="2027">Năm 2027</option>
-                    <option value="2028">Năm 2028</option>
-                    <option value="2029">Năm 2029</option>
-                    <option value="2030">Năm 2030</option>
-                    <option value="2031">Năm 2031</option>
-                    <option value="2032">Năm 2032</option>
-                  </select>
-                  <select id="dashFilterQuarter" class="form-select form-select-sm w-auto fw-bold" onchange="loadDashboardStats()">
-                    <option value="ALL" selected>Cả năm (4 Quý)</option>
-                    <option value="1">Quý 1 (01/01)</option>
-                    <option value="2">Quý 2 (01/04)</option>
-                    <option value="3">Quý 3 (01/07)</option>
-                    <option value="4">Quý 4 (01/10)</option>
-                  </select>
-                  <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="loadDashboardStats()">🔄 Làm mới</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="printDashReport_()">🖨️ In / PDF</button>
+                  <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="exportDashExcel_()">📥 Excel</button>
+                  <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="DASH_RECORDS_=null; loadDashboardStats()">🔄 Làm mới</button>
                 </div>
               </div>
 
-              <div class="row g-2 mb-3">
-                <div class="col-6 col-md-2">
-                  <div class="p-2 rounded-3 bg-primary text-white text-center shadow-sm h-100">
-                    <div class="small opacity-75">TỔNG SỐ PHIẾU</div>
-                    <div class="fs-4 fw-bold" id="kpiTotalAll">0</div>
-                  </div>
+              <div class="d-flex align-items-center gap-1 flex-wrap mb-2">
+                <select id="dashFilterYear" class="form-select form-select-sm w-auto fw-bold" onchange="loadDashboardStats()">
+                  <option value="ALL">Tất cả năm</option>
+                  <option value="2026" selected>Năm 2026</option>
+                  <option value="2027">Năm 2027</option>
+                  <option value="2028">Năm 2028</option>
+                  <option value="2029">Năm 2029</option>
+                  <option value="2030">Năm 2030</option>
+                  <option value="2031">Năm 2031</option>
+                  <option value="2032">Năm 2032</option>
+                </select>
+                <select id="dashFilterQuarter" class="form-select form-select-sm w-auto fw-bold" onchange="loadDashboardStats()">
+                  <option value="ALL" selected>Cả năm (4 Quý)</option>
+                  <option value="1">Quý 1 (01/01)</option>
+                  <option value="2">Quý 2 (01/04)</option>
+                  <option value="3">Quý 3 (01/07)</option>
+                  <option value="4">Quý 4 (01/10)</option>
+                </select>
+                <select id="dashFilterStation" class="form-select form-select-sm w-auto fw-bold" onchange="loadDashboardStats()">
+                  <option value="ALL" selected>Tất cả trạm KV</option>
+                  <option value="KV1">KV1</option><option value="KV2">KV2</option><option value="KV3">KV3</option>
+                  <option value="KV4">KV4</option><option value="KV5">KV5</option><option value="KV6">KV6</option>
+                  <option value="KV7">KV7</option><option value="KV8">KV8</option><option value="KV9">KV9</option>
+                </select>
+                <select id="dashFilterWard" class="form-select form-select-sm w-auto fw-bold" onchange="loadDashboardStats()">
+                  <option value="ALL" selected>Tất cả xã/phường</option>
+                </select>
+              </div>
+
+              <div class="d-flex gap-1 flex-wrap mb-3">
+                <button type="button" class="btn btn-sm btn-primary fw-bold dash-nav-btn" data-dash-section="overview" onclick="switchDashSection_('overview', this)">Tổng quan</button>
+                <button type="button" class="btn btn-sm btn-outline-primary fw-bold dash-nav-btn" data-dash-section="progress" onclick="switchDashSection_('progress', this)">Tiến độ phiếu</button>
+                <button type="button" class="btn btn-sm btn-outline-primary fw-bold dash-nav-btn" data-dash-section="species" onclick="switchDashSection_('species', this)">Đàn theo loài</button>
+                <button type="button" class="btn btn-sm btn-outline-primary fw-bold dash-nav-btn" data-dash-section="breed" onclick="switchDashSection_('breed', this)">Giống</button>
+                <button type="button" class="btn btn-sm btn-outline-primary fw-bold dash-nav-btn" data-dash-section="compare" onclick="switchDashSection_('compare', this)">So sánh kỳ</button>
+                <button type="button" class="btn btn-sm btn-outline-primary fw-bold dash-nav-btn" data-dash-section="quality" onclick="switchDashSection_('quality', this)">Chất lượng dữ liệu</button>
+              </div>
+
+              <div id="dashDataNote" class="small text-muted mb-2"></div>
+
+              <div id="dashSection_overview"><div id="dashOverviewBody" class="small text-muted">Đang tổng hợp...</div></div>
+
+              <div id="dashSection_progress" class="d-none">
+                <div class="row g-2 mb-3">
+                  <div class="col-6 col-md-2"><div class="p-2 rounded-3 bg-primary text-white text-center shadow-sm h-100"><div class="small opacity-75">TỔNG SỐ PHIẾU</div><div class="fs-4 fw-bold" id="kpiTotalAll">0</div></div></div>
+                  <div class="col-6 col-md-2"><div class="p-2 rounded-3 bg-primary-subtle text-primary border border-primary-subtle text-center h-100"><div class="small fw-semibold">🐖 Phiếu Heo</div><div class="fs-5 fw-bold" id="kpiTotalHeo">0</div></div></div>
+                  <div class="col-6 col-md-2"><div class="p-2 rounded-3 bg-success-subtle text-success border border-success-subtle text-center h-100"><div class="small fw-semibold">🐓 Gia cầm</div><div class="fs-5 fw-bold" id="kpiTotalGiaCam">0</div></div></div>
+                  <div class="col-6 col-md-2"><div class="p-2 rounded-3 bg-warning-subtle text-dark border border-warning-subtle text-center h-100"><div class="small fw-semibold">🐂 Trâu Bò Dê</div><div class="fs-5 fw-bold" id="kpiTotalTrauBo">0</div></div></div>
+                  <div class="col-6 col-md-2"><div class="p-2 rounded-3 bg-light text-success border text-center h-100"><div class="small fw-semibold">✅ Đã xác nhận</div><div class="fs-5 fw-bold" id="kpiTotalConfirmed">0</div></div></div>
+                  <div class="col-6 col-md-2"><div class="p-2 rounded-3 bg-light text-danger border text-center h-100"><div class="small fw-semibold">⏳ Chờ xác nhận</div><div class="fs-5 fw-bold" id="kpiTotalPending">0</div></div></div>
                 </div>
-                <div class="col-6 col-md-2">
-                  <div class="p-2 rounded-3 bg-primary-subtle text-primary border border-primary-subtle text-center h-100">
-                    <div class="small fw-semibold">🐖 Phiếu Heo</div>
-                    <div class="fs-5 fw-bold" id="kpiTotalHeo">0</div>
-                  </div>
-                </div>
-                <div class="col-6 col-md-2">
-                  <div class="p-2 rounded-3 bg-success-subtle text-success border border-success-subtle text-center h-100">
-                    <div class="small fw-semibold">🐓 Gia cầm</div>
-                    <div class="fs-5 fw-bold" id="kpiTotalGiaCam">0</div>
-                  </div>
-                </div>
-                <div class="col-6 col-md-2">
-                  <div class="p-2 rounded-3 bg-warning-subtle text-dark border border-warning-subtle text-center h-100">
-                    <div class="small fw-semibold">🐂 Trâu Bò Dê</div>
-                    <div class="fs-5 fw-bold" id="kpiTotalTrauBo">0</div>
-                  </div>
-                </div>
-                <div class="col-6 col-md-2">
-                  <div class="p-2 rounded-3 bg-light text-success border text-center h-100">
-                    <div class="small fw-semibold">✅ Đã xác nhận</div>
-                    <div class="fs-5 fw-bold" id="kpiTotalConfirmed">0</div>
-                  </div>
-                </div>
-                <div class="col-6 col-md-2">
-                  <div class="p-2 rounded-3 bg-light text-danger border text-center h-100">
-                    <div class="small fw-semibold">⏳ Chờ xác nhận</div>
-                    <div class="fs-5 fw-bold" id="kpiTotalPending">0</div>
-                  </div>
+                <div class="table-responsive">
+                  <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13.5px;">
+                    <thead class="table-light text-center">
+                      <tr>
+                        <th style="width:90px;">Mã Trạm</th>
+                        <th>Đơn vị Trạm Chăn nuôi và Thú y Khu vực</th>
+                        <th style="width:75px;">01-Heo</th>
+                        <th style="width:85px;">02-Gia cầm</th>
+                        <th style="width:85px;">03-Trâu bò</th>
+                        <th style="width:85px;">Tổng cộng</th>
+                        <th style="width:110px;">Trạng thái duyệt</th>
+                        <th style="width:22%;">Tỷ trọng phân bố</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashboardTableBody">
+                      <tr><td colspan="8" class="text-center text-muted py-3">Đang tải dữ liệu phân bố của 9 Trạm Khu vực...</td></tr>
+                    </tbody>
+                  </table>
                 </div>
               </div>
 
-              <div class="table-responsive">
-                <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 13.5px;">
-                  <thead class="table-light text-center">
-                    <tr>
-                      <th style="width:90px;">Mã Trạm</th>
-                      <th>Đơn vị Trạm Chăn nuôi và Thú y Khu vực</th>
-                      <th style="width:75px;">01-Heo</th>
-                      <th style="width:85px;">02-Gia cầm</th>
-                      <th style="width:85px;">03-Trâu bò</th>
-                      <th style="width:85px;">Tổng cộng</th>
-                      <th style="width:110px;">Trạng thái duyệt</th>
-                      <th style="width:22%;">Tỷ trọng phân bố</th>
-                    </tr>
-                  </thead>
-                  <tbody id="dashboardTableBody">
-                    <tr><td colspan="8" class="text-center text-muted py-3">Đang tải dữ liệu phân bố của 9 Trạm Khu vực...</td></tr>
-                  </tbody>
-                </table>
-              </div>
+              <div id="dashSection_species" class="d-none"><div id="dashSpeciesBody" class="small text-muted">Đang tổng hợp...</div></div>
+              <div id="dashSection_breed" class="d-none"><div id="dashBreedBody" class="small text-muted">Đang tổng hợp...</div></div>
+              <div id="dashSection_compare" class="d-none"><div id="dashCompareBody" class="small text-muted">Đang tổng hợp...</div></div>
+              <div id="dashSection_quality" class="d-none"><div id="dashQualityBody" class="small text-muted">Đang kiểm tra...</div></div>
             </div>
 
           </div>
@@ -1283,8 +1286,8 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227aj"></script>
-<script src="./js/JS_Auth.js?v=20261227q"></script>
+<script src="./js/shared-layout.js?v=20261227ak"></script>
+<script src="./js/JS_Auth.js?v=20261227r"></script>
 <script src="./js/JS_Signature.js"></script>
 <script src="./js/JS_Survey_Core.js"></script>
 <script src="./js/JS_Survey_Heo_CNC.js"></script>

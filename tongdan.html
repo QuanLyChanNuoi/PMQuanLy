@@ -1096,8 +1096,8 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227ao"></script>
-<script src="./js/dashboard-tong-dan.js?v=20261227ao"></script>
+<script src="./js/shared-layout.js?v=20261227ap"></script>
+<script src="./js/dashboard-tong-dan.js?v=20261227ap"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -2358,26 +2358,29 @@
       errBox.classList.add("d-none");
     }
 
+    // Thẻ tổng Tab 1 dùng cùng nguồn CSDL 168 địa bàn với panel chi tiết,
+    // tránh lệch với số tổng hợp tay 3CS (herdSummary) kỳ khác.
+    {
+      const rows = Array.isArray(b.wardBreakdown) ? b.wardBreakdown : [];
+      const sum = function(f) { return rows.reduce(function(a,w){ return a + Number(w[f]||0); }, 0); };
+      const wardsWith = function(f) { return rows.filter(function(w){ return !/chưa gắn xã/i.test(w.wardName||"") && Number(w[f]||0)>0; }).length; };
+      const un = function(f) { return rows.filter(function(w){ return /chưa gắn xã/i.test(w.wardName||""); }).reduce(function(a,w){ return a + Number(w[f]||0); }, 0); };
+      const setCard = function(valId, subId, totalF, farmsF, unit, suffix) {
+        const v = document.getElementById(valId), sb = document.getElementById(subId);
+        if (v) v.innerText = fmtNum(sum(totalF)) + (suffix || "");
+        if (sb) { const u = un(totalF);
+          sb.innerText = fmtNum(sum(farmsF)) + " " + unit + " | " + wardsWith(totalF) + " địa bàn có đàn" +
+            (u > 0 ? " | Chưa gắn địa bàn: " + fmtNum(u) : ""); }
+      };
+      setCard("valHeoTotal","subHeoDetail","heoTotal","heoFarms","cơ sở");
+      setCard("valTrauBoTotal","subTrauBoDetail","trauBoTotal","trauBoFarms","cơ sở");
+      setCard("valDeCuuTotal","subDeCuuDetail","deCuuTotal","deCuuFarms","cơ sở");
+      setCard("valGiaCamTotal","subGiaCamDetail","giaCamTotal","giaCamFarms","cơ sở");
+      setCard("valChoMeoTotal","subChoMeoDetail","choMeoTotal","choMeoFarms","hộ");
+      setCard("valChimYenTotal","subChimYenDetail","chimYenHouses","chimYenFarms","chủ nhà yến"," nhà");
+    }
     if (b.herdSummary) {
       const h = b.herdSummary;
-      document.getElementById("valHeoTotal").innerText = fmtNum(h.heo.total);
-      document.getElementById("subHeoDetail").innerText = fmtNum(h.heo.farms) + " cơ sở | Thịt: " + fmtNum(h.heo.heoThit) + " • Nái SS: " + fmtNum(h.heo.naiSinhSan);
-
-      document.getElementById("valTrauBoTotal").innerText = fmtNum(h.trauBo.total);
-      document.getElementById("subTrauBoDetail").innerText = fmtNum(h.trauBo.farms) + " cơ sở | Trâu: " + fmtNum(h.trauBo.trau) + " • Bò: " + fmtNum(h.trauBo.boTotal) + " (Bò sữa cái: " + fmtNum(h.trauBo.boSuaCai) + ")";
-
-      document.getElementById("valDeCuuTotal").innerText = fmtNum(h.deCuu.total);
-      document.getElementById("subDeCuuDetail").innerText = fmtNum(h.deCuu.farms) + " cơ sở | Dê: " + fmtNum(h.deCuu.de) + " • Cừu: " + fmtNum(h.deCuu.cuu);
-
-      document.getElementById("valGiaCamTotal").innerText = fmtNum(h.giaCam.total);
-      document.getElementById("subGiaCamDetail").innerText = fmtNum(h.giaCam.farms) + " cơ sở | Gà: " + fmtNum(h.giaCam.ga) + " • Vịt: " + fmtNum(h.giaCam.vit);
-
-      document.getElementById("valChoMeoTotal").innerText = fmtNum(h.choMeo.total);
-      document.getElementById("subChoMeoDetail").innerText = fmtNum(h.choMeo.farms) + " hộ | Chó: " + fmtNum(h.choMeo.cho) + " • Mèo: " + fmtNum(h.choMeo.meo);
-
-      document.getElementById("valChimYenTotal").innerText = fmtNum(h.chimYen.houses) + " nhà";
-      document.getElementById("subChimYenDetail").innerText = fmtNum(h.chimYen.owners) + " chủ nhà yến • Sản lượng: " + fmtNum(h.chimYen.yieldKg) + " kg";
-
       if (h.dvKhac) {
         const dv = h.dvKhac;
         const elDvCard = document.getElementById("valDvKhacSummary");

@@ -95,6 +95,20 @@
           '<td class="text-center">' + kSum.wardsWith + '/' + kWards.length + '</td>' +
           '<td class="text-end">' + pct(kSum.total, selCity.total) + '</td></tr>');
       }
+      var unRows = rows.filter(isUnassigned);
+      var unSum = sumRows(unRows, spCity);
+      if (unSum.total > 0 || unSum.farms > 0) {
+        kvRows.push('<tr class="table-light"><td class="fw-semibold">Chưa gắn địa bàn <span class="text-muted small">(đã tính trong tổng thành phố)</span></td>' +
+          '<td class="text-end fw-bold">' + fmt(unSum.total) + '</td>' +
+          '<td class="text-end">' + fmt(unSum.farms) + '</td>' +
+          '<td class="text-center">—</td>' +
+          '<td class="text-end">' + pct(unSum.total, selCity.total) + '</td></tr>');
+      }
+      kvRows.push('<tr class="table-success fw-bold"><td>Tổng toàn thành phố (= thẻ tổng ở trên)</td>' +
+        '<td class="text-end">' + fmt(selCity.total) + '</td>' +
+        '<td class="text-end">' + fmt(selCity.farms) + '</td>' +
+        '<td class="text-center">' + selCity.wardsWith + '/' + cityWards.length + '</td>' +
+        '<td class="text-end">100%</td></tr>');
       var cityTop = cityWards.filter(function (w) { return Number(w[spCity.total] || 0) > 0; })
         .sort(function (a, b) { return Number(b[spCity.total]) - Number(a[spCity.total]); })
         .slice(0, 10);
@@ -201,6 +215,11 @@
       '<tbody>' + bodyRows + '</tbody></table></div>' +
       '<div class="small fw-bold text-primary mb-1">' + spSel.label + ' — 10 xã/phường lớn nhất của Trạm ' + station +
       ' <span class="badge bg-warning text-dark">● Đang xem</span></div>' + topHtml +
+      (function(){ var u=sumRows(stRows.filter(isUnassigned), spSel);
+        return '<div class="small text-muted mt-2">Đối chiếu ' + esc(spSel.label) + ': tổng trạm <b>' + fmt(stSel.total) +
+        '</b> = địa bàn đã gắn xã/phường <b>' + fmt(stSel.total - u.total) + '</b>' +
+        (u.total>0 ? ' + chưa gắn địa bàn <b>' + fmt(u.total) + '</b> (' + fmt(u.farms) + ' ' + spSel.farmUnit + ')' : '') +
+        '. Cộng 9 trạm và phần chưa gắn địa bàn bằng tổng toàn thành phố ở thẻ trên.</div>'; })() +
       '</div>';
 
     if (typeof opts.onSpecies === "function") {

@@ -471,9 +471,9 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227ao"></script>
+<script src="./js/shared-layout.js?v=20261227ap"></script>
 <script src="./js/dashboard-dieu-tra.js?v=20261227am"></script>
-<script src="./js/dashboard-tong-dan.js?v=20261227ao"></script>
+<script src="./js/dashboard-tong-dan.js?v=20261227ap"></script>
 <script>
   const HUB_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   const HUB_TD_CACHE_KEY = "QLCN_HUB_TONGDAN_CACHE_V1";
@@ -651,7 +651,7 @@
     HUB_TD_BUNDLE = b;
     const lblPeriod = document.getElementById("tdPeriodLabel");
     const lblSync = document.getElementById("tdUpdatedTime");
-    if (lblPeriod) lblPeriod.innerText = b.periodLabel || "Báo cáo thống kê tổng đàn định kỳ";
+    if (lblPeriod) lblPeriod.innerText = "Kỳ báo cáo: " + (b.selectedPeriod || ((b.availablePeriods||[])[0] || "mới nhất")) + " · Nguồn: CSDL 168 địa bàn (thẻ tổng khớp chi tiết bên dưới)";
     if (lblSync) lblSync.innerText = "Cập nhật: " + (b.updatedAt || "");
 
     const errBox = document.getElementById("tdErrorAlert");
@@ -664,38 +664,31 @@
       }
     }
 
-    if (b.herdSummary) {
-      const h = b.herdSummary;
-      document.getElementById("tdValHeo").innerText = fmtViIntHub(h.heo.total);
-      document.getElementById("tdSubHeo").innerText = fmtViIntHub(h.heo.farms) + " cơ sở | Thịt: " + fmtViIntHub(h.heo.heoThit) + " • Nái SS: " + fmtViIntHub(h.heo.naiSinhSan);
-
-      document.getElementById("tdValTrauBo").innerText = fmtViIntHub(h.trauBo.total);
-      document.getElementById("tdSubTrauBo").innerText = fmtViIntHub(h.trauBo.farms) + " cơ sở | Trâu: " + fmtViIntHub(h.trauBo.trau) + " • Bò: " + fmtViIntHub(h.trauBo.boTotal) + " (Bò sữa cái: " + fmtViIntHub(h.trauBo.boSuaCai) + ")";
-
-      document.getElementById("tdValGiaCam").innerText = fmtViIntHub(h.giaCam.total);
-      document.getElementById("tdSubGiaCam").innerText = fmtViIntHub(h.giaCam.farms) + " cơ sở | Gà: " + fmtViIntHub(h.giaCam.ga) + " • Vịt: " + fmtViIntHub(h.giaCam.vit);
-
-      document.getElementById("tdValDeCuu").innerText = fmtViIntHub(h.deCuu.total);
-      document.getElementById("tdSubDeCuu").innerText = fmtViIntHub(h.deCuu.farms) + " cơ sở | Dê: " + fmtViIntHub(h.deCuu.de) + " • Cừu: " + fmtViIntHub(h.deCuu.cuu);
-
-      document.getElementById("tdValChoMeo").innerText = fmtViIntHub(h.choMeo.total);
-      document.getElementById("tdSubChoMeo").innerText = fmtViIntHub(h.choMeo.farms) + " hộ | Chó: " + fmtViIntHub(h.choMeo.cho) + " • Mèo: " + fmtViIntHub(h.choMeo.meo);
-
-      document.getElementById("tdValChimYen").innerText = fmtViIntHub(h.chimYen.houses) + " nhà";
-      document.getElementById("tdSubChimYen").innerText = fmtViIntHub(h.chimYen.owners) + " chủ nhà yến • Sản lượng: " + fmtViIntHub(h.chimYen.yieldKg) + " kg";
-
-      const dvRows = Array.isArray(b.wardBreakdown) ? b.wardBreakdown : [];
-      const dvTotal = dvRows.reduce(function(a, w) { return a + Number(w.dvKhacTotal || 0); }, 0);
-      const dvFarms = dvRows.reduce(function(a, w) { return a + Number(w.dvKhacFarms || 0); }, 0);
-      const elDv = document.getElementById("tdValDvKhac");
-      const elDvSub = document.getElementById("tdSubDvKhac");
-      if (elDv) elDv.innerText = fmtViIntHub(dvTotal);
-      if (elDvSub) {
-        const dv = h.dvKhac || {};
-        elDvSub.innerText = fmtViIntHub(dvFarms) + " hộ/CS | Thỏ: " + fmtViIntHub(dv.tho) +
-          " • Ong mật & Ong dú: " + fmtViIntHub(Number(dv.ongMat || 0) + Number(dv.ongDu || 0)) + " đàn" +
-          " • Hươu sao: " + fmtViIntHub(dv.huouSao) + " • Ngựa: " + fmtViIntHub(dv.ngua);
-      }
+    // Thẻ tổng và panel chi tiết dùng CÙNG nguồn CSDL 168 địa bàn, cùng kỳ,
+    // nên cộng phân bổ KV + chưa gắn địa bàn khớp đúng thẻ tổng ở trên.
+    // (herdSummary là số tổng hợp tay 3CS kỳ khác, không dùng cho thẻ này.)
+    {
+      const rows = Array.isArray(b.wardBreakdown) ? b.wardBreakdown : [];
+      const sum = function(f) { return rows.reduce(function(a,w){ return a + Number(w[f]||0); }, 0); };
+      const wardsWith = function(f) { return rows.filter(function(w){ return !/chưa gắn xã/i.test(w.wardName||"") && Number(w[f]||0)>0; }).length; };
+      const un = function(f) { return rows.filter(function(w){ return /chưa gắn xã/i.test(w.wardName||""); }).reduce(function(a,w){ return a + Number(w[f]||0); }, 0); };
+      const sub = function(farmsF, totalF, unit) {
+        const u = un(totalF);
+        return fmtViIntHub(sum(farmsF)) + " " + unit + " | " + wardsWith(totalF) + " địa bàn có đàn" +
+          (u > 0 ? " | Chưa gắn địa bàn: " + fmtViIntHub(u) : "");
+      };
+      const setCard = function(valId, subId, totalF, farmsF, unit, suffix) {
+        const v = document.getElementById(valId), sb = document.getElementById(subId);
+        if (v) v.innerText = fmtViIntHub(sum(totalF)) + (suffix || "");
+        if (sb) sb.innerText = sub(farmsF, totalF, unit);
+      };
+      setCard("tdValHeo","tdSubHeo","heoTotal","heoFarms","cơ sở");
+      setCard("tdValTrauBo","tdSubTrauBo","trauBoTotal","trauBoFarms","cơ sở");
+      setCard("tdValGiaCam","tdSubGiaCam","giaCamTotal","giaCamFarms","cơ sở");
+      setCard("tdValDeCuu","tdSubDeCuu","deCuuTotal","deCuuFarms","cơ sở");
+      setCard("tdValChoMeo","tdSubChoMeo","choMeoTotal","choMeoFarms","hộ");
+      setCard("tdValChimYen","tdSubChimYen","chimYenHouses","chimYenFarms","chủ nhà yến"," nhà");
+      setCard("tdValDvKhac","tdSubDvKhac","dvKhacTotal","dvKhacFarms","hộ/CS");
     }
     bindTdSpeciesCards();
     if (TD_SPECIES_CLICKED) {

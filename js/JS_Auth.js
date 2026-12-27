@@ -442,6 +442,7 @@ function onAuthSuccess(user, isRestoring) {
   document.getElementById("authScreen")?.classList.add("d-none");
   document.getElementById("homeScreen")?.classList.remove("d-none");
   document.getElementById("userBadgeArea")?.classList.remove("d-none");
+  document.getElementById("btnHeaderLogin")?.classList.add("d-none");
 
   const isFac = (user.accountType === "FACILITY");
   const badgeEmail = document.getElementById("badgeUserEmail");
@@ -517,6 +518,7 @@ function logout() {
   document.getElementById("bottomNav")?.classList.add("d-none");
   document.body.classList.remove("survey-mode-active");
   document.getElementById("userBadgeArea")?.classList.add("d-none");
+  document.getElementById("btnHeaderLogin")?.classList.remove("d-none");
   document.getElementById("authScreen")?.classList.remove("d-none");
   document.getElementById("globalAdminMenu")?.classList.add("d-none");
   document.getElementById("adminChiCucToolsPanel")?.classList.add("d-none");

@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.39";
+  const PM_SOFTWARE_VERSION = "2026.12.27.40";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -516,14 +516,14 @@
     const logoutExpr = "sharedPortalLogout('" + curPage + "')";
 
     const rightControlsHtml =
-      '<a id="btnHeaderHome" href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm">🏠 Trang chủ</a>' +
+      '<a id="btnHeaderHome" href="./index.html" class="btn btn-sm btn-warning fw-bold shadow-sm" style="height:32px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2;">🏠 Trang chủ</a>' +
       '<div id="userBadgeArea" class="d-none text-end">' +
-        '<span id="badgeStation" class="badge bg-light text-dark mb-1 mb-sm-0">ALL</span>' +
-        '<span id="badgeUserEmail" class="badge bg-warning text-dark ms-1 mb-1 mb-sm-0 d-none"></span>' +
-        '<button type="button" id="btnHeaderChangePwd" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" onclick="openSharedChangePasswordModal()" title="Đổi mật khẩu">🔑 Đổi MK</button>' +
-        '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" onclick="' + logoutExpr + '">Đăng xuất</button>' +
+        '<span id="badgeStation" class="badge bg-light text-dark mb-1 mb-sm-0" style="height:32px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2;">ALL</span>' +
+        '<span id="badgeUserEmail" class="badge bg-warning text-dark ms-1 mb-1 mb-sm-0 d-none" style="height:32px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2;"></span>' +
+        '<button type="button" id="btnHeaderChangePwd" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" style="height:32px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2;" onclick="openSharedChangePasswordModal()" title="Đổi mật khẩu">🔑 Đổi MK</button>' +
+        '<button type="button" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" style="height:32px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2;" onclick="' + logoutExpr + '">Đăng xuất</button>' +
       '</div>' +
-      '<button type="button" id="btnHeaderLogin" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">Đăng nhập</button>';
+      '<button type="button" id="btnHeaderLogin" class="btn btn-sm btn-light text-primary fw-bold ms-sm-1 py-0 px-2" style="height:32px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2;" onclick="openSharedAuthPopup(\'FACILITY\', \'login\')">Đăng nhập</button>';
 
     const headerHtml =
       '<div class="gov-topbar">' +

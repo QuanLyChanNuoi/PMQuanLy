@@ -508,26 +508,6 @@ function onAuthSuccess(user, isRestoring) {
   if (typeof window.syncSharedAuthUI === "function") window.syncSharedAuthUI();
 }
 
-function backToPortalChoice() {
-  // Quay lai chon hinh thuc ke khai, khong dang xuat: giu nguyen phien dang nhap.
-  document.getElementById("homeScreen")?.classList.add("d-none");
-  document.getElementById("surveyScreen")?.classList.add("d-none");
-  document.getElementById("bottomNav")?.classList.add("d-none");
-  document.body.classList.remove("survey-mode-active");
-  document.getElementById("dashBackToSurveyBar")?.classList.add("d-none");
-  document.getElementById("dualPortalCardsRow")?.classList.remove("d-none");
-  document.getElementById("portalDashboardArea")?.classList.add("d-none");
-  document.getElementById("authScreen")?.classList.remove("d-none");
-  if (typeof switchAuthPortal === "function") switchAuthPortal("none");
-  const bar = document.getElementById("portalChoiceStatusBar");
-  if (bar) {
-    const who = CURRENT_USER ? (CURRENT_USER.facilityName || CURRENT_USER.fullName || CURRENT_USER.username || "") : "";
-    bar.className = "alert alert-success py-2 px-3 mb-3 small fw-bold";
-    bar.textContent = "✅ Đang đăng nhập" + (who ? ": " + who : "");
-  }
-  if (typeof window.syncSharedAuthUI === "function") window.syncSharedAuthUI();
-  document.getElementById("dualPortalCardsRow")?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
 
 function logout() {
   clearAllSessionCache();

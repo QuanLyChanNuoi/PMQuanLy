@@ -533,7 +533,6 @@
           <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <span>THÔNG TIN KỲ ĐIỀU TRA &amp; CHỌN BIỂU MẪU</span>
             <span class="d-flex gap-1 flex-wrap">
-              <button type="button" class="btn btn-sm btn-outline-secondary fw-bold py-0 px-2" onclick="backToPortalChoice()">← Quay lại chọn hình thức kê khai</button>
               <button type="button" class="btn btn-sm btn-outline-primary fw-bold py-0 px-2" onclick="openDashboardView(document.getElementById('navTabDashboard'))">
                 📈 Xem Dashboard 9 Trạm
               </button>
@@ -839,7 +838,6 @@
       <div id="surveyScreen" class="d-none">
         <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
           <div class="d-flex align-items-center gap-2">
-            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="backToPortalChoice()">← Quay lại chọn hình thức kê khai</button>
             <button type="button" class="btn btn-sm btn-secondary" onclick="backToHome()">← Đổi mẫu phiếu</button>
             <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="clearDraftAndReset()" title="Xóa nháp đang nhập để làm mới">🗑️ Xóa nháp</button>
           </div>
@@ -922,7 +920,7 @@
             <div class="d-flex flex-wrap gap-2">
               <a id="btnOpenPdf" href="#" target="_blank" class="btn btn-sm btn-danger fw-bold">📄 Mở xem / Tải Phiếu PDF đã ký</a>
               <button type="button" id="btnNextFacilityAfterSave" class="btn btn-sm btn-primary fw-bold" onclick="resetForNextFacility()">+ Điều tra tiếp hộ mới</button>
-              <button type="button" id="btnExitAfterSave" class="btn btn-sm btn-secondary fw-bold d-none" onclick="backToPortalChoice()">← Quay lại chọn hình thức kê khai</button>
+              <button type="button" id="btnExitAfterSave" class="btn btn-sm btn-secondary fw-bold d-none" onclick="backToHome()">← Về Nhập phiếu &amp; Duyệt hồ sơ</button>
             </div>
           </div>
         </div>
@@ -1170,7 +1168,18 @@
   }
 
   function returnFromDashboardToWork() {
-    if (typeof backToPortalChoice === "function") backToPortalChoice();
+    // Dashboard <-> Nhap phieu & Duyet ho so truc tiep, khong qua chon Muc 1/Muc 2.
+    document.getElementById("authScreen")?.classList.add("d-none");
+    document.getElementById("dashBackToSurveyBar")?.classList.add("d-none");
+    document.getElementById("surveyScreen")?.classList.add("d-none");
+    document.getElementById("bottomNav")?.classList.add("d-none");
+    document.body.classList.remove("survey-mode-active");
+    document.getElementById("homeScreen")?.classList.remove("d-none");
+    document.getElementById("homeScreen")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function backToHome() {
+    returnFromDashboardToWork();
   }
 
   function reloadDvvnFrame() {
@@ -1244,7 +1253,7 @@
         sideStatus.classList.remove("d-none");
         if (sideBadge && badgeText) sideBadge.innerText = badgeText.innerText;
         // Khong an/hien the Muc 1/Muc 2 va Dashboard o day: dieu huong
-        // (openDashboardView/backToPortalChoice) so huu viec do, tranh trang trang.
+        // (openDashboardView/returnFromDashboardToWork) so huu viec do, tranh trang trang.
       } else {
         sideActions.classList.remove("d-none");
         sideStatus.classList.add("d-none");
@@ -1274,8 +1283,8 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227ai"></script>
-<script src="./js/JS_Auth.js?v=20261227p"></script>
+<script src="./js/shared-layout.js?v=20261227aj"></script>
+<script src="./js/JS_Auth.js?v=20261227q"></script>
 <script src="./js/JS_Signature.js"></script>
 <script src="./js/JS_Survey_Core.js"></script>
 <script src="./js/JS_Survey_Heo_CNC.js"></script>

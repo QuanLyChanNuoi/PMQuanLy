@@ -327,7 +327,7 @@
             </div>
 
             <!-- Chi tiết trạm đang chọn, dưới phần chung toàn thành phố -->
-            <div id="tdComparePanel"></div><div id="tdStationDetailPanel"></div>
+            <div id="tdComparePanel"></div><div id="tdStationDetailPanel"></div><div id="tdBaoCaoThangPanel"></div>
             <div id="boxWard168SpeciesDetail" class="d-none mb-3"></div>
             <div id="boxWard168Missing" class="alert alert-warning py-2 px-3 mb-3 d-none" style="font-size: 13px;"></div>
 
@@ -1096,8 +1096,9 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227aq"></script>
-<script src="./js/dashboard-tong-dan.js?v=20261227aq"></script>
+<script src="./js/shared-layout.js?v=20261227ar"></script>
+<script src="./js/dashboard-tong-dan.js?v=20261227ar"></script>
+<script src="./js/dashboard-bao-cao-thang.js?v=20261227ar"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1115,6 +1116,7 @@
   }
   function renderTdStationDetail_() {
     if (window.TdStationDetail && PORTAL_BUNDLE) TdStationDetail.renderCompare(document.getElementById("tdComparePanel"),{bundle:PORTAL_BUNDLE,station:tdSelectedStation_()});
+    if (window.TdBaoCaoThang && PORTAL_BUNDLE) TdBaoCaoThang.render(document.getElementById("tdBaoCaoThangPanel"),{bundle:PORTAL_BUNDLE,station:tdSelectedStation_()});
     if (window.TdStationDetail) {
       TdStationDetail.render(document.getElementById("tdStationDetailPanel"), {
         bundle: PORTAL_BUNDLE, station: tdSelectedStation_(), species: TD_SPECIES_KEY,
@@ -2443,6 +2445,7 @@
     renderStationSpeciesDetail_(CURRENT_STATION_VIEW_, { scroll: false });
 
     bindSpeciesCardClicks_();
+    if(window.TdBaoCaoThang) TdBaoCaoThang.render(document.getElementById("tdBaoCaoThangPanel"),{bundle:b,station:(typeof tdSelectedStation_==="function"?tdSelectedStation_():"ALL")});
 
     const tbQm = document.getElementById("tblScaleBody");
     if (tbQm && b.scaleSummary) {

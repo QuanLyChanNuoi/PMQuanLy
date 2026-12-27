@@ -408,7 +408,7 @@
             </div>
 
             <!-- Chi tiết trạm đang chọn, dưới phần chung toàn thành phố -->
-            <div id="tdComparePanel"></div><div id="tdStationDetailPanel"></div>
+            <div id="tdComparePanel"></div><div id="tdStationDetailPanel"></div><div id="tdBaoCaoThangPanel"></div>
 
             <!-- Bảng phân bổ tổng đàn theo 9 Trạm Khu vực -->
             <div class="table-responsive">
@@ -471,9 +471,10 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227aq"></script>
+<script src="./js/shared-layout.js?v=20261227ar"></script>
 <script src="./js/dashboard-dieu-tra.js?v=20261227am"></script>
-<script src="./js/dashboard-tong-dan.js?v=20261227aq"></script>
+<script src="./js/dashboard-tong-dan.js?v=20261227ar"></script>
+<script src="./js/dashboard-bao-cao-thang.js?v=20261227ar"></script>
 <script>
   const HUB_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   const HUB_TD_CACHE_KEY = "QLCN_HUB_TONGDAN_CACHE_V1";
@@ -690,6 +691,7 @@
     }
     renderTdStationDetail();
     if(window.TdStationDetail) TdStationDetail.renderCompare(document.getElementById("tdComparePanel"),{bundle:b,station:tdSelectedStation()});
+    if(window.TdBaoCaoThang) TdBaoCaoThang.render(document.getElementById("tdBaoCaoThangPanel"),{bundle:b,station:tdSelectedStation()});
 
     const tbody = document.getElementById("tdStationTableBody");
     if (tbody) {

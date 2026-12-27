@@ -541,6 +541,8 @@ function logout() {
   document.getElementById("globalAdminMenu")?.classList.add("d-none");
   document.getElementById("adminChiCucToolsPanel")?.classList.add("d-none");
   document.getElementById("dualPortalCardsRow")?.classList.remove("d-none");
+  document.getElementById("dashBackToSurveyBar")?.classList.add("d-none");
+  document.getElementById("portalDashboardArea")?.classList.remove("d-none");
   if (typeof switchAuthPortal === "function") switchAuthPortal("none");
   const bar = document.getElementById("portalChoiceStatusBar");
   if (bar) {

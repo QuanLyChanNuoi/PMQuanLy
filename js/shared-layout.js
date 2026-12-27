@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.40";
+  const PM_SOFTWARE_VERSION = "2026.12.27.41";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -287,6 +287,14 @@
       'body[data-portal-mode="facility"] .admin-only {' +
       '  display: none !important;' +
       '}' +
+      'select.form-select, select.form-control { padding-right: 2.6rem !important; background-position: right 0.8rem center !important; background-size: 14px 10px !important; text-overflow: ellipsis; }' +
+      'select.form-select-sm { min-height: 32px; padding-top: 0.25rem; padding-bottom: 0.25rem; }' +
+      '.dash-toolbar { display:flex; flex-wrap:wrap; gap:0.5rem; align-items:stretch; }' +
+      '.dash-toolbar .form-select { flex:1 1 160px; min-width:150px; }' +
+      '.dash-nav { display:flex; flex-wrap:wrap; gap:0.5rem; }' +
+      '.dash-nav .btn { flex:1 1 140px; white-space:normal; }' +
+      '.dash-head-actions .btn { min-height:32px; }' +
+      '@media (max-width: 767px) { .dash-toolbar .form-select { flex:1 1 46%; min-width:0; } .dash-nav .btn { flex:1 1 46%; } }' +
       '@media (min-width: 768px) { #sharedGuestWelcomeBox .row { flex-wrap: nowrap; } #sharedGuestWelcomeBox .col-md-6 { flex: 0 0 50%; max-width: 50%; } }' +
       '#sharedGuestWelcomeBox .pm-reg-btn-green { color:#146c43 !important; background:#fff !important; }' +
       '#sharedGuestWelcomeBox .pm-reg-btn-green:hover, #sharedGuestWelcomeBox .pm-reg-btn-green:focus { color:#0f5132 !important; background:#d1e7dd !important; }' +

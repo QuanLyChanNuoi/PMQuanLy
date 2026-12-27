@@ -441,14 +441,14 @@
                   <h6 class="fw-bold text-primary m-0">📊 DASHBOARD ĐIỀU TRA CHĂN NUÔI HÀNG QUÝ THEO TRẠM KHU VỰC (KV1 – KV9)</h6>
                   <div class="small text-muted" id="dashUpdatedTime">Đang đồng bộ dữ liệu từ hệ thống...</div>
                 </div>
-                <div class="d-flex align-items-center gap-1 flex-wrap">
+                <div class="d-flex align-items-center gap-2 flex-wrap dash-head-actions">
                   <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="printDashReport_()">🖨️ In / PDF</button>
                   <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="exportDashExcel_()">📥 Excel</button>
                   <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="DASH_RECORDS_=null; loadDashboardStats()">🔄 Làm mới</button>
                 </div>
               </div>
 
-              <div class="d-flex align-items-center gap-1 flex-wrap mb-2">
+              <div class="dash-toolbar mb-2">
                 <select id="dashFilterYear" class="form-select form-select-sm w-auto fw-bold" onchange="loadDashboardStats()">
                   <option value="ALL">Tất cả năm</option>
                   <option value="2026" selected>Năm 2026</option>
@@ -477,7 +477,7 @@
                 </select>
               </div>
 
-              <div class="d-flex gap-1 flex-wrap mb-3">
+              <div class="dash-nav mb-3">
                 <button type="button" class="btn btn-sm btn-primary fw-bold dash-nav-btn" data-dash-section="overview" onclick="switchDashSection_('overview', this)">Tổng quan</button>
                 <button type="button" class="btn btn-sm btn-outline-primary fw-bold dash-nav-btn" data-dash-section="progress" onclick="switchDashSection_('progress', this)">Tiến độ phiếu</button>
                 <button type="button" class="btn btn-sm btn-outline-primary fw-bold dash-nav-btn" data-dash-section="species" onclick="switchDashSection_('species', this)">Đàn theo loài</button>
@@ -1288,8 +1288,9 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227al"></script>
-<script src="./js/JS_Auth.js?v=20261227s"></script>
+<script src="./js/shared-layout.js?v=20261227am"></script>
+<script src="./js/dashboard-dieu-tra.js?v=20261227am"></script>
+<script src="./js/JS_Auth.js?v=20261227t"></script>
 <script src="./js/JS_Signature.js"></script>
 <script src="./js/JS_Survey_Core.js"></script>
 <script src="./js/JS_Survey_Heo_CNC.js"></script>

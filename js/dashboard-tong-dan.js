@@ -104,7 +104,7 @@
           '<td class="text-center">—</td>' +
           '<td class="text-end">' + pct(unSum.total, selCity.total) + '</td></tr>');
       }
-      kvRows.push('<tr class="table-success fw-bold"><td>Tổng toàn thành phố (= thẻ tổng ở trên)</td>' +
+      kvRows.push('<tr class="table-success fw-bold"><td>Tổng tự động 168 địa bàn (đang kiểm chứng)</td>' +
         '<td class="text-end">' + fmt(selCity.total) + '</td>' +
         '<td class="text-end">' + fmt(selCity.farms) + '</td>' +
         '<td class="text-center">' + selCity.wardsWith + '/' + cityWards.length + '</td>' +
@@ -127,7 +127,7 @@
       container.innerHTML =
         '<div class="border border-success rounded-3 p-3 mb-3 bg-white">' +
         '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">' +
-        '<h6 class="fw-bold text-success m-0">🏙️ Chi tiết toàn thành phố — ' + spCity.label +
+        '<h6 class="fw-bold text-success m-0">🏙️ Chi tiết xã/phường toàn thành phố — nguồn tự động 168 (đang kiểm chứng) — ' + spCity.label +
         ' <span class="badge bg-warning text-dark ms-1">● Đang xem: Toàn thành phố</span></h6>' +
         '<span class="small text-muted">Địa bàn đã báo cáo: <b>' + cityReported + '/' + cityWards.length +
         '</b> xã/phường/đặc khu · Chọn KV1–KV9 ở ô chọn phía trên để xem riêng từng trạm</span></div>' +
@@ -208,7 +208,7 @@
       '<h6 class="fw-bold text-success m-0">📍 Chi tiết Trạm ' + station + stName +
       ' <span class="badge bg-warning text-dark ms-1">● Đang xem: ' + station + '</span></h6>' +
       '<span class="small text-muted">Địa bàn đã báo cáo: <b>' + reported + '/' + stWards.length +
-      '</b> xã/phường/đặc khu · Số chung toàn thành phố ở phía trên</span></div>' +
+      '</b> xã/phường/đặc khu · Chi tiết xã/phường từ tab 168 tự động — đang kiểm chứng</span></div>' +
       '<div class="table-responsive"><table class="table table-sm table-bordered table-hover align-middle mb-2" style="font-size:13px">' +
       '<thead class="table-success text-center"><tr><th class="text-start">Loại vật nuôi</th><th>Tổng đàn của trạm</th>' +
       '<th>Hộ / Cơ sở</th><th>Địa bàn có đàn</th><th>Tỷ trọng toàn thành phố</th><th>Chi tiết</th></tr></thead>' +
@@ -219,7 +219,7 @@
         return '<div class="small text-muted mt-2">Đối chiếu ' + esc(spSel.label) + ': tổng trạm <b>' + fmt(stSel.total) +
         '</b> = địa bàn đã gắn xã/phường <b>' + fmt(stSel.total - u.total) + '</b>' +
         (u.total>0 ? ' + chưa gắn địa bàn <b>' + fmt(u.total) + '</b> (' + fmt(u.farms) + ' ' + spSel.farmUnit + ')' : '') +
-        '. Cộng 9 trạm và phần chưa gắn địa bàn bằng tổng toàn thành phố ở thẻ trên.</div>'; })() +
+        '. Cộng 9 trạm và phần chưa gắn địa bàn bằng tổng tự động 168; đối chiếu với số nhập tay Tab 1–6 ở panel so sánh.</div>'; })() +
       '</div>';
 
     if (typeof opts.onSpecies === "function") {
@@ -229,5 +229,52 @@
     }
   }
 
-  window.TdStationDetail = { SPECIES: SPECIES, render: render, fmt: fmt, pct: pct };
+
+  function manualTotals(bundle){
+    var h=bundle.herdSummary||{}; var dv=h.dvKhac||{};
+    var dvTotal=["huouSao","ngua","tho","khi","vet","ongMat","ongDu","ruoiLinhDen","chon"].reduce(function(a,k){return a+Number(dv[k]||0)},0);
+    return {heo:Number((h.heo||{}).total||0),trauBo:Number((h.trauBo||{}).total||0),deCuu:Number((h.deCuu||{}).total||0),
+      giaCam:Number((h.giaCam||{}).total||0),choMeo:Number((h.choMeo||{}).total||0),
+      chimYen:Number((h.chimYen||{}).houses||0),dvKhac:dvTotal};
+  }
+  function manualStation(st, key){
+    if(!st) return 0; var d=st.detail||{};
+    if(key==="heo")return Number(st.heoTotal||0); if(key==="trauBo")return Number(st.trauBoTotal||0);
+    if(key==="deCuu")return Number(st.deCuuTotal||0); if(key==="giaCam")return Number(st.giaCamTotal||0);
+    if(key==="choMeo")return Number((d.choMeo||{}).total||0);
+    if(key==="chimYen")return Number((d.chimYen||{}).houses||0);
+    var dv=d.dvKhac||{}; return ["huouSao","ngua","tho","khi","vet","ongMat","ongDu","ruoiLinhDen","chon"].reduce(function(a,k){return a+Number(dv[k]||0)},0);
+  }
+  function renderCompare(container, opts){
+    if(!container)return; var bundle=opts.bundle||{}; var rows=Array.isArray(bundle.wardBreakdown)?bundle.wardBreakdown:[];
+    var manual=manualTotals(bundle); var station=String(opts.station||"ALL").toUpperCase();
+    var body=SPECIES.map(function(sp){
+      var auto=sumRows(rows,sp).total; var man=manual[sp.key]; var diff=auto-man;
+      var pctDiff=man?diff*100/man:null; var match=man||auto?Math.max(0,100-Math.abs(man?diff*100/man:100)):100;
+      var warn=Math.abs(diff)>0;
+      return '<tr'+(warn?' class="table-warning"':' class="table-success"')+'><td class="fw-semibold">'+sp.label+'</td>'+
+      '<td class="text-end fw-bold">'+fmt(man)+' '+sp.unit+'</td><td class="text-end fw-bold">'+fmt(auto)+' '+sp.unit+'</td>'+
+      '<td class="text-end fw-bold '+(diff?'text-danger':'text-success')+'">'+(diff>0?'+':'')+fmt(diff)+'</td>'+
+      '<td class="text-end">'+(pctDiff===null?'—':(pctDiff>0?'+':'')+pctDiff.toFixed(2).replace('.',',')+'%')+'</td>'+
+      '<td class="text-end fw-bold">'+match.toFixed(2).replace('.',',')+'%</td>'+
+      '<td class="text-center">'+(warn?'<span class="badge bg-warning text-dark">⚠️ Lệch</span>':'<span class="badge bg-success">✅ Khớp</span>')+'</td></tr>';
+    }).join("");
+    var stHtml="";
+    if(station!=="ALL"){
+      var st=(bundle.stationBreakdown||[]).filter(function(x){return String(x.stationCode).toUpperCase()===station})[0];
+      var stRows=rows.filter(function(w){return String(w.stationCode||"").toUpperCase()===station});
+      stHtml='<div class="small fw-bold text-primary mt-2 mb-1">So sánh riêng Trạm '+station+'</div>'+
+      '<div class="table-responsive"><table class="table table-sm table-bordered bg-white mb-0" style="font-size:13px"><thead class="table-light text-center"><tr><th class="text-start">Loại</th><th>Nhập tay Tab 1–6</th><th>Tự động 168</th><th>Chênh lệch</th><th>Tỷ lệ khớp</th></tr></thead><tbody>'+
+      SPECIES.map(function(sp){var man=manualStation(st,sp.key),auto=sumRows(stRows,sp).total,diff=auto-man;
+        var match=man||auto?Math.max(0,100-Math.abs(man?diff*100/man:100)):100;
+        return '<tr'+(diff?' class="table-warning"':'')+'><td>'+sp.label+'</td><td class="text-end">'+fmt(man)+'</td><td class="text-end">'+fmt(auto)+'</td><td class="text-end fw-bold '+(diff?'text-danger':'text-success')+'">'+(diff>0?'+':'')+fmt(diff)+'</td><td class="text-end">'+match.toFixed(2).replace('.',',')+'%</td></tr>'}).join("")+
+      '</tbody></table></div>';
+    }
+    container.innerHTML='<div class="border border-warning rounded-3 p-3 mb-3 bg-white">'+
+    '<h6 class="fw-bold text-dark mb-1">⚖️ So sánh tự động 168 (đang kiểm chứng) với nhập tay Tab 1–6 (số báo cáo chính thức)</h6>'+
+    '<div class="small text-muted mb-2">Không cộng trộn hai nguồn. Chỉ khi khớp 100% mới chuyển hẳn sang báo cáo tự động. Kỳ nhập tay: <b>'+esc(bundle.periodLabel||"theo Tab 1–6")+'</b> · Kỳ tự động 168: <b>'+esc(bundle.selectedPeriod||"mới nhất")+'</b></div>'+
+    '<div class="table-responsive"><table class="table table-sm table-bordered align-middle mb-0" style="font-size:13px"><thead class="table-warning text-center"><tr><th class="text-start">Loại vật nuôi</th><th>Nhập tay Tab 1–6</th><th>Tự động 168</th><th>Chênh lệch (tự động − nhập tay)</th><th>Chênh lệch %</th><th>Tỷ lệ khớp</th><th>Trạng thái</th></tr></thead><tbody>'+body+'</tbody></table></div>'+stHtml+'</div>';
+  }
+
+  window.TdStationDetail = { SPECIES: SPECIES, render: render, renderCompare: renderCompare, manualTotals: manualTotals, fmt: fmt, pct: pct };
 })();

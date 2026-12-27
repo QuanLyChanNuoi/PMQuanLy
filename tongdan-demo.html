@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Tổng đàn gọn | Quản lý Chăn nuôi</title>
+<link rel="icon" type="image/svg+xml" href="./assets/icon-quan-ly-chan-nuoi.svg">
+<meta name="theme-color" content="#0b5fa5">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="./css/style.css">
+<style>
+body{background:#f4f7fb}.demo-wrap{max-width:1180px;margin:0 auto;padding:16px}
+.demo-head{background:#0b5fa5;color:#fff;border-radius:14px;padding:18px}
+.nav-pills .nav-link{font-weight:700;color:#0b5fa5;background:#fff;border:1px solid #cfe3f3;margin:2px}
+.nav-pills .nav-link.active{background:#0b5fa5}
+.kpi{background:#fff;border:1px solid #dbe7f1;border-radius:12px;padding:14px;height:100%}
+.kpi b{font-size:22px}.species-card-active{outline:3px solid #f58220!important}
+.species-card-active::after{content:"● Đang xem";display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;background:#f58220;color:#fff;font-size:11px;font-weight:700}
+select{padding-right:2.6rem!important}
+</style>
+</head>
+<body>
+<div class="demo-wrap">
+  <div class="demo-head d-flex justify-content-between flex-wrap gap-2 align-items-center">
+    <div><h4 class="fw-bold mb-1">📊 DEMO TỔNG ĐÀN GỌN — TEST THỬ</h4>
+    <div class="small">Chưa thay bản chính · Số chính nhập tay Tab 1–6 · Chi tiết 168 tự động đang kiểm chứng</div></div>
+    <a class="btn btn-light fw-bold" href="./tongdan.html">← Về Tổng đàn chính</a>
+  </div>
+
+  <div class="card border-0 shadow-sm mt-3"><div class="card-body d-flex flex-wrap gap-2 align-items-end">
+    <div><label class="form-label fw-bold small">Kỳ tự động 168</label>
+      <select id="selPeriod" class="form-select fw-bold text-primary"><option value="">Kỳ mới nhất</option></select></div>
+    <div><label class="form-label fw-bold small">Phạm vi</label>
+      <select id="selStation" class="form-select fw-bold text-primary">
+        <option value="ALL">Toàn thành phố</option>
+        <option>KV1</option><option>KV2</option><option>KV3</option><option>KV4</option><option>KV5</option>
+        <option>KV6</option><option>KV7</option><option>KV8</option><option>KV9</option>
+      </select></div>
+    <div class="small text-muted" id="lblSource">Đang tải dữ liệu thật…</div>
+    <button class="btn btn-outline-primary fw-bold ms-auto" onclick="loadBundle()">↻ Làm mới</button>
+  </div></div>
+
+  <ul class="nav nav-pills mt-3" id="demoNav">
+    <li class="nav-item"><button class="nav-link active" data-pane="tongdan">Tổng đàn</button></li>
+    <li class="nav-item"><button class="nav-link" data-pane="quymo">Quy mô</button></li>
+    <li class="nav-item"><button class="nav-link" data-pane="cnc">Công nghệ cao</button></li>
+    <li class="nav-item"><button class="nav-link" data-pane="vietgahp">VietGAHP</button></li>
+    <li class="nav-item"><button class="nav-link" data-pane="gia">Giá thành</button></li>
+    <li class="nav-item"><button class="nav-link" data-pane="sosanh">So sánh tự động</button></li>
+    <li class="nav-item"><button class="nav-link" data-pane="dia168">Địa bàn 168 tự động</button></li>
+  </ul>
+
+  <div id="errBox" class="alert alert-danger mt-3 d-none"></div>
+  <div id="paneBox" class="card border-0 shadow-sm mt-2"><div class="card-body" id="paneBody">
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div><div class="fw-bold text-primary mt-2">Đang cập nhật dữ liệu chăn nuôi…</div></div>
+  </div></div>
+
+  <details class="card border-0 shadow-sm mt-3"><summary class="card-header fw-bold" style="cursor:pointer">⚙️ Quản trị (thu gọn)</summary>
+    <div class="card-body small">Quét tự động, cấu hình và cập nhật số liệu thực hiện ở trang chính để tránh thao tác nhầm trên bản demo.
+    <a class="btn btn-sm btn-outline-primary fw-bold ms-2" href="./tongdan.html">Mở quản trị Tổng đàn chính</a></div>
+  </details>
+  <div class="text-center text-muted small mt-3">Demo test thử 27/12/2026 · Bản chính không thay đổi</div>
+</div>
+
+<script>window.ACTIVE_PM_APP="TONG_DAN";</script>
+<script src="./js/config.js?v=20261216k"></script>
+<script src="./js/sheets-fast-engine.js?v=20261218j"></script>
+<script src="./js/api-bridge.js?v=20261216k"></script>
+<script src="./js/dashboard-tong-dan.js?v=20261227as"></script>
+<script src="./js/dashboard-bao-cao-thang.js?v=20261227as"></script>
+<script>
+var BUNDLE=null, PANE="tongdan", SPECIES="heo";
+function fmt(n){return Number(n||0).toLocaleString("vi-VN");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function station(){return document.getElementById("selStation").value;}
+function table(head,rows){if(!rows.length)return '<div class="text-muted">Chưa có số liệu.</div>';
+ return '<div class="table-responsive"><table class="table table-sm table-bordered table-hover align-middle mb-0"><thead class="table-light text-center"><tr>'+
+ head.map(function(h){return "<th>"+h+"</th>";}).join("")+"</tr></thead><tbody>"+rows.join("")+"</tbody></table></div>";}
+function kpis(items){return '<div class="row g-2 mb-3">'+items.map(function(x){
+ return '<div class="col-6 col-md-3"><div class="kpi"><div class="small fw-bold text-success">'+x[0]+'</div><b>'+x[1]+'</b><div class="small text-muted">'+x[2]+'</div></div></div>';}).join("")+"</div>";}
+
+function render(){
+ if(!BUNDLE)return; var b=BUNDLE, st=station(), box=document.getElementById("paneBody");
+ document.getElementById("lblSource").innerHTML="Nguồn số chính: <b>nhập tay Tab 1–6</b> · Kỳ nhập tay: <b>"+esc(b.periodLabel||"theo Tab 1–6")+
+   "</b> · Kỳ tự động 168: <b>"+esc(b.selectedPeriod||"mới nhất")+"</b> · Phạm vi: <b>"+(st==="ALL"?"Toàn thành phố":"Trạm "+st)+"</b>";
+ if(PANE==="tongdan"){
+   var m=TdStationDetail.manualTotals(b);
+   var stObj=(b.stationBreakdown||[]).filter(function(x){return String(x.stationCode).toUpperCase()===st;})[0];
+   var cards=TdStationDetail.SPECIES.map(function(sp){
+     var val=st==="ALL"?m[sp.key]:null;
+     return '<div class="col-6 col-md-3"><div class="kpi '+(SPECIES===sp.key?"species-card-active":"")+'" data-sp="'+sp.key+'" style="cursor:pointer">'+
+       '<div class="small fw-bold text-success">'+sp.label+'</div><b>'+(val===null?"Xem so sánh":fmt(val))+'</b> '+sp.unit+
+       '<div class="small text-muted">'+(st==="ALL"?"Nhập tay Tab 1–6":"Chi tiết trạm ở mục So sánh / Địa bàn 168")+'</div></div></div>';}).join("");
+   box.innerHTML='<h5 class="fw-bold text-primary">Tổng đàn — số báo cáo chính thức nhập tay Tab 1–6</h5><div class="row g-2">'+cards+"</div>"+
+     '<div class="small text-muted mt-2">Bấm từng loại để đánh dấu Đang xem; chi tiết xã/phường ở mục Địa bàn 168 tự động.</div>';
+   box.querySelectorAll("[data-sp]").forEach(function(el){el.onclick=function(){SPECIES=el.dataset.sp;render();};});
+ } else if(PANE==="quymo"){
+   var rows=(b.scaleSummary||[]).map(function(r){return "<tr><td class='fw-bold'>"+esc(r.species)+"</td>"+
+     [r.nongHoFarms,r.nhoFarms,r.vuaFarms,r.lonFarms,r.totalFarms,r.totalHerd].map(function(v){return "<td class='text-end'>"+fmt(v)+"</td>";}).join("")+"</tr>";});
+   box.innerHTML='<h5 class="fw-bold text-success">🏭 Quy mô chăn nuôi</h5>'+table(["Loài","Nông hộ (CS)","Nhỏ (CS)","Vừa (CS)","Lớn (CS)","Tổng CS","Tổng đàn"],rows)+
+     '<div class="small text-muted mt-1">Toàn thành phố; tệp quy mô chưa tách theo trạm.</div>';
+ } else if(PANE==="cnc"){
+   var c=b.cncSummary;
+   if(!c){box.innerHTML="Chưa có số liệu CNC.";return;}
+   var rows2=(c.byStation||[]).filter(function(s){return st==="ALL"||s.stationCode===st;}).map(function(s){
+     return "<tr><td class='text-center fw-bold text-primary'>"+esc(s.stationCode)+"</td>"+
+     [s.heoFarms,s.heoHerd,s.boFarms,s.boHerd,s.gcFarms,s.gcHerd].map(function(v){return "<td class='text-end'>"+fmt(v)+"</td>";}).join("")+"</tr>";});
+   box.innerHTML='<h5 class="fw-bold text-success">🤖 Chăn nuôi công nghệ cao</h5>'+
+     kpis([["Heo CNC",fmt(c.heo.farms)+" CS",fmt(c.heo.herd)+" con · "+c.heo.pctOfCityHerd+"% đàn TP"],
+           ["Bò CNC",fmt(c.bo.farms)+" CS",fmt(c.bo.herd)+" con"],["Gia cầm CNC",fmt(c.giaCam.farms)+" CS",fmt(c.giaCam.herd)+" con"]])+
+     table(["Trạm","Heo (CS)","Đàn heo","Bò (CS)","Đàn bò","Gia cầm (CS)","Đàn gia cầm"],rows2);
+ } else if(PANE==="vietgahp"){
+   var v=b.vietgahpSummary; if(!v){box.innerHTML="Chưa có số liệu VietGAHP.";return;}
+   var num=st==="ALL"?null:st.replace("KV","");
+   var rows3=((v.gop||{}).byStation||[]).filter(function(r){return !num||new RegExp("Khu vực\\s*"+num+"\\b").test(r.name)||/Tổng cộng/.test(r.name);})
+     .map(function(r){return "<tr><td class='fw-bold'>"+esc(r.name)+"</td>"+
+       [r.total,r.valid,r.expired,r.herd,r.herdPrev,r.diff].map(function(x){return "<td class='text-end'>"+fmt(x)+"</td>";}).join("")+"</tr>";});
+   box.innerHTML='<h5 class="fw-bold text-success">🌿 VietGAHP &amp; Hữu cơ</h5>'+
+     kpis([["Còn hạn",fmt(v.totalValid)+" CS",fmt(v.totalValidHerd)+" con"],["Hết hạn",fmt(v.expiredCount)+" CS","Đang nuôi"],
+           ["Sắp hết hạn",fmt(v.expiringSoonCount)+" CS",""],["Ngưng/trống",fmt(v.inactiveCount)+" CS","Loại khỏi GOP"]])+
+     table(["Địa bàn","Tổng CS","Còn hạn","Hết hạn","Tổng đàn","Cùng kỳ","Chênh lệch"],rows3);
+ } else if(PANE==="gia"){
+   var m2=b.costMarketSummary; if(!m2){box.innerHTML="Chưa có số liệu giá thành.";return;}
+   var rows4=(m2.breakdown||[]).map(function(r){return "<tr><td>"+esc(r.item)+"</td><td class='text-end fw-semibold'>"+fmt(r.amount)+"</td><td class='text-center'>"+esc(r.pct)+"%</td></tr>";});
+   box.innerHTML='<h5 class="fw-bold text-success">💰 Giá thành &amp; thị trường</h5>'+
+     kpis([["Giá thành",fmt(m2.costPerKg)+" đ/kg",""],["Giá bán",fmt(m2.sellLow)+" – "+fmt(m2.sellHigh)+" đ/kg",""],["Thức ăn",fmt(m2.feedAvg)+" đ/kg",""]])+
+     table(["Khoản chi phí","Số tiền (đ)","Tỷ trọng"],rows4);
+ } else if(PANE==="sosanh"){
+   box.innerHTML='<div id="cmpBox"></div>';
+   TdStationDetail.renderCompare(document.getElementById("cmpBox"),{bundle:b,station:st});
+ } else {
+   box.innerHTML='<h5 class="fw-bold text-warning">🗺️ Địa bàn 168 tự động — đang kiểm chứng</h5><div id="wardBox"></div>';
+   TdStationDetail.render(document.getElementById("wardBox"),{bundle:b,station:st,species:SPECIES,
+     onSpecies:function(k){SPECIES=k;render();}});
+ }
+}
+function loadBundle(){
+ var period=document.getElementById("selPeriod").value;
+ google.script.run.withSuccessHandler(function(bundle){
+   BUNDLE=bundle||{};
+   var sel=document.getElementById("selPeriod"), cur=sel.value;
+   sel.innerHTML='<option value="">Kỳ mới nhất</option>'+(BUNDLE.availablePeriods||[]).map(function(p){
+     return '<option value="'+esc(p)+'">Tháng '+esc(p)+"</option>";}).join("");
+   sel.value=cur; render();
+ }).withFailureHandler(function(err){
+   var e=document.getElementById("errBox");e.classList.remove("d-none");
+   e.textContent="Không tải được dữ liệu thật: "+(err&&err.message?err.message:err);
+ }).getConsolidatedPortalBundle("ALL",period);
+}
+document.querySelectorAll("#demoNav .nav-link").forEach(function(btn){btn.onclick=function(){
+ document.querySelectorAll("#demoNav .nav-link").forEach(function(x){x.classList.remove("active");});
+ btn.classList.add("active");PANE=btn.dataset.pane;render();};});
+document.getElementById("selStation").onchange=render;
+document.getElementById("selPeriod").onchange=loadBundle;
+loadBundle();
+</script>
+</body>
+</html>

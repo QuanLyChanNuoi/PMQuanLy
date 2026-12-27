@@ -16,6 +16,11 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    .species-card-active { outline: 3px solid #f58220 !important; outline-offset: 1px; box-shadow: 0 0 0 4px rgba(245,130,32,.25), 0 4px 14px rgba(0,0,0,.18) !important; }
+    .species-card-active::after { content: "● Đang xem"; display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: #f58220; color: #fff; font-size: 11px; font-weight: 700; }
+    .td-station-row-active { outline: 2px solid #f58220; outline-offset: -2px; }
+  </style>
 </head>
 <body>
 
@@ -329,7 +334,7 @@
                 </div>
               </div>
               <div class="d-flex align-items-center gap-1 flex-wrap">
-                <select id="tdFilterStation" class="form-select form-select-sm w-auto fw-bold text-success" onchange="loadHubTongDanDashboard()">
+                <select id="tdFilterStation" class="form-select form-select-sm w-auto fw-bold text-success" onchange="onTdStationChange()">
                   <option value="ALL" selected>Toàn TP.HCM (9 Trạm KV)</option>
                   <option value="KV1">KV1 - Khu vực 1</option>
                   <option value="KV2">KV2 - Khu vực 2</option>
@@ -348,7 +353,8 @@
 
             <div id="tdErrorAlert" class="alert alert-warning d-none small py-2 px-3 mb-2"></div>
 
-            <!-- 6 Thẻ KPI Tổng đàn -->
+            <div class="small fw-bold text-success mb-1">🌆 Số chung toàn thành phố — nhấn thẻ từng loại để xem chi tiết; chọn Trạm Khu vực để xem chi tiết trạm ở ngay dưới</div>
+            <!-- Thẻ KPI Tổng đàn toàn thành phố -->
             <div class="row g-2 mb-3">
               <div class="col-12 col-md-4">
                 <div class="p-3 rounded-3 bg-primary-subtle border border-primary-subtle h-100">
@@ -392,7 +398,17 @@
                   <div class="small text-muted" id="tdSubChimYen">Đang tải...</div>
                 </div>
               </div>
+              <div class="col-12">
+                <div class="p-2 px-3 rounded-3 bg-light border h-100">
+                  <div class="small fw-bold text-danger-emphasis">🦌 ĐỘNG VẬT KHÁC</div>
+                  <div class="fs-5 fw-bold" id="tdValDvKhac">0</div>
+                  <div class="small text-muted" id="tdSubDvKhac">Đang tải...</div>
+                </div>
+              </div>
             </div>
+
+            <!-- Chi tiết trạm đang chọn, dưới phần chung toàn thành phố -->
+            <div id="tdStationDetailPanel"></div>
 
             <!-- Bảng phân bổ tổng đàn theo 9 Trạm Khu vực -->
             <div class="table-responsive">
@@ -455,11 +471,60 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227am"></script>
+<script src="./js/shared-layout.js?v=20261227an"></script>
 <script src="./js/dashboard-dieu-tra.js?v=20261227am"></script>
+<script src="./js/dashboard-tong-dan.js?v=20261227an"></script>
 <script>
   const HUB_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   const HUB_TD_CACHE_KEY = "QLCN_HUB_TONGDAN_CACHE_V1";
+  let HUB_TD_BUNDLE = null;
+  let TD_SPECIES_KEY = "heo";
+  let TD_SPECIES_CLICKED = false;
+
+  function tdSelectedStation() {
+    const el = document.getElementById("tdFilterStation");
+    return el ? el.value : "ALL";
+  }
+  function renderTdStationDetail() {
+    if (window.TdStationDetail) {
+      TdStationDetail.render(document.getElementById("tdStationDetailPanel"), {
+        bundle: HUB_TD_BUNDLE, station: tdSelectedStation(), species: TD_SPECIES_KEY,
+        onSpecies: function(key) { selectTdSpecies(key, false); }
+      });
+    }
+  }
+  function selectTdSpecies(key, scroll) {
+    TD_SPECIES_KEY = key; TD_SPECIES_CLICKED = true;
+    document.querySelectorAll("[data-td-species-card]").forEach(function(c) {
+      c.classList.toggle("species-card-active", c.dataset.tdSpeciesCard === key);
+    });
+    renderTdStationDetail();
+    if (scroll !== false) {
+      const panel = document.getElementById("tdStationDetailPanel");
+      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+  function onTdStationChange() {
+    // Số chung toàn thành phố ở trên giữ nguyên; chỉ vẽ lại chi tiết trạm bên dưới.
+    if (HUB_TD_BUNDLE) renderHubTongDanDashboard(HUB_TD_BUNDLE);
+    else loadHubTongDanDashboard();
+    const panel = document.getElementById("tdStationDetailPanel");
+    if (panel && tdSelectedStation() !== "ALL") panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function bindTdSpeciesCards() {
+    const map = { tdValHeo: "heo", tdValTrauBo: "trauBo", tdValGiaCam: "giaCam",
+                  tdValDeCuu: "deCuu", tdValChoMeo: "choMeo", tdValChimYen: "chimYen",
+                  tdValDvKhac: "dvKhac" };
+    Object.keys(map).forEach(function(id) {
+      const el = document.getElementById(id); if (!el) return;
+      const card = el.closest("div.rounded-3") || el;
+      if (card.dataset.tdBound) return;
+      card.dataset.tdBound = "1"; card.dataset.tdSpeciesCard = map[id];
+      card.style.cursor = "pointer";
+      card.title = "Nhấn để xem chi tiết loại này theo Trạm Khu vực đang chọn";
+      card.addEventListener("click", function() { selectTdSpecies(map[id], true); });
+    });
+  }
 
   function fmtViIntHub(n) {
     if (n === null || n === undefined || isNaN(n)) return "0";
@@ -583,6 +648,7 @@
   // --- 2. RENDER DASHBOARD QUẢN LÝ TỔNG ĐÀN ---
   function renderHubTongDanDashboard(b) {
     if (!b) return;
+    HUB_TD_BUNDLE = b;
     const lblPeriod = document.getElementById("tdPeriodLabel");
     const lblSync = document.getElementById("tdUpdatedTime");
     if (lblPeriod) lblPeriod.innerText = b.periodLabel || "Báo cáo thống kê tổng đàn định kỳ";
@@ -617,7 +683,27 @@
 
       document.getElementById("tdValChimYen").innerText = fmtViIntHub(h.chimYen.houses) + " nhà";
       document.getElementById("tdSubChimYen").innerText = fmtViIntHub(h.chimYen.owners) + " chủ nhà yến • Sản lượng: " + fmtViIntHub(h.chimYen.yieldKg) + " kg";
+
+      const dvRows = Array.isArray(b.wardBreakdown) ? b.wardBreakdown : [];
+      const dvTotal = dvRows.reduce(function(a, w) { return a + Number(w.dvKhacTotal || 0); }, 0);
+      const dvFarms = dvRows.reduce(function(a, w) { return a + Number(w.dvKhacFarms || 0); }, 0);
+      const elDv = document.getElementById("tdValDvKhac");
+      const elDvSub = document.getElementById("tdSubDvKhac");
+      if (elDv) elDv.innerText = fmtViIntHub(dvTotal);
+      if (elDvSub) {
+        const dv = h.dvKhac || {};
+        elDvSub.innerText = fmtViIntHub(dvFarms) + " hộ/CS | Thỏ: " + fmtViIntHub(dv.tho) +
+          " • Ong mật & Ong dú: " + fmtViIntHub(Number(dv.ongMat || 0) + Number(dv.ongDu || 0)) + " đàn" +
+          " • Hươu sao: " + fmtViIntHub(dv.huouSao) + " • Ngựa: " + fmtViIntHub(dv.ngua);
+      }
     }
+    bindTdSpeciesCards();
+    if (TD_SPECIES_CLICKED) {
+      document.querySelectorAll("[data-td-species-card]").forEach(function(c) {
+        c.classList.toggle("species-card-active", c.dataset.tdSpeciesCard === TD_SPECIES_KEY);
+      });
+    }
+    renderTdStationDetail();
 
     const tbody = document.getElementById("tdStationTableBody");
     if (tbody) {
@@ -625,12 +711,15 @@
         tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-3">Chưa có dữ liệu tổng đàn theo trạm.</td></tr>';
       } else {
         tbody.innerHTML = b.stationBreakdown.map(function(st) {
+          const isViewing = tdSelectedStation() === st.stationCode;
           const isDone = String(st.progress || "").toLowerCase().indexOf("xong") !== -1;
           const badge = isDone
             ? '<span class="badge bg-success">✅ Xong</span>'
             : '<span class="badge bg-warning text-dark">⏳ ' + (st.progress || "Đang cập nhật") + '</span>';
-          return '<tr>' +
-            '<td class="text-center fw-bold text-primary">' + st.stationCode + '</td>' +
+          return '<tr data-td-station-row="' + st.stationCode + '" style="cursor:pointer" title="Nhấn để xem chi tiết ' + st.stationCode + ' ở phía trên"' +
+            (isViewing ? ' class="table-warning td-station-row-active"' : '') + '>' +
+            '<td class="text-center fw-bold text-primary">' + st.stationCode +
+            (isViewing ? '<div><span class="badge bg-warning text-dark">● Đang xem</span></div>' : '') + '</td>' +
             '<td class="text-center"><span class="badge bg-secondary-subtle text-dark border">' + st.cs + '</span></td>' +
             '<td class="fw-semibold">' + st.stationName + '</td>' +
             '<td class="text-end">' + fmtViIntHub(st.heoHo) + '</td>' +
@@ -643,6 +732,15 @@
             '</tr>';
         }).join("");
       }
+    }
+    if (tbody) {
+      tbody.querySelectorAll("[data-td-station-row]").forEach(function(tr) {
+        tr.addEventListener("click", function() {
+          const sel = document.getElementById("tdFilterStation");
+          if (sel) sel.value = tr.dataset.tdStationRow;
+          onTdStationChange();
+        });
+      });
     }
   }
 
@@ -662,18 +760,16 @@
       return;
     }
 
-    if (stVal === "ALL") {
-      try {
-        const cached = localStorage.getItem(HUB_TD_CACHE_KEY);
-        if (cached) renderHubTongDanDashboard(JSON.parse(cached));
-      } catch (e) {}
-    }
+    try {
+      const cached = localStorage.getItem(HUB_TD_CACHE_KEY);
+      if (cached) renderHubTongDanDashboard(JSON.parse(cached));
+    } catch (e) {}
 
     fetch(tdExecUrl, {
       method: "POST",
       redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ fn: "getConsolidatedPortalBundle", args: [stVal] })
+      body: JSON.stringify({ fn: "getConsolidatedPortalBundle", args: ["ALL"] })
     })
       .then(function(res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -685,9 +781,7 @@
         }
         const data = payload && payload.data ? payload.data : payload;
         if (data && data.success) {
-          if (stVal === "ALL") {
-            try { localStorage.setItem(HUB_TD_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
-          }
+          try { localStorage.setItem(HUB_TD_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
           renderHubTongDanDashboard(data);
         }
       })

@@ -107,7 +107,7 @@
             </div>
           </div>
           <div class="d-flex align-items-center gap-2">
-            <select id="filterStationPortal" class="form-select form-select-sm w-auto fw-bold text-primary" onchange="loadPortalData()">
+            <select id="filterStationPortal" class="form-select form-select-sm w-auto fw-bold text-primary" onchange="onFilterStationPortalChange()">
               <option value="ALL" selected>Toàn TP.HCM (9 Trạm KV)</option>
               <option value="KV1">KV1 - Khu vực 1</option>
               <option value="KV2">KV2 - Khu vực 2</option>
@@ -261,6 +261,7 @@
               </div>
             </div>
 
+            <div class="small fw-bold text-primary mb-1">🌆 Số chung toàn thành phố — nhấn thẻ từng loại để xem chi tiết; chọn Trạm Khu vực để xem chi tiết trạm ở ngay dưới</div>
             <!-- 10 THẺ KPI TỔNG HỢP ĐỦ 7 NHÓM VẬT NUÔI -->
             <div class="row row-cols-2 row-cols-md-5 g-2 mb-3">
               <div class="col">
@@ -325,6 +326,8 @@
               </div>
             </div>
 
+            <!-- Chi tiết trạm đang chọn, dưới phần chung toàn thành phố -->
+            <div id="tdStationDetailPanel"></div>
             <div id="boxWard168SpeciesDetail" class="d-none mb-3"></div>
             <div id="boxWard168Missing" class="alert alert-warning py-2 px-3 mb-3 d-none" style="font-size: 13px;"></div>
 
@@ -1093,7 +1096,8 @@
 <script src="./js/config.js?v=20261216k"></script>
 <script src="./js/sheets-fast-engine.js?v=20261218j"></script>
 <script src="./js/api-bridge.js?v=20261216k"></script>
-<script src="./js/shared-layout.js?v=20261227am"></script>
+<script src="./js/shared-layout.js?v=20261227an"></script>
+<script src="./js/dashboard-tong-dan.js?v=20261227an"></script>
 <script>
   const TINH_DVVN_URL = "https://quanlychannuoi.github.io/TinhDVVN/";
   let PORTAL_USER = null;
@@ -1103,6 +1107,34 @@
   let DIRTY_CELLS_MAP = {};
   let AGGREGATOR_RUNNING = false;
   let STEP_SIM_TIMER_ = null;
+  let TD_SPECIES_KEY = "heo";
+
+  function tdSelectedStation_() {
+    const el = document.getElementById("filterStationPortal");
+    return el ? el.value : "ALL";
+  }
+  function renderTdStationDetail_() {
+    if (window.TdStationDetail) {
+      TdStationDetail.render(document.getElementById("tdStationDetailPanel"), {
+        bundle: PORTAL_BUNDLE, station: tdSelectedStation_(), species: TD_SPECIES_KEY,
+        onSpecies: function(key) {
+          TD_SPECIES_KEY = key;
+          document.querySelectorAll("[data-ward168-species]").forEach(function(c) {
+            c.classList.toggle("species-card-active", c.dataset.ward168Species === key);
+            c.style.outline = "";
+          });
+          renderTdStationDetail_();
+        }
+      });
+    }
+  }
+  function onFilterStationPortalChange() {
+    // Số chung toàn thành phố ở trên giữ nguyên; bảng 168 và chi tiết trạm bên dưới đổi theo trạm.
+    renderWard168Table();
+    renderStationSpeciesDetail_(CURRENT_STATION_VIEW_, { scroll: false });
+    const panel = document.getElementById("tdStationDetailPanel");
+    if (panel && tdSelectedStation_() !== "ALL") panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 
   function fmtNum(n) {
     if (n === null || n === undefined || isNaN(n)) return "0";
@@ -1531,7 +1563,7 @@
         if (dvStBody) dvStBody.innerHTML = '<tr><td colspan="12" class="text-center text-danger py-3">Không thể tải dữ liệu phân bổ theo trạm.</td></tr>';
         alert(msg);
       })
-      .getConsolidatedPortalBundle(st, histPeriod);
+      .getConsolidatedPortalBundle("ALL", histPeriod);
   }
 
   // ============================================================================
@@ -2038,6 +2070,19 @@
       return fmtNum(herd) + ' <span class="fs-6 fw-semibold text-muted">/ ' + fmtNum(farms) + " " + unit + "</span>";
     }
 
+    // Thẻ loài là số chung toàn thành phố, không đổi khi chọn một trạm.
+    const cityStats = allWards.reduce(function(acc, w) {
+      acc.heo += Number(w.heoTotal || 0); acc.trauBo += Number(w.trauBoTotal || 0);
+      acc.deCuu += Number(w.deCuuTotal || 0); acc.giaCam += Number(w.giaCamTotal || 0);
+      acc.choMeo += Number(w.choMeoTotal || 0); acc.chimYen += Number(w.chimYenHouses || 0);
+      acc.dvKhac += Number(w.dvKhacTotal || 0);
+      acc.heoFarms += Number(w.heoFarms || 0); acc.trauBoFarms += Number(w.trauBoFarms || 0);
+      acc.deCuuFarms += Number(w.deCuuFarms || 0); acc.giaCamFarms += Number(w.giaCamFarms || 0);
+      acc.choMeoFarms += Number(w.choMeoFarms || 0); acc.chimYenFarms += Number(w.chimYenFarms || 0);
+      acc.dvKhacFarms += Number(w.dvKhacFarms || 0);
+      return acc;
+    }, { heo:0, trauBo:0, deCuu:0, giaCam:0, choMeo:0, chimYen:0, dvKhac:0,
+         heoFarms:0, trauBoFarms:0, deCuuFarms:0, giaCamFarms:0, choMeoFarms:0, chimYenFarms:0, dvKhacFarms:0 });
     const denomTotal = stFilter === "ALL" ? 168 : scopedWards.length;
     const elCount = document.getElementById("kpiW168Count");
     if (elCount) elCount.innerText = fmtNum(filtered.length) + " / " + fmtNum(denomTotal);
@@ -2049,31 +2094,32 @@
     if (elEmp) elEmp.innerText = fmtNum(emptyCount);
 
     const elHeo = document.getElementById("kpiW168Heo");
-    if (elHeo) elHeo.innerHTML = kpiHerdFarms_(sumStats.heo, sumStats.heoFarms, "hộ/CS");
+    if (elHeo) elHeo.innerHTML = kpiHerdFarms_(cityStats.heo, cityStats.heoFarms, "hộ/CS");
 
     const elTb = document.getElementById("kpiW168TrauBo");
-    if (elTb) elTb.innerHTML = kpiHerdFarms_(sumStats.trauBo, sumStats.trauBoFarms, "hộ/CS");
+    if (elTb) elTb.innerHTML = kpiHerdFarms_(cityStats.trauBo, cityStats.trauBoFarms, "hộ/CS");
 
     const elDc = document.getElementById("kpiW168DeCuu");
-    if (elDc) elDc.innerHTML = kpiHerdFarms_(sumStats.deCuu, sumStats.deCuuFarms, "hộ/CS");
+    if (elDc) elDc.innerHTML = kpiHerdFarms_(cityStats.deCuu, cityStats.deCuuFarms, "hộ/CS");
 
     const elGc = document.getElementById("kpiW168GiaCam");
-    if (elGc) elGc.innerHTML = kpiHerdFarms_(sumStats.giaCam, sumStats.giaCamFarms, "hộ/CS");
+    if (elGc) elGc.innerHTML = kpiHerdFarms_(cityStats.giaCam, cityStats.giaCamFarms, "hộ/CS");
 
     const elCm = document.getElementById("kpiW168ChoMeo");
-    if (elCm) elCm.innerHTML = kpiHerdFarms_(sumStats.choMeo, sumStats.choMeoFarms, "hộ");
+    if (elCm) elCm.innerHTML = kpiHerdFarms_(cityStats.choMeo, cityStats.choMeoFarms, "hộ");
 
     const elCy = document.getElementById("kpiW168ChimYen");
-    if (elCy) elCy.innerHTML = kpiHerdFarms_(sumStats.chimYen, sumStats.chimYenFarms, "chủ");
+    if (elCy) elCy.innerHTML = kpiHerdFarms_(cityStats.chimYen, cityStats.chimYenFarms, "chủ");
 
     const elDvk = document.getElementById("kpiW168DvKhac");
-    if (elDvk) elDvk.innerHTML = kpiHerdFarms_(sumStats.dvKhac, sumStats.dvKhacFarms, "hộ/CS");
+    if (elDvk) elDvk.innerHTML = kpiHerdFarms_(cityStats.dvKhac, cityStats.dvKhacFarms, "hộ/CS");
 
     if (filtered.length === 0) {
       tbody.innerHTML =
         '<tr><td colspan="18" class="text-center text-muted py-3">' +
         'Chưa có dữ liệu tổng đàn chi tiết theo từng Xã / Phường / Đặc khu cho bộ lọc hiện tại.' +
         '</td></tr>';
+      renderTdStationDetail_();
       return;
     }
 
@@ -2102,8 +2148,10 @@
         '<td class="text-end">' + fmtNum(w.dvKhacTotal) + '</td>' +
         '</tr>';
     }).join("");
+    renderTdStationDetail_();
   }
 
+  // (panel chi tiết trạm được vẽ trong renderWard168Table qua renderTdStationDetail_)
   let CURRENT_STATION_VIEW_ = "tonghop";
   const STATION_SPECIES_VIEWS_ = {
     tonghop: { title: "📋 Phân bổ Tổng đàn & Tiến độ cập nhật theo 9 Trạm Khu vực",
@@ -2173,10 +2221,13 @@
       return String(st.progress || "").toLowerCase().indexOf("xong") !== -1;
     }).length;
     body.innerHTML = list.map(function(st) {
+      const isViewing = tdSelectedStation_() === st.stationCode;
       const isDone = String(st.progress || "").toLowerCase().indexOf("xong") !== -1;
       const badge = isDone ? '<span class="badge bg-success">✅ Xong</span>' : '<span class="badge bg-warning text-dark">⏳ ' + st.progress + '</span>';
-      return '<tr>' +
-        '<td class="text-center fw-bold text-primary">' + st.stationCode + '</td>' +
+      return '<tr data-td-station-row="' + st.stationCode + '" style="cursor:pointer" title="Nhấn để xem chi tiết ' + st.stationCode + '"' +
+        (isViewing ? ' class="table-warning"' : '') + '>' +
+        '<td class="text-center fw-bold text-primary">' + st.stationCode +
+        (isViewing ? '<div><span class="badge bg-warning text-dark">● Đang xem</span></div>' : '') + '</td>' +
         '<td class="text-center"><span class="badge bg-secondary-subtle text-dark border">' + st.cs + '</span></td>' +
         '<td>' + st.stationName + '</td>' +
         view.cols.map(function(c, i) {
@@ -2188,6 +2239,13 @@
         '<td class="text-center" colspan="3">TỔNG CỘNG ' + list.length + ' TRẠM</td>' +
         totals.map(function(t) { return '<td class="text-end">' + fmtNum(t) + '</td>'; }).join("") +
         '<td class="text-center">' + doneCount + '/' + list.length + ' xong</td></tr>';
+    body.querySelectorAll("[data-td-station-row]").forEach(function(tr) {
+      tr.addEventListener("click", function() {
+        const sel = document.getElementById("filterStationPortal");
+        if (sel) sel.value = tr.dataset.tdStationRow;
+        onFilterStationPortalChange();
+      });
+    });
     if (!opts || opts.scroll !== false) {
       const tbl = document.getElementById("tblStationHerdBody");
       if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -2198,15 +2256,18 @@
   function showWard168SpeciesDetail_(key) {
     const box = document.getElementById("boxWard168SpeciesDetail");
     if (!box) return;
+    TD_SPECIES_KEY = key;
     document.querySelectorAll("[data-ward168-species]").forEach(function(c) {
-      c.style.outline = c.dataset.ward168Species === key ? "3px solid #fd7e14" : "";
+      c.classList.toggle("species-card-active", c.dataset.ward168Species === key);
+      c.style.outline = "";
     });
     if (WARD168_SPECIES_ACTIVE_ === key) {
       WARD168_SPECIES_ACTIVE_ = ""; box.className = "d-none mb-3"; box.innerHTML = "";
-      document.querySelectorAll("[data-ward168-species]").forEach(function(c){ c.style.outline = ""; });
+      document.querySelectorAll("[data-ward168-species]").forEach(function(c){ c.classList.remove("species-card-active"); c.style.outline = ""; });
       return;
     }
     WARD168_SPECIES_ACTIVE_ = key;
+    renderTdStationDetail_();
     const meta = {
       heo: ["🐖 Tổng đàn Heo", "heoTotal", "heoFarms"], trauBo: ["🐂 Tổng đàn Trâu, Bò", "trauBoTotal", "trauBoFarms"],
       deCuu: ["🐐 Đàn Dê, Cừu", "deCuuTotal", "deCuuFarms"], giaCam: ["🐓 Tổng đàn Gia cầm", "giaCamTotal", "giaCamFarms"],
@@ -2277,6 +2338,8 @@
       card.title = "Nhấn để xem chi tiết theo 9 Trạm Khu vực";
       card.addEventListener("click", function(ev) {
         if (ev.target.closest("button, a")) return;
+        TD_SPECIES_KEY = map[id];
+        renderTdStationDetail_();
         renderStationSpeciesDetail_(map[id]);
       });
     });

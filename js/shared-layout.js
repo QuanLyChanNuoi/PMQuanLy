@@ -7,7 +7,7 @@
  */
 (function initSharedPortalLayout() {
   // Phiên bản phần mềm hiển thị ở chân trang: tăng số này mỗi lần cập nhật giao diện/chức năng
-  const PM_SOFTWARE_VERSION = "2026.12.27.42";
+  const PM_SOFTWARE_VERSION = "2026.12.27.43";
   const PM_SOFTWARE_UPDATED = "27/12/2026";
   window.PM_SOFTWARE_VERSION = PM_SOFTWARE_VERSION;
 
@@ -700,8 +700,23 @@
     if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2)) return true;
     return false;
   }
-  function pmStartSeasonEffect_() {
+  function pmWelcomeVisible_() {
+    // Hiệu ứng theo mùa chỉ ở trang chào mừng: trang chủ, chưa đăng nhập, khung chào mừng đang hiện.
+    var page = getCurrentPageName_();
+    if (page !== "index.html" && page !== "") return false;
+    var mode = document.documentElement.getAttribute("data-portal-mode");
+    if (mode && mode !== "guest") return false;
+    var box = document.getElementById("sharedGuestWelcomeBox");
+    if (!box) return false;
+    var st = window.getComputedStyle ? window.getComputedStyle(box) : null;
+    return !st || (st.display !== "none" && st.visibility !== "hidden");
+  }
+  function pmStopSeasonEffect_() {
     var old = document.getElementById("pmSeasonEffectLayer"); if (old) old.remove();
+  }
+  function pmStartSeasonEffect_() {
+    pmStopSeasonEffect_();
+    if (!pmWelcomeVisible_()) return;
     var season = pmSeason_(); if (!season || pmEffectOff_()) return;
     var layer = document.createElement("div"); layer.id = "pmSeasonEffectLayer"; layer.setAttribute("aria-hidden","true");
     layer.style.cssText = "position:fixed;inset:0;z-index:1060;pointer-events:none;overflow:hidden;";
@@ -1352,6 +1367,8 @@
     if (document.body) {
       document.body.setAttribute("data-portal-mode", mode);
     }
+    // Rời trang chào mừng (đã đăng nhập) thì gỡ hiệu ứng theo mùa ngay.
+    if (mode !== "guest") pmStopSeasonEffect_();
 
     const curPage = getCurrentPageName_();
     if (curPage === "tongdan.html" && mode !== "staff") {
